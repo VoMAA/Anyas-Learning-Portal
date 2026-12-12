@@ -1,0 +1,7 @@
+.env
+.env.*
+*.key
+*_key.txt
+*apikey*
+.DS_Store
+Thumbs.db

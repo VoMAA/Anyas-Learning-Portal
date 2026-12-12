@@ -1,0 +1,100 @@
+/* Anya's Learning Portal — shared styles. Plain CSS, no frameworks. */
+* { box-sizing: border-box; }
+
+:root {
+  --ink: #1f2a33;
+  --paper: #eaf6fb;
+  --card: #ffffff;
+  --phonics: #ffd34d;
+  --counting: #7ed6a0;
+  --alphabet: #8ecdf2;
+  --btn: #2f7d4f;
+}
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100dvh;
+}
+
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 20px 32px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+h1 {
+  font-size: 40px;
+  line-height: 1.15;
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 170px;
+  padding: 28px 20px;
+  border-radius: 28px;
+  text-decoration: none;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+}
+
+.tile-phonics { background: var(--phonics); }
+.tile-counting { background: var(--counting); }
+.tile-alphabet { background: var(--alphabet); }
+
+.tile:active { transform: scale(0.96); }
+
+.tile-icon { font-size: 72px; line-height: 1; }
+.tile-name { font-size: 32px; font-weight: 800; }
+
+.card {
+  background: var(--card);
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 18px 44px;
+  min-height: 72px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--btn);
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.btn:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:active, .btn:active { transform: none; }
+}

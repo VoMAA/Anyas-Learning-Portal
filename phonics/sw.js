@@ -2,10 +2,10 @@
    land on the family tablet); images, fonts, and audio are cache-first
    (instant and fully offline). Bump CACHE on every release. */
 "use strict";
-var CACHE = "bofur-v60";
+var CACHE = "bofur-v65";
 var SHELL = [
-  "./", "./index.html", "./styles.css?v=60", "./curriculum.js?v=60",
-  "./app.js?v=60", "./manifest.webmanifest",
+  "./", "./index.html", "./styles.css?v=65", "./curriculum.js?v=65",
+  "./app.js?v=65", "./manifest.webmanifest",
   "./assets/fonts/Baloo2-Bold.woff2",
   "./assets/bofur/bofur-house-happy.jpg",
   "./assets/bofur/bofur-house-star.jpg",

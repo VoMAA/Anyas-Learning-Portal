@@ -414,31 +414,19 @@ function backHome(c) {
   c.appendChild(row);
 }
 
-/* ---------- trail builder (home + games share one journey) ---------- */
-var MOTIFS = {
-  paw: '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#2f6f4f"><ellipse cx="50" cy="64" rx="18" ry="14"/><circle cx="28" cy="44" r="8"/><circle cx="42" cy="32" r="8"/><circle cx="58" cy="32" r="8"/><circle cx="72" cy="44" r="8"/></g></svg>',
-  bone: '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#2b6f9e"><rect x="28" y="43" width="44" height="14" rx="7"/><circle cx="26" cy="44" r="10"/><circle cx="26" cy="56" r="10"/><circle cx="74" cy="44" r="10"/><circle cx="74" cy="56" r="10"/></g></svg>',
-  house: '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#a83a3a"><g transform="translate(0,5)"><polygon points="50,4 96,44 86,44 86,86 14,86 14,44 4,44"/><rect x="38" y="56" width="24" height="30" rx="12" fill="#ffe0e0"/></g></g></svg>',
-  pencil: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="40" y="8" width="20" height="52" fill="#d99a06"/><polygon points="40,60 60,60 50,84" fill="#f4d8b8"/><polygon points="46,72 54,72 50,84" fill="#22333b"/></svg>'
-};
-
-function stopCardButton(it) {
-  var b = el("button", "stop-card " + it.shape);
+/* ---------- activity grid (home + games share one menu) ---------- */
+function activityCardButton(it, index) {
+  var b = el("button", "activity-card tone-" + ((index % 4) + 1));
   b.type = "button";
-  if (it.shape === "shape-banner") {
-    var art = el("img", "bone-art");
-    art.src = "assets/bofur/ticket-bone.png";
-    art.alt = "";
-    art.setAttribute("aria-hidden", "true");
-    art.onerror = function () { art.remove(); b.style.background = "#ffe0e0"; };
-    b.appendChild(art);
-  }
-  if (it.motif) {
-    var mo = el("span", "motif");
-    mo.setAttribute("aria-hidden", "true");
-    mo.innerHTML = MOTIFS[it.motif];
-    b.appendChild(mo);
-  }
+  /* Each activity is a shape, not a box: paw, bone, trace-circle,
+     doghouse (by tone in CSS). The glyph says what happens inside;
+     the small badge keeps the 1→4 reading order. */
+  var art = el("span", "activity-art");
+  art.setAttribute("aria-hidden", "true");
+  var num = el("span", "activity-num", String(index + 1));
+  art.appendChild(num);
+  art.appendChild(el("span", "activity-glyph", it.art || String(index + 1)));
+  b.appendChild(art);
   b.appendChild(el("span", "world-title", it.open === false ? it.title + " (locked)" : it.title));
   if (it.blurb) {
     b.appendChild(el("span", "world-blurb",
@@ -451,79 +439,18 @@ function stopCardButton(it) {
   return b;
 }
 
-/* One dotted spine per trail card, zig-zagging through every badge —
-   stops 1–3 AND the sealed final badge (paw 4). Badges lean toward
-   their cards in CSS, so a polyline through their measured centres
-   naturally snakes between the options at any viewport size. */
-function layoutSpine(trail) {
-  var cardEl = trail && trail.parentNode;
-  if (!cardEl || !cardEl.querySelector) return;
-  var old = cardEl.querySelector(".trail-svg");
-  if (old) old.remove();
-  var dots = cardEl.querySelectorAll(".trail .stop-dot, .final-stop .stop-dot");
-  if (dots.length < 2) return;
-  var svgNS = "http://www.w3.org/2000/svg";
-  var svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("class", "trail-svg");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("width", cardEl.offsetWidth);
-  svg.setAttribute("height", cardEl.offsetHeight);
-  var cbox = cardEl.getBoundingClientRect();
-  var pts = [];
-  dots.forEach(function (d) {
-    var b = d.getBoundingClientRect();
-    pts.push((b.left + b.width / 2 - cbox.left) + "," + (b.top + b.height / 2 - cbox.top));
-  });
-  var pl = document.createElementNS(svgNS, "polyline");
-  pl.setAttribute("points", pts.join(" "));
-  pl.setAttribute("fill", "none");
-  pl.setAttribute("stroke", "rgba(47,111,79,.55)");
-  pl.setAttribute("stroke-width", "7");
-  pl.setAttribute("stroke-linecap", "round");
-  pl.setAttribute("stroke-linejoin", "round");
-  pl.setAttribute("stroke-dasharray", "1 15");
-  svg.appendChild(pl);
-  cardEl.insertBefore(svg, cardEl.firstChild);
+function buildActivityGrid(parent, items) {
+  var grid = el("div", "activity-grid");
+  items.forEach(function (it, i) { grid.appendChild(activityCardButton(it, i)); });
+  parent.appendChild(grid);
 }
 
-function layoutAllSpines() {
-  document.querySelectorAll(".trail").forEach(layoutSpine);
-}
-
-function buildTrail(parent, items) {
-  var trail = el("div", "trail");
-  var rest = items, fin = null;
-  if (items.length && items[items.length - 1].shape === "shape-banner") {
-    rest = items.slice(0, -1);
-    fin = items[items.length - 1];
-  }
-  rest.forEach(function (it, i) {
-    var stop = el("div", "stop");
-    var dot = el("span", "stop-dot n" + (i + 1), String(i + 1));
-    dot.setAttribute("aria-hidden", "true");
-    stop.appendChild(dot);
-    stop.appendChild(stopCardButton(it));
-    trail.appendChild(stop);
-  });
-  parent.appendChild(trail);
-  if (fin) {
-    var f = el("div", "final-stop");
-    var fdot = el("span", "stop-dot n" + (rest.length + 1), String(rest.length + 1));
-    fdot.setAttribute("aria-hidden", "true");
-    f.appendChild(fdot);
-    f.appendChild(stopCardButton(fin));
-    parent.appendChild(f);
-  }
-  /* Draw once laid out, and again after entrance animations settle
-     (badges translate while cascading in, so early centres are off). */
-  requestAnimationFrame(function () { layoutSpine(trail); });
-  setTimeout(function () { layoutSpine(trail); }, 550);
-}
+function layoutAllSpines() { /* The zig-zag trail is gone; kept as a no-op for the resize hook. */ }
 
 /* ---------- ABC race track: one START → A…Z → FINISH journey ----------
-   A serpentine asphalt track is measured after layout, just like the
-   home trail spine. DOM order stays A to Z for keyboards and screen
-   readers while each visual row reverses to make the next U-turn. */
+   A serpentine asphalt track is measured after layout. DOM order stays
+   A to Z for keyboards and screen readers while each visual row
+   reverses to make the next U-turn. */
 function raceStopSequence() {
   return ["start"].concat(BOFUR_LESSON_ORDER, ["finish"]);
 }
@@ -728,7 +655,15 @@ function layoutAllRaceTracks() {
   });
 }
 
-/* ---------- home: continue, trail 1–4, star jar, real Bofur ---------- */
+/* ---------- home: next letter first, then four equal choices ---------- */
+function homeSection(title, lede) {
+  var section = el("section", "home-section");
+  section.appendChild(el("h2", null, title));
+  if (lede) section.appendChild(el("p", "section-lede", lede));
+  screen.appendChild(section);
+  return section;
+}
+
 function renderHome() {
   var next = nextLetter();
   if (store.stars === 0 && store.taught.length === 0) {
@@ -742,7 +677,7 @@ function renderHome() {
   }
 
   var cont = el("div", "continue-card");
-  var contText = el("div");
+  var contText = el("div", "continue-text");
   if (next) {
     contText.appendChild(el("h2", null,
       store.taught.length === 0 ? "Start with Bofur!" : "Continue with Bofur!"));
@@ -753,45 +688,49 @@ function renderHome() {
     contText.appendChild(el("p", null, "All 26 letters learned. Tap to see your star certificate!"));
   }
   cont.appendChild(contText);
-  cont.appendChild(makeBtn(next ? "Let's go!" : "My stars!", "btn go", function () {
+  var contAction = el("div", "continue-action");
+  if (next) {
+    var disc = el("div", "continue-letter", next.toUpperCase() + next);
+    disc.setAttribute("aria-hidden", "true");
+    contAction.appendChild(disc);
+  }
+  contAction.appendChild(makeBtn(next ? "Let's go!" : "My stars!", "btn go", function () {
     if (next) go("letter", next); else go("stars");
   }));
+  cont.appendChild(contAction);
   screen.appendChild(cont);
 
-  var c = card("Where shall we go?", "sun");
-  buildTrail(c, [
-    { view: "sounds", shape: "shape-circle", title: "Letter Sounds",
+  var choose = homeSection("Choose an activity",
+    "In order: sounds, blending, tracing, then games.");
+  buildActivityGrid(choose, [
+    { view: "sounds", title: "Letter Sounds", art: "Aa",
       blurb: "Hear every letter, step by step!",
-      meta: store.taught.length + " of 26 learned", motif: "paw" },
-    { view: "blend", shape: "shape-arch", title: "Blend It",
+      meta: store.taught.length + " of 26 learned" },
+    { view: "blend", title: "Blend It", art: "c-a-t",
       blurb: "Three sounds become a word!",
-      meta: knownWords().length + " words unlocked", motif: "bone" },
-    { view: "trace", shape: "shape-blob", title: "Tracing",
+      meta: knownWords().length + " words unlocked" },
+    { view: "trace", title: "Tracing", art: "A",
       blurb: "Draw any letter, free practice!",
-      meta: "finger or stylus", motif: "pencil" },
-    { view: "games", shape: "shape-banner", title: "Games with Bofur",
+      meta: "Finger or stylus" },
+    { view: "games", title: "Games with Bofur", art: "★",
       blurb: "Play with what you learned!",
-      meta: store.stars + " stars won", motif: "house" }
+      meta: store.stars + " stars won" }
   ]);
-  var hint = el("p", "lede", "Follow the trail from 1 to 4: sounds, blending, tracing, games.");
-  c.appendChild(hint);
 
-  var jarCard = card("Anya's star jar", "frost flat");
-  var jar = el("div", "star-jar");
-  if (store.stars === 0) {
-    jar.appendChild(el("p", "jar-empty", "Your jar is empty for now — earn your first star with the letter " + (next ? next.toUpperCase() : "A") + "!"));
-  } else {
-    var starsEl = el("div", "jar", new Array(Math.min(store.stars, 60) + 1).join("★"));
-    starsEl.setAttribute("aria-label", store.stars + " stars");
-    jar.appendChild(starsEl);
-    jar.appendChild(el("p", null, store.stars === 1 ? "1 shiny star!" : store.stars + " shiny stars!"));
-  }
-  jarCard.appendChild(jar);
-  var jarRow = el("div", "btn-row");
-  jarRow.appendChild(makeBtn("Star certificate", "btn btn-small water", function () { go("stars"); }));
-  jarCard.appendChild(jarRow);
+  var strip = el("div", "progress-strip");
+  strip.appendChild(el("p", "progress-label",
+    "\u2605 " + (store.stars === 1 ? "1 star" : store.stars + " stars") +
+    " · " + store.taught.length + " of 26 letters"));
+  var track = el("div", "progress-track");
+  track.setAttribute("aria-hidden", "true");
+  var fill = el("div", "progress-fill");
+  fill.style.width = Math.round(store.taught.length / 26 * 100) + "%";
+  track.appendChild(fill);
+  strip.appendChild(track);
+  strip.appendChild(makeBtn("Star certificate", "btn btn-small water", function () { go("stars"); }));
+  screen.appendChild(strip);
 
-  var meet = card("Meet the real Bofur", "flat");
+  var meet = homeSection("Meet the real Bofur", "Tap a photo to hear about the real Bofur!");
   var row = el("div", "meet-row");
   [
     ["bofur-happy.jpg", "center 35%", "Bofur the corgi loafing on the couch"],
@@ -808,7 +747,6 @@ function renderHome() {
     row.appendChild(im);
   });
   meet.appendChild(row);
-  meet.appendChild(el("p", "lede", "Tap a photo to hear about the real Bofur!"));
 }
 
 /* ---------- sounds board: one ABC race track ---------- */
@@ -1292,14 +1230,14 @@ function renderGames() {
   bofurSay("You learned " + store.taught.length + (store.taught.length === 1 ? " letter" : " letters") + "! Pick a game, superstar!", { clips: ["ui-count-" + store.taught.length] });
   var words = knownWords();
   var onsets = firstSounds();
-  buildTrail(c, [
-    { view: "bubbles", shape: "shape-circle", title: "Pop the Sound",
+  buildActivityGrid(c, [
+    { view: "bubbles", title: "Pop the Sound",
       blurb: "Pop the letter that says the sound!", open: true },
-    { view: "first", shape: "shape-arch", title: "First Sound",
+    { view: "first", title: "First Sound",
       blurb: "Hear a word — what sound starts it?", open: onsets.length >= 2 },
-    { view: "feed", shape: "shape-blob", title: "Feed Bofur",
+    { view: "feed", title: "Feed Bofur",
       blurb: "Hear a word — feed Bofur the right bone!", open: words.length >= 2 },
-    { view: "traceword", shape: "shape-banner", title: "Trace the Word",
+    { view: "traceword", title: "Trace the Word",
       blurb: "A surprise word appears — trace the whole thing!", open: words.length >= 1 }
   ]);
   c.appendChild(el("p", "stars", "Stars: " + store.stars));
@@ -2039,10 +1977,10 @@ if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) 
     navigator.serviceWorker.register("sw.js").catch(function () { /* server still works without it */ });
   });
 }
-/* Keep trail spines glued to their badges through resizes, rotations,
+/* Keep race tracks measured correctly through resizes, rotations,
    webfont swaps, and late-loading photos. One observer on #screen
    catches every layout shift; the debounced relayout is cheap and
-   cannot loop (the SVG is absolutely positioned). */
+   cannot loop (the road SVG is absolutely positioned). */
 var spineTimer = null;
 function scheduleSpines() {
   clearTimeout(spineTimer);

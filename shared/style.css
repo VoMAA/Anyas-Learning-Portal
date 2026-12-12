@@ -8,6 +8,9 @@
   --phonics: #ffd34d;
   --counting: #7ed6a0;
   --astronomy: #b79ced;
+  --artwork: #f2a3c0;
+  --shapes: #8ecdf2;
+  --memory: #f5b96b;
   --btn: #2f7d4f;
 }
 
@@ -65,6 +68,9 @@ h1 {
 .tile-phonics { background: var(--phonics); }
 .tile-counting { background: var(--counting); }
 .tile-astronomy { background: var(--astronomy); }
+.tile-artwork { background: var(--artwork); }
+.tile-shapes { background: var(--shapes); }
+.tile-memory { background: var(--memory); }
 
 .tile:active { transform: scale(0.96); }
 

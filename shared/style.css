@@ -7,8 +7,8 @@
   --card: #ffffff;
   --phonics: #ffd34d;
   --counting: #7ed6a0;
-  --astronomy: #b79ced;
-  --artwork: #f2a3c0;
+  --space: #b79ced;
+  --colours: #f2a3c0;
   --shapes: #8ecdf2;
   --memory: #f5b96b;
   --btn: #2f7d4f;
@@ -67,8 +67,8 @@ h1 {
 
 .tile-phonics { background: var(--phonics); }
 .tile-counting { background: var(--counting); }
-.tile-astronomy { background: var(--astronomy); }
-.tile-artwork { background: var(--artwork); }
+.tile-space { background: var(--space); }
+.tile-colours { background: var(--colours); }
 .tile-shapes { background: var(--shapes); }
 .tile-memory { background: var(--memory); }
 
@@ -101,6 +101,206 @@ h1 {
 
 .btn:active { transform: scale(0.96); }
 
+/* ---- Anya's portal front page: playful theme ---- */
+
+.portal {
+  justify-content: flex-start;
+  padding-top: 26px;
+  position: relative;
+  z-index: 1;
+}
+
+.portal-head {
+  text-align: center;
+  margin-bottom: 52px;
+}
+
+.portal-title {
+  display: inline-block;
+  margin: 0;
+  padding: 10px 26px;
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-2deg);
+}
+
+.portal-sub {
+  margin: 0 0 18px;
+  text-align: center;
+  font-weight: 800;
+}
+
+/* Tile reactions: lift + tilt on hover, squish on press, wiggle when selected. */
+.tile {
+  position: relative;
+  transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
+}
+
+.tile:hover, .tile:focus-visible {
+  transform: translateY(-8px) rotate(-1.5deg);
+  box-shadow: 8px 10px 0 var(--ink);
+}
+
+.tile:active {
+  transform: scale(0.94);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.tile.selected {
+  animation: wiggle 0.45s ease-in-out;
+  box-shadow: 8px 10px 0 var(--ink);
+  outline: 4px dashed var(--ink);
+  outline-offset: 6px;
+}
+
+.tile:focus-visible {
+  outline: 4px dashed var(--ink);
+  outline-offset: 6px;
+}
+
+.tile:hover .tile-icon, .tile.selected .tile-icon {
+  animation: bounce 0.55s ease-in-out;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-14px) rotate(-6deg); }
+  70% { transform: translateY(2px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+
+/* Floating background mascots. */
+.sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sky-group { display: none; }
+
+.sky-group.on { display: block; }
+
+.shape {
+  position: absolute;
+  opacity: 0.5;
+  animation: drift 7s ease-in-out infinite;
+}
+
+.s-dot { border-radius: 50%; }
+
+.s-ring {
+  border-radius: 50%;
+  background: transparent;
+  border: 6px solid;
+  opacity: 0.4;
+}
+
+.s-star {
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.s-diamond {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.s-triangle {
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.s-numeral {
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.35;
+}
+
+.s-rainbow {
+  border-radius: 999px 999px 0 0;
+  background: repeating-radial-gradient(circle at 50% 100%,
+    #e2557a 0 9px, #f5a54b 9px 18px, #ffd34d 18px 27px,
+    #7ed6a0 27px 36px, #4f9ed6 36px 45px, #9b7ed6 45px 54px,
+    transparent 54px 60px);
+  opacity: 0.75;
+}
+
+.s-card {
+  border-radius: 12px;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  opacity: 0.6;
+}
+
+.s-moon {
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.8;
+}
+
+.s-planet {
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.s-planet::after {
+  content: '';
+  position: absolute;
+  left: -28%;
+  top: 32%;
+  width: 156%;
+  height: 44%;
+  border: 6px solid #e3a93c;
+  border-radius: 50%;
+  transform: rotate(-18deg);
+}
+
+.s-comet {
+  border-radius: 50%;
+  opacity: 0.65;
+}
+
+.s-comet::before {
+  content: '';
+  position: absolute;
+  right: 70%;
+  top: 18%;
+  width: 260%;
+  height: 64%;
+  background: linear-gradient(90deg, transparent, currentColor);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  transform: rotate(24deg);
+  transform-origin: right center;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(-12px) rotate(-6deg); }
+  50% { transform: translateY(14px) rotate(8deg); }
+}
+
+/* Background theme per tile: soft solid tints with polka dots. */
+body {
+  background-image: radial-gradient(rgba(31, 42, 51, 0.07) 2px, transparent 2.6px);
+  background-size: 28px 28px;
+  transition: background-color 0.25s ease;
+}
+
+body[data-theme="default"] { background-color: #eaf6fb; }
+body[data-theme="phonics"] { background-color: #fdf0c3; }
+body[data-theme="counting"] { background-color: #d9f2e3; }
+body[data-theme="space"] { background-color: #ddebf7; }
+body[data-theme="colours"] { background-color: #fbe3ee; }
+body[data-theme="shapes"] { background-color: #e6e9fb; }
+body[data-theme="memory"] { background-color: #fbe8d3; }
+
 @media (prefers-reduced-motion: reduce) {
   .tile:active, .btn:active { transform: none; }
+  .tile, .tile:hover, .tile:focus-visible { transform: none; }
+  .tile:hover .tile-icon, .tile.selected .tile-icon { animation: none; }
+  .shape { animation: none; }
 }

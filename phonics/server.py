@@ -1,4 +1,4 @@
-"""Bofur reading app: project's own static server (stdlib only, no dependencies)."""
+"""Anya's Phonics: project's own static server (stdlib only, no dependencies)."""
 import http.server
 import functools
 import os
@@ -36,7 +36,7 @@ for attempt in range(5):
     port = PORT + attempt
     try:
         with http.server.ThreadingHTTPServer(("0.0.0.0", port), Handler) as httpd:
-            print(f"Bofur reading app serving {ROOT} at http://0.0.0.0:{port}/")
+            print(f"Anya's Phonics serving {ROOT} at http://0.0.0.0:{port}/")
             httpd.serve_forever()
         break
     except OSError as exc:

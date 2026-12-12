@@ -1,4 +1,4 @@
-# Reading and Phonics with Bofur
+# Anya's Phonics
 
 A browser reading app for 4–5 year olds, starring Bofur the corgi.
 Teach first, then play — letters run A to Z, and decodable words

@@ -1,4 +1,4 @@
-/* Reading and Phonics with Bofur — app logic. Plain script, no build step.
+/* Anya's Phonics — app logic. Plain script, no build step.
    Works from file:// (double-click) and from server.py alike. */
 "use strict";
 

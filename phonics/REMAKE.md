@@ -1,6 +1,6 @@
 # Remake — status: building (Wonder Full pass)
 
-Holistic remake of Reading and Phonics with Bofur. Settled launch
+Holistic remake of Anya's Phonics. Settled launch
 constraints from `LAUNCH.md` still hold: fully offline, four trail
 sections plus Anya/Mom/Dad name words, Anya-first on the family tablet.
 

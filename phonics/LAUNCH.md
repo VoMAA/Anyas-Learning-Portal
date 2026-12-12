@@ -1,6 +1,6 @@
 # Launch for Anya — status: Final (accepted by owner)
 
-Grilling record for launching the Reading and Phonics with Bofur app.
+Grilling record for launching the Anya's Phonics app.
 Nothing here is final until explicitly accepted.
 
 ## Settled

@@ -14,10 +14,10 @@ Then open `http://localhost:8000/`.
 
 ## Apps
 
-- `phonics/` — Reading and Phonics with Bofur (the full app, including the alphabet; start it with `python3 phonics/server.py`)
+- `phonics/` — Anya's Phonics (the full app, including the alphabet; start it with `python3 phonics/server.py`)
 - `counting/` — placeholder for now
-- `astronomy/` — placeholder for now
-- `artwork/` — placeholder for now
+- `space/` — placeholder for now
+- `colours/` — placeholder for now
 - `shapes/` — placeholder for now
 - `memory/` — placeholder for now
 

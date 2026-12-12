@@ -1,11 +1,11 @@
-/* Bofur Reading — offline cache. Code is network-first (so fixes always
+/* Anya's Phonics — offline cache. Code is network-first (so fixes always
    land on the family tablet); images, fonts, and audio are cache-first
    (instant and fully offline). Bump CACHE on every release. */
 "use strict";
-var CACHE = "bofur-v59";
+var CACHE = "bofur-v60";
 var SHELL = [
-  "./", "./index.html", "./styles.css?v=59", "./curriculum.js?v=59",
-  "./app.js?v=59", "./manifest.webmanifest",
+  "./", "./index.html", "./styles.css?v=60", "./curriculum.js?v=60",
+  "./app.js?v=60", "./manifest.webmanifest",
   "./assets/fonts/Baloo2-Bold.woff2",
   "./assets/bofur/bofur-house-happy.jpg",
   "./assets/bofur/bofur-house-star.jpg",

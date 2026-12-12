@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-label="Bofur the tricolor corgi encouraging you to try again">
+  <g transform="rotate(-6 80 70)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-6 14 72;7 14 72;-6 14 72" dur="2.6s" repeatCount="indefinite"/>
+      <circle cx="14" cy="72" r="8" fill="#3a3129"/>
+    </g>
+    <ellipse cx="66" cy="78" rx="52" ry="28" fill="#c98a4b"/>
+    <ellipse cx="58" cy="64" rx="38" ry="15" fill="#3a3129"/>
+    <rect x="34" y="92" width="14" height="16" rx="6" fill="#c98a4b"/>
+    <rect x="56" y="94" width="14" height="16" rx="6" fill="#c98a4b"/>
+    <rect x="88" y="92" width="14" height="16" rx="6" fill="#c98a4b"/>
+    <ellipse cx="41" cy="108" rx="9" ry="5" fill="#fff6e8"/>
+    <ellipse cx="63" cy="110" rx="9" ry="5" fill="#fff6e8"/>
+    <ellipse cx="95" cy="108" rx="9" ry="5" fill="#fff6e8"/>
+    <ellipse cx="38" cy="88" rx="18" ry="13" fill="#fff6e8"/>
+    <polygon points="100,44 92,10 118,32" fill="#c98a4b"/>
+    <polygon points="138,48 150,36 130,30" fill="#c98a4b"/>
+    <polygon points="99,36 95,18 110,30" fill="#f4e3c2"/>
+    <circle cx="118" cy="58" r="27" fill="#3a3129"/>
+    <ellipse cx="106" cy="68" rx="13" ry="12" fill="#c98a4b"/>
+    <ellipse cx="130" cy="68" rx="13" ry="12" fill="#c98a4b"/>
+    <polygon points="112,40 124,40 122,70 114,70" fill="#fff6e8"/>
+    <ellipse cx="119" cy="70" rx="13" ry="9" fill="#fff6e8"/>
+    <ellipse cx="121" cy="64" rx="6" ry="5" fill="#3a3129"/>
+    <circle cx="108" cy="54" r="4.5" fill="#1f1a16">
+      <animate attributeName="r" values="4.5;4.5;0.6;4.5;4.5" dur="6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="132" cy="54" r="4.5" fill="#1f1a16">
+      <animate attributeName="r" values="4.5;4.5;0.6;4.5;4.5" dur="6s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M110 70 q12 8 26 0" stroke="#3a3129" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="96" y="86" width="26" height="8" rx="4" fill="#2b7f8e" transform="rotate(18 109 90)"/>
+    <circle cx="104" cy="100" r="6" fill="#e8b64c"/>
+  </g>
+</svg>

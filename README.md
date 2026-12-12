@@ -14,8 +14,8 @@ Then open `http://localhost:8000/`.
 
 ## Apps
 
-- `phonics/` — Reading and Phonics with Bofur (the full app; start it with `python3 phonics/server.py`)
+- `phonics/` — Reading and Phonics with Bofur (the full app, including the alphabet; start it with `python3 phonics/server.py`)
 - `counting/` — placeholder for now
-- `alphabet/` — placeholder for now
+- `astronomy/` — placeholder for now
 
 Plain HTML, CSS, and JavaScript only. No frameworks, no build step, no external CDNs or fonts.

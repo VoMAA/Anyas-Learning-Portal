@@ -7,7 +7,7 @@
   --card: #ffffff;
   --phonics: #ffd34d;
   --counting: #7ed6a0;
-  --alphabet: #8ecdf2;
+  --astronomy: #b79ced;
   --btn: #2f7d4f;
 }
 
@@ -64,7 +64,7 @@ h1 {
 
 .tile-phonics { background: var(--phonics); }
 .tile-counting { background: var(--counting); }
-.tile-alphabet { background: var(--alphabet); }
+.tile-astronomy { background: var(--astronomy); }
 
 .tile:active { transform: scale(0.96); }
 

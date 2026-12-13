@@ -2,170 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141B3D">
+<meta name="description" content="Anya's Learning Portal — space adventure learning games with Bofur the corgi.">
 <title>Anya's Learning Portal</title>
+<link rel="preload" href="phonics/assets/fonts/Baloo2-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/bg-space-scene.png" as="image">
+<link rel="preload" href="assets/bofur-astronaut.png" as="image">
 <link rel="stylesheet" href="shared/style.css">
 </head>
-<body data-theme="default">
-<div class="sky" id="sky" aria-hidden="true"></div>
-<main class="wrap portal">
-  <header class="portal-head">
-    <h1 class="portal-title">Anya's Learning Portal</h1>
+<body class="space-screen">
+<div class="twinkle-layer" id="twinkle-layer" aria-hidden="true"></div>
+<div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
+
+<div class="intro-overlay" id="intro-overlay" hidden>
+  <video class="intro-video" id="intro-video" autoplay muted playsinline preload="auto" poster="references/home-screen-target.webp">
+    <source src="assets/intro-bofur-rocket.mp4" type="video/mp4">
+  </video>
+  <button class="toy-pill intro-skip" id="intro-skip" type="button" aria-label="Start exploring">PLAY!</button>
+</div>
+
+<main class="home-stage">
+  <header class="home-top">
+    <div class="hero-cluster">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <button class="scene-toy-btn rocket-btn" type="button" data-toy="rocket" aria-label="Coral space rocket">
+        <img src="assets/rocket-coral.png" alt="Smiling coral space rocket">
+      </button>
+      <button class="scene-toy-btn bofur-btn" type="button" data-toy="bofur" aria-label="Bofur the astronaut corgi">
+        <img src="assets/bofur-astronaut.png" alt="Bofur the corgi waving in a space suit">
+      </button>
+    </div>
+
+    <h1 class="portal-title" aria-label="Anya's Learning Portal">
+      <span class="line">Any<span class="c-coral">a</span>&#8217;s</span>
+      <span class="line">Le<span class="c-sunny">a</span><span class="c-mint">r</span>n<span class="c-grape">i</span>ng</span>
+      <span class="line">Po<span class="c-mint">r</span>t<span class="c-grape">a</span>l</span>
+    </h1>
+
+    <button class="scene-toy-btn moon-btn" type="button" data-toy="moon" aria-label="Smiling crescent moon">
+      <img src="assets/moon-smiling.png" alt="Smiling crescent moon">
+    </button>
   </header>
-  <p class="portal-sub">Pick something fun!</p>
-  <nav aria-label="Learning apps">
-    <ul class="tiles">
-      <li><a class="tile tile-phonics" data-theme="phonics" href="phonics/index.html"><span class="tile-icon" aria-hidden="true">📖</span><span class="tile-name">Phonics</span></a></li>
-      <li><a class="tile tile-counting" data-theme="counting" href="counting/index.html"><span class="tile-icon" aria-hidden="true">🔢</span><span class="tile-name">Counting</span></a></li>
-      <li><a class="tile tile-space" data-theme="space" href="space/index.html"><span class="tile-icon" aria-hidden="true">🪐</span><span class="tile-name">Space</span></a></li>
-      <li><a class="tile tile-colours" data-theme="colours" href="colours/index.html"><span class="tile-icon" aria-hidden="true">🎨</span><span class="tile-name">Colours</span></a></li>
-      <li><a class="tile tile-shapes" data-theme="shapes" href="shapes/index.html"><span class="tile-icon" aria-hidden="true">🔷</span><span class="tile-name">Shapes</span></a></li>
-      <li><a class="tile tile-memory" data-theme="memory" href="memory/index.html"><span class="tile-icon" aria-hidden="true">🧠</span><span class="tile-name">Memory</span></a></li>
-    </ul>
+
+  <nav class="planets-stage" aria-label="Learning Worlds">
+    <a class="planet-dest planet-dest--phonics" href="phonics/" aria-label="Phonics">
+      <span class="planet-art-wrap">
+        <span class="planet-glow" aria-hidden="true"></span>
+        <img class="planet-art" src="assets/planet-phonics-a.png" alt="Smiling yellow planet with letter A">
+      </span>
+      <span class="toy-pill toy-pill--sunny planet-banner">PHONICS</span>
+    </a>
+
+    <a class="planet-dest planet-dest--counting" href="counting/" aria-label="Counting">
+      <span class="planet-art-wrap">
+        <span class="planet-glow" aria-hidden="true"></span>
+        <img class="planet-art" src="assets/planet-counting-3.png" alt="Smiling mint ringed planet with number 3">
+      </span>
+      <span class="toy-pill toy-pill--mint planet-banner">COUNTING</span>
+    </a>
+
+    <a class="planet-dest planet-dest--alphabet" href="alphabet/" aria-label="Alphabet">
+      <span class="planet-art-wrap">
+        <span class="planet-glow" aria-hidden="true"></span>
+        <img class="planet-art" src="assets/planet-alphabet-aa.png" alt="Smiling purple planet with letters Aa">
+      </span>
+      <span class="toy-pill toy-pill--grape planet-banner">ALPHABET</span>
+    </a>
   </nav>
 </main>
-<script>
-(function () {
-  // Background decor per theme: [kind, left%, top%, size px, color].
-  // Kinds: dot, ring, star, diamond, triangle, numeral, rainbow, moon, planet, comet, card.
-  var decor = {
-    'default': [
-      ['dot', 6, 12, 26, '#ffffff'], ['ring', 88, 10, 40, '#9fd0e8'],
-      ['dot', 12, 78, 18, '#ffffff'], ['ring', 80, 74, 30, '#9fd0e8'],
-      ['dot', 45, 6, 16, '#ffd34d'], ['dot', 60, 88, 22, '#ffffff'],
-      ['ring', 28, 40, 24, '#ffd34d'], ['dot', 92, 45, 16, '#ffffff']
-    ],
-    phonics: [
-      ['numeral', 6, 10, 92, '#8a5a22', 'B'], ['numeral', 84, 8, 100, '#8a5a22', 'O'],
-      ['dot', 30, 76, 20, '#e3a93c'], ['numeral', 72, 64, 96, '#8a5a22', 'F'],
-      ['dot', 14, 48, 16, '#b07a3f'], ['numeral', 36, 34, 104, '#8a5a22', 'U'],
-      ['dot', 90, 42, 18, '#e3a93c'], ['numeral', 52, 82, 92, '#8a5a22', 'R']
-    ],
-    counting: [
-      ['numeral', 6, 10, 92, '#2f7d4f', '1'], ['numeral', 84, 8, 110, '#2f7d4f', '2'],
-      ['dot', 30, 76, 20, '#7ed6a0'], ['numeral', 72, 64, 96, '#2f7d4f', '3'],
-      ['dot', 14, 48, 16, '#2f7d4f'], ['numeral', 36, 34, 100, '#2f7d4f', '4'],
-      ['dot', 92, 42, 18, '#7ed6a0'], ['numeral', 52, 82, 88, '#2f7d4f', '5']
-    ],
-    space: [
-      ['moon', 6, 8, 66, '#e3a93c'], ['dot', 30, 70, 18, '#3f5a8a'],
-      ['planet', 76, 58, 74, '#4f9ed6'], ['comet', 58, 10, 30, '#e2557a'],
-      ['star', 14, 44, 34, '#e3a93c'], ['dot', 44, 84, 16, '#3f5a8a'],
-      ['comet', 18, 76, 24, '#4f9ed6'], ['star', 88, 32, 30, '#e3a93c']
-    ],
-    colours: [
-      ['rainbow', 4, 64, 150, ''], ['dot', 78, 16, 26, '#e2557a'],
-      ['dot', 88, 52, 20, '#e3a93c'], ['dot', 64, 84, 24, '#4f9ed6'],
-      ['rainbow', 66, 8, 110, ''], ['dot', 30, 20, 18, '#7ed6a0'],
-      ['dot', 12, 36, 22, '#9b7ed6'], ['dot', 44, 90, 16, '#e2557a']
-    ],
-    shapes: [
-      ['triangle', 6, 12, 52, '#c65b8e'], ['ring', 86, 10, 44, '#9b7ed6'],
-      ['diamond', 74, 66, 48, '#e3a93c'], ['dot', 30, 78, 20, '#c65b8e'],
-      ['triangle', 40, 60, 40, '#9b7ed6'], ['ring', 16, 44, 34, '#e3a93c'],
-      ['diamond', 58, 22, 36, '#c65b8e'], ['dot', 90, 44, 18, '#9b7ed6']
-    ],
-    memory: [
-      ['card', 8, 14, 58, '#e2557a'], ['card', 20, 70, 58, '#e2557a'],
-      ['card', 84, 12, 58, '#4f9ed6'], ['card', 72, 68, 58, '#4f9ed6'],
-      ['dot', 44, 30, 18, '#e3a93c'], ['dot', 56, 82, 16, '#e3a93c'],
-      ['dot', 32, 48, 14, '#4f9ed6'], ['dot', 62, 46, 14, '#e2557a']
-    ]
-  };
 
-  var sky = document.getElementById('sky');
-  var groups = {};
-  Object.keys(decor).forEach(function (theme) {
-    var g = document.createElement('div');
-    g.className = 'sky-group';
-    g.setAttribute('data-group', theme);
-    decor[theme].forEach(function (d, i) {
-      var s = document.createElement('div');
-      s.className = 'shape s-' + d[0];
-      s.style.left = d[1] + '%';
-      s.style.top = d[2] + '%';
-      if (d[0] === 'numeral') {
-        s.textContent = d[5];
-        s.style.fontSize = d[3] + 'px';
-        s.style.color = d[4];
-      } else if (d[0] === 'rainbow') {
-        s.style.width = d[3] + 'px';
-        s.style.height = (d[3] / 2) + 'px';
-      } else if (d[0] === 'moon') {
-        s.style.width = d[3] + 'px';
-        s.style.height = d[3] + 'px';
-        var off = Math.round(d[3] * 0.24) + 'px';
-        s.style.boxShadow = off + ' ' + off + ' 0 0 ' + d[4];
-      } else if (d[0] === 'planet') {
-        s.style.width = d[3] + 'px';
-        s.style.height = d[3] + 'px';
-        s.style.background = d[4];
-      } else if (d[0] === 'comet') {
-        s.style.width = d[3] + 'px';
-        s.style.height = d[3] + 'px';
-        s.style.background = d[4];
-        s.style.color = d[4];
-      } else if (d[0] === 'card') {
-        s.style.width = Math.round(d[3] * 0.78) + 'px';
-        s.style.height = d[3] + 'px';
-        s.style.background = d[4];
-      } else {
-        s.style.width = d[3] + 'px';
-        s.style.height = d[3] + 'px';
-        if (d[0] === 'ring') { s.style.borderColor = d[4]; }
-        else { s.style.background = d[4]; }
-      }
-      s.style.animationDelay = (-(i * 1.1)).toFixed(1) + 's';
-      s.style.animationDuration = (5 + (i % 4)) + 's';
-      g.appendChild(s);
-    });
-    sky.appendChild(g);
-    groups[theme] = g;
-  });
-
-  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
-  var selected = null;
-  var noHover = window.matchMedia('(hover: none)').matches;
-
-  function setTheme(name) {
-    if (!groups[name]) { name = 'default'; }
-    document.body.setAttribute('data-theme', name);
-    Object.keys(groups).forEach(function (k) {
-      groups[k].classList.toggle('on', k === name);
-    });
-  }
-
-  function select(tile) {
-    tiles.forEach(function (t) { t.classList.remove('selected'); });
-    selected = tile;
-    if (tile) {
-      tile.classList.add('selected');
-      setTheme(tile.getAttribute('data-theme'));
-    } else {
-      setTheme('default');
-    }
-  }
-
-  tiles.forEach(function (tile) {
-    tile.addEventListener('mouseenter', function () {
-      setTheme(tile.getAttribute('data-theme'));
-    });
-    tile.addEventListener('focus', function () {
-      setTheme(tile.getAttribute('data-theme'));
-    });
-    tile.addEventListener('click', function (ev) {
-      if (noHover && tile !== selected) {
-        ev.preventDefault();
-        select(tile);
-      }
-    });
-  });
-  document.querySelector('.tiles').addEventListener('mouseleave', function () {
-    select(selected);
-  });
-
-  setTheme('default');
-})();
-</script>
+<script src="shared/portal.js"></script>
 </body>
 </html>

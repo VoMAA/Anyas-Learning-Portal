@@ -1,306 +1,829 @@
-/* Anya's Learning Portal — shared styles. Plain CSS, no frameworks. */
-* { box-sizing: border-box; }
+/* Anya's Learning Portal — Space Adventure Design System
+   Follows DESIGN.md strictly. Plain CSS, no external fonts or CDNs. */
+
+@font-face {
+  font-family: "Baloo 2";
+  src: url("../phonics/assets/fonts/Baloo2-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baloo 2";
+  src: url("../phonics/assets/fonts/Baloo2-Bold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --ink: #1f2a33;
-  --paper: #eaf6fb;
-  --card: #ffffff;
-  --phonics: #ffd34d;
-  --counting: #7ed6a0;
-  --space: #b79ced;
-  --colours: #f2a3c0;
-  --shapes: #8ecdf2;
-  --memory: #f5b96b;
-  --btn: #2f7d4f;
+  --space: #141B3D;
+  --space-2: #1F2A5C;
+  --starlight: #FFF6E5;
+  --coral: #FF6B6B;
+  --sunny: #FFC93C;
+  --mint: #4ECDC4;
+  --grape: #9B5DE5;
+  --sky: #4EA8FF;
 }
 
-html, body { margin: 0; padding: 0; }
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Verdana, Geneva, Tahoma, sans-serif;
-  font-size: 24px;
-  line-height: 1.4;
-  color: var(--ink);
-  background: var(--paper);
-  min-height: 100dvh;
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
-.wrap {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px 20px 32px;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+[hidden] {
+  display: none !important;
 }
 
-h1 {
-  font-size: 40px;
-  line-height: 1.15;
-  margin: 0 0 20px;
-  text-align: center;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+html, body {
   margin: 0;
   padding: 0;
-  list-style: none;
+  height: 100%;
+  background-color: var(--space);
+  color: var(--starlight);
+  font-family: "Baloo 2", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
-.tile {
+body.space-screen {
+  position: relative;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--space);
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(20, 27, 61, 0.14) 0%, rgba(20, 27, 61, 0.56) 68%, rgba(20, 27, 61, 0.88) 100%),
+    url("../assets/bg-space-scene.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* ---- Twinkling ambient starlight glints ---- */
+.twinkle-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.twinkle-dot {
+  position: absolute;
+  border-radius: 999px;
+  background: var(--starlight);
+  box-shadow: 0 0 12px var(--sunny), 0 0 22px rgba(255, 201, 60, 0.45);
+  animation: star-twinkle 3.4s ease-in-out infinite;
+}
+
+.twinkle-dot.is-sunny {
+  background: var(--sunny);
+}
+
+/* ---- Star burst feedback layer ---- */
+.burst-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+  overflow: hidden;
+}
+
+.burst-spark {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 3px solid var(--space);
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: spark-fly 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.burst-spark.is-big {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---- Chunky pressable toy buttons & banners ---- */
+.toy-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 88px;
+  min-height: 88px;
+  padding: 14px 34px;
+  border-radius: 999px;
+  border: 4px solid var(--space);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 246, 229, 0.42),
+    0 8px 0 rgba(0, 0, 0, 0.25),
+    0 12px 24px rgba(0, 0, 0, 0.38);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: clamp(28px, 2.4vw, 34px);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--space);
+  background: var(--sunny);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.toy-pill:hover,
+.toy-pill:focus-visible {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 246, 229, 0.5),
+    0 11px 0 rgba(0, 0, 0, 0.25),
+    0 16px 28px rgba(0, 0, 0, 0.45);
+  outline: 4px solid var(--sunny);
+  outline-offset: 4px;
+}
+
+.toy-pill:active,
+.is-pressed .toy-pill,
+.toy-pill.is-pressed {
+  transform: translateY(4px) scale(0.97);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 246, 229, 0.28),
+    0 3px 0 rgba(0, 0, 0, 0.25),
+    0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.toy-pill--sunny {
+  background: var(--sunny);
+  color: var(--space);
+}
+
+.toy-pill--mint {
+  background: var(--mint);
+  color: var(--space);
+}
+
+.toy-pill--grape {
+  background: var(--grape);
+  color: var(--starlight);
+  text-shadow: 0 2px 0 var(--space);
+}
+
+.toy-pill--coral {
+  background: var(--coral);
+  color: var(--starlight);
+  text-shadow: 0 2px 0 var(--space);
+}
+
+.toy-pill--sky {
+  background: var(--sky);
+  color: var(--space);
+}
+
+/* ---- Top-left Back Button (every non-home screen) ---- */
+.back-btn {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: max(24px, env(safe-area-inset-left));
+  z-index: 30;
+  min-height: 76px;
+  min-width: 148px;
+  padding: 12px 30px;
+  font-size: 30px;
+  font-weight: 800;
+  background: var(--coral);
+  color: var(--starlight);
+  text-shadow: 0 2px 0 var(--space);
+}
+
+.back-btn-arrow {
+  font-size: 34px;
+  line-height: 1;
+}
+
+/* ---- Title Treatment ---- */
+.portal-title {
+  position: relative;
+  z-index: 7;
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(48px, 6.2vw, 88px);
+  line-height: 0.92;
+  letter-spacing: 0.015em;
+  color: var(--starlight);
+  -webkit-text-stroke: 12px var(--space);
+  paint-order: stroke fill;
+  text-shadow: 0 7px 0 var(--space), 0 14px 28px rgba(0, 0, 0, 0.55);
+}
+
+.portal-title .line {
+  display: block;
+}
+
+.c-coral { color: var(--coral); }
+.c-sunny { color: var(--sunny); }
+.c-mint { color: var(--mint); }
+.c-grape { color: var(--grape); }
+.c-sky { color: var(--sky); }
+
+/* ---- Home Screen Stage ---- */
+.home-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100dvh;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 28px max(22px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+}
+
+.home-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 6px;
+  min-height: clamp(160px, 28vh, 255px);
+}
+
+/* Upper-left hero cluster: Coral Rocket + Bofur Corgi Astronaut */
+.hero-cluster {
+  position: absolute;
+  left: clamp(4px, 1.5vw, 24px);
+  top: clamp(4px, 1.4vh, 18px);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  z-index: 6;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: -16% -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 201, 60, 0.24) 0%, rgba(78, 168, 255, 0.14) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scene-toy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  min-width: 120px;
+  min-height: 120px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.scene-toy-btn:focus-visible {
+  outline: 4px solid var(--sunny);
+  outline-offset: 6px;
+}
+
+.rocket-btn {
+  width: clamp(142px, 16vw, 232px);
+  height: clamp(142px, 16vw, 232px);
+  margin-right: clamp(-30px, -2.2vw, -12px);
+  margin-top: clamp(32px, 5vh, 66px);
+  animation: float-rocket 5.4s ease-in-out infinite;
+}
+
+.rocket-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+
+.bofur-btn {
+  width: clamp(166px, 18.8vw, 268px);
+  height: clamp(192px, 22vw, 310px);
+  animation: float-hero 4.8s ease-in-out infinite;
+}
+
+.bofur-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.48));
+}
+
+/* Top-right Smiling Crescent Moon */
+.moon-btn {
+  position: absolute;
+  right: clamp(22px, 3.2vw, 52px);
+  top: clamp(14px, 2.4vh, 30px);
+  width: clamp(138px, 15.5vw, 220px);
+  height: clamp(138px, 15.5vw, 220px);
+  animation: float-moon 7.4s ease-in-out infinite;
+  z-index: 6;
+}
+
+.moon-btn::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 201, 60, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.moon-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(255, 201, 60, 0.35));
+}
+
+/* ---- Three Asymmetric Planet Destinations ---- */
+.planets-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 56px);
+  width: 100%;
+  height: 100%;
+  padding: 0 clamp(12px, 3vw, 54px) clamp(10px, 2.6vh, 28px);
+}
+
+.planet-dest {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-decoration: none;
+  cursor: pointer;
+  min-width: 120px;
+  min-height: 120px;
+  border-radius: 48px;
+  padding: 8px;
+  transition: transform 0.12s ease;
+}
+
+.planet-dest:focus-visible {
+  outline: 4px solid var(--sunny);
+  outline-offset: 8px;
+}
+
+/* Asymmetry: different heights and slight playful rotations */
+.planet-dest--phonics {
+  align-self: flex-start;
+  margin-top: clamp(6px, 2.2vh, 26px);
+  transform: rotate(-1.5deg);
+}
+
+.planet-dest--counting {
+  align-self: flex-end;
+  margin-bottom: clamp(2px, 1vh, 14px);
+}
+
+.planet-dest--alphabet {
+  align-self: center;
+  margin-bottom: clamp(16px, 3.6vh, 44px);
+  transform: rotate(1.5deg);
+}
+
+.planet-art-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(240px, 25.5vw, 360px);
+  height: clamp(215px, 23vw, 320px);
+}
+
+.planet-dest--counting .planet-art-wrap {
+  width: clamp(280px, 30vw, 420px);
+  height: clamp(210px, 22.5vw, 310px);
+}
+
+.planet-dest--alphabet .planet-art-wrap {
+  width: clamp(250px, 27vw, 380px);
+  height: clamp(210px, 22.5vw, 310px);
+}
+
+.planet-glow {
+  position: absolute;
+  inset: 4% 8%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.planet-dest--phonics .planet-glow {
+  background: radial-gradient(circle, rgba(255, 201, 60, 0.44) 0%, transparent 72%);
+}
+
+.planet-dest--counting .planet-glow {
+  background: radial-gradient(circle, rgba(78, 205, 196, 0.42) 0%, transparent 72%);
+}
+
+.planet-dest--alphabet .planet-glow {
+  background: radial-gradient(circle, rgba(155, 93, 229, 0.46) 0%, transparent 72%);
+}
+
+.planet-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.46));
+}
+
+.planet-dest--phonics .planet-art {
+  animation: float-planet-a 5.6s ease-in-out infinite;
+}
+
+.planet-dest--counting .planet-art {
+  animation: float-planet-b 6.8s ease-in-out infinite;
+}
+
+.planet-dest--alphabet .planet-art {
+  animation: float-planet-c 6.1s ease-in-out infinite;
+}
+
+.planet-banner {
+  position: relative;
+  z-index: 2;
+  margin-top: -40px;
+  min-height: 76px;
+  min-width: 215px;
+  padding: 14px 38px;
+  font-weight: 800;
+}
+
+.planet-dest:hover .planet-glow {
+  transform: scale(1.12);
+}
+
+.planet-dest:hover .planet-banner {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 11px 0 rgba(0, 0, 0, 0.25), 0 16px 28px rgba(0, 0, 0, 0.45);
+}
+
+.planet-dest:active .planet-banner,
+.planet-dest.is-popped .planet-banner {
+  transform: translateY(4px) scale(0.97);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- Squash-and-stretch tap animation (1 -> 0.92 -> 1.05 -> 1) ---- */
+.is-popped {
+  animation: squash-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.planet-dest.is-popped .planet-art {
+  animation: squash-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ---- First-open Intro Video Overlay ---- */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--space);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.intro-overlay.is-hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.intro-skip {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 102;
+  min-height: 76px;
+  min-width: 140px;
+  background: var(--sunny);
+  color: var(--space);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* ---- Placeholder Activity Screens (Counting, Alphabet, etc.) ---- */
+.activity-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100dvh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 84px 32px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 170px;
-  padding: 28px 20px;
-  border-radius: 28px;
-  text-decoration: none;
-  color: var(--ink);
-  border: 4px solid var(--ink);
 }
 
-.tile-phonics { background: var(--phonics); }
-.tile-counting { background: var(--counting); }
-.tile-space { background: var(--space); }
-.tile-colours { background: var(--colours); }
-.tile-shapes { background: var(--shapes); }
-.tile-memory { background: var(--memory); }
+.activity-hero-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-1.5deg);
+}
 
-.tile:active { transform: scale(0.96); }
+.activity-hero-btn {
+  position: relative;
+  width: clamp(300px, 44vw, 490px);
+  height: clamp(270px, 39vw, 430px);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  animation: float-hero 5.2s ease-in-out infinite;
+}
 
-.tile-icon { font-size: 72px; line-height: 1; }
-.tile-name { font-size: 32px; font-weight: 800; }
+.activity-hero-btn:focus-visible {
+  outline: 4px solid var(--sunny);
+  outline-offset: 8px;
+  border-radius: 48px;
+}
+
+.activity-hero-btn img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.5));
+}
+
+.activity-banner {
+  position: relative;
+  z-index: 2;
+  margin-top: -42px;
+  font-weight: 800;
+  font-size: clamp(38px, 4.4vw, 56px);
+  padding: 16px 46px;
+  min-height: 84px;
+  pointer-events: none;
+}
+
+.activity-soon-wrap {
+  margin-top: 22px;
+  transform: rotate(2deg);
+}
+
+.activity-buddy {
+  position: fixed;
+  right: max(28px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: clamp(145px, 18vw, 235px);
+  height: clamp(170px, 21vw, 270px);
+  z-index: 10;
+  animation: float-rocket 4.9s ease-in-out infinite;
+}
+
+.activity-buddy img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
+}
+
+.soon-pill {
+  pointer-events: none;
+  min-height: 72px;
+  padding: 14px 34px;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* Legacy fallback classes for untouched placeholder pages (space, colours, shapes, memory) */
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
 
 .card {
-  background: var(--card);
-  border: 4px solid var(--ink);
-  border-radius: 28px;
-  padding: 32px 28px;
+  background: var(--space-2);
+  color: var(--starlight);
+  border: 4px solid var(--sunny);
+  border-radius: 36px;
+  padding: 40px 36px;
   text-align: center;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35);
 }
 
 .btn {
-  display: inline-block;
-  margin-top: 20px;
-  padding: 18px 44px;
-  min-height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  margin-top: 24px;
+  padding: 16px 40px;
+  font-family: inherit;
   font-size: 28px;
-  font-weight: 800;
-  color: #fff;
-  background: var(--btn);
-  border: 4px solid var(--ink);
+  font-weight: 700;
+  color: var(--starlight);
+  background: var(--coral);
+  border: 4px solid var(--space);
   border-radius: 999px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
   text-decoration: none;
 }
 
-.btn:active { transform: scale(0.96); }
-
-/* ---- Anya's portal front page: playful theme ---- */
-
-.portal {
-  justify-content: flex-start;
-  padding-top: 26px;
-  position: relative;
-  z-index: 1;
+/* ---- Keyframes ---- */
+@keyframes float-hero {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
 }
 
-.portal-head {
-  text-align: center;
-  margin-bottom: 52px;
+@keyframes float-rocket {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
 }
 
-.portal-title {
-  display: inline-block;
-  margin: 0;
-  padding: 10px 26px;
-  background: #fff;
-  border: 4px solid var(--ink);
-  border-radius: 26px;
-  box-shadow: 6px 6px 0 var(--ink);
-  transform: rotate(-2deg);
+@keyframes float-moon {
+  0%, 100% { transform: translateY(0) rotate(2deg); }
+  50% { transform: translateY(-10px) rotate(-3deg); }
 }
 
-.portal-sub {
-  margin: 0 0 18px;
-  text-align: center;
-  font-weight: 800;
-}
-
-/* Tile reactions: lift + tilt on hover, squish on press, wiggle when selected. */
-.tile {
-  position: relative;
-  transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
-}
-
-.tile:hover, .tile:focus-visible {
-  transform: translateY(-8px) rotate(-1.5deg);
-  box-shadow: 8px 10px 0 var(--ink);
-}
-
-.tile:active {
-  transform: scale(0.94);
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.tile.selected {
-  animation: wiggle 0.45s ease-in-out;
-  box-shadow: 8px 10px 0 var(--ink);
-  outline: 4px dashed var(--ink);
-  outline-offset: 6px;
-}
-
-.tile:focus-visible {
-  outline: 4px dashed var(--ink);
-  outline-offset: 6px;
-}
-
-.tile:hover .tile-icon, .tile.selected .tile-icon {
-  animation: bounce 0.55s ease-in-out;
-}
-
-@keyframes bounce {
+@keyframes float-planet-a {
   0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-14px) rotate(-6deg); }
-  70% { transform: translateY(2px); }
+  50% { transform: translateY(-14px); }
 }
 
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-3deg); }
-  75% { transform: rotate(3deg); }
+@keyframes float-planet-b {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(12px); }
 }
 
-/* Floating background mascots. */
-.sky {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
+@keyframes float-planet-c {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-13px); }
 }
 
-.sky-group { display: none; }
-
-.sky-group.on { display: block; }
-
-.shape {
-  position: absolute;
-  opacity: 0.5;
-  animation: drift 7s ease-in-out infinite;
+@keyframes squash-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.92); }
+  68% { transform: scale(1.05); }
+  100% { transform: scale(1); }
 }
 
-.s-dot { border-radius: 50%; }
-
-.s-ring {
-  border-radius: 50%;
-  background: transparent;
-  border: 6px solid;
-  opacity: 0.4;
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
 }
 
-.s-star {
-  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+@keyframes spark-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot));
+  }
 }
 
-.s-diamond {
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+/* ---- Portrait Tablet & Smaller Viewports (never scroll on home screen) ---- */
+@media (max-width: 920px) and (orientation: portrait), (max-width: 780px) {
+  .home-stage {
+    padding: 16px 16px 22px;
+    grid-template-rows: auto 1fr;
+  }
+
+  .home-top {
+    min-height: auto;
+    padding-top: 132px;
+    padding-bottom: 10px;
+  }
+
+  .hero-cluster {
+    left: 6px;
+    top: 4px;
+  }
+
+  .rocket-btn {
+    width: 114px;
+    height: 114px;
+    margin-top: 16px;
+    margin-right: -20px;
+  }
+
+  .bofur-btn {
+    width: 134px;
+    height: 154px;
+  }
+
+  .moon-btn {
+    width: 116px;
+    height: 116px;
+    right: 12px;
+    top: 8px;
+  }
+
+  .portal-title {
+    font-size: clamp(44px, 9.2vw, 64px);
+    -webkit-text-stroke: 10px var(--space);
+  }
+
+  .planets-stage {
+    flex-wrap: wrap;
+    align-content: space-evenly;
+    align-items: center;
+    justify-content: center;
+    gap: 24px 28px;
+    padding: 8px 10px 20px;
+  }
+
+  .planet-dest {
+    flex: 0 1 44%;
+    margin: 0 !important;
+    align-self: center !important;
+  }
+
+  .planet-dest--counting {
+    order: 3;
+    flex-basis: 64%;
+  }
+
+  .planet-art-wrap {
+    width: clamp(190px, 38vw, 265px);
+    height: clamp(170px, 33vw, 230px);
+  }
+
+  .planet-dest--counting .planet-art-wrap {
+    width: clamp(220px, 46vw, 300px);
+    height: clamp(170px, 33vw, 230px);
+  }
+
+  .planet-dest--alphabet .planet-art-wrap {
+    width: clamp(195px, 40vw, 275px);
+    height: clamp(170px, 33vw, 230px);
+  }
+
+  .planet-banner {
+    min-width: 184px;
+    min-height: 74px;
+    margin-top: -32px;
+    font-size: 28px;
+    padding: 12px 28px;
+  }
 }
 
-.s-triangle {
-  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-}
-
-.s-numeral {
-  font-weight: 900;
-  line-height: 1;
-  opacity: 0.35;
-}
-
-.s-rainbow {
-  border-radius: 999px 999px 0 0;
-  background: repeating-radial-gradient(circle at 50% 100%,
-    #e2557a 0 9px, #f5a54b 9px 18px, #ffd34d 18px 27px,
-    #7ed6a0 27px 36px, #4f9ed6 36px 45px, #9b7ed6 45px 54px,
-    transparent 54px 60px);
-  opacity: 0.75;
-}
-
-.s-card {
-  border-radius: 12px;
-  border: 4px solid rgba(255, 255, 255, 0.85);
-  opacity: 0.6;
-}
-
-.s-moon {
-  border-radius: 50%;
-  background: transparent;
-  opacity: 0.8;
-}
-
-.s-planet {
-  border-radius: 50%;
-  opacity: 0.55;
-}
-
-.s-planet::after {
-  content: '';
-  position: absolute;
-  left: -28%;
-  top: 32%;
-  width: 156%;
-  height: 44%;
-  border: 6px solid #e3a93c;
-  border-radius: 50%;
-  transform: rotate(-18deg);
-}
-
-.s-comet {
-  border-radius: 50%;
-  opacity: 0.65;
-}
-
-.s-comet::before {
-  content: '';
-  position: absolute;
-  right: 70%;
-  top: 18%;
-  width: 260%;
-  height: 64%;
-  background: linear-gradient(90deg, transparent, currentColor);
-  clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  transform: rotate(24deg);
-  transform-origin: right center;
-}
-
-@keyframes drift {
-  0%, 100% { transform: translateY(-12px) rotate(-6deg); }
-  50% { transform: translateY(14px) rotate(8deg); }
-}
-
-/* Background theme per tile: soft solid tints with polka dots. */
-body {
-  background-image: radial-gradient(rgba(31, 42, 51, 0.07) 2px, transparent 2.6px);
-  background-size: 28px 28px;
-  transition: background-color 0.25s ease;
-}
-
-body[data-theme="default"] { background-color: #eaf6fb; }
-body[data-theme="phonics"] { background-color: #fdf0c3; }
-body[data-theme="counting"] { background-color: #d9f2e3; }
-body[data-theme="space"] { background-color: #ddebf7; }
-body[data-theme="colours"] { background-color: #fbe3ee; }
-body[data-theme="shapes"] { background-color: #e6e9fb; }
-body[data-theme="memory"] { background-color: #fbe8d3; }
-
+/* ---- Reduced Motion: tone down ambient motion, preserve tap feedback ---- */
 @media (prefers-reduced-motion: reduce) {
-  .tile:active, .btn:active { transform: none; }
-  .tile, .tile:hover, .tile:focus-visible { transform: none; }
-  .tile:hover .tile-icon, .tile.selected .tile-icon { animation: none; }
-  .shape { animation: none; }
+  .twinkle-dot,
+  .rocket-btn,
+  .bofur-btn,
+  .moon-btn,
+  .planet-art,
+  .activity-hero-btn,
+  .activity-buddy {
+    animation: none !important;
+  }
+
+  .is-popped,
+  .planet-dest.is-popped .planet-art {
+    animation: none !important;
+    transform: scale(0.95);
+    filter: brightness(1.12);
+  }
+
+  .intro-overlay {
+    transition: opacity 0.15s ease;
+  }
 }

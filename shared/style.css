@@ -472,6 +472,20 @@ body.space-screen {
   font-weight: 800;
 }
 
+.planet-stars-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 3;
+  min-width: auto;
+  min-height: 44px;
+  padding: 6px 16px;
+  font-size: 22px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
 .planet-dest:hover .planet-glow {
   transform: scale(1.12);
 }

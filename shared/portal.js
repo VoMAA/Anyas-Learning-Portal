@@ -132,6 +132,23 @@
     }, 380);
   }
 
+  /* ---- Sync Phonics stars badge from bofur-progress ---- */
+  var starsBadge = document.getElementById('phonics-stars-badge');
+  var starsCountEl = document.getElementById('phonics-stars-count');
+  if (starsBadge && starsCountEl) {
+    try {
+      var rawPhonics = window.localStorage.getItem('bofur-progress-v2') || window.localStorage.getItem('bofur-progress');
+      if (rawPhonics) {
+        var pdata = JSON.parse(rawPhonics);
+        var stars = typeof pdata.stars === 'number' && pdata.stars > 0 ? pdata.stars : 0;
+        if (stars > 0) {
+          starsCountEl.textContent = stars;
+          starsBadge.hidden = false;
+        }
+      }
+    } catch (err) {}
+  }
+
   /* ---- Interactive Toys on Home & Placeholders ---- */
   Array.prototype.forEach.call(document.querySelectorAll('[data-toy]'), function (btn) {
     btn.addEventListener('click', function () {

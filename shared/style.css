@@ -441,6 +441,22 @@ body.space-screen {
   background: radial-gradient(circle, rgba(155, 93, 229, 0.46) 0%, transparent 72%);
 }
 
+.planet-dest--space .planet-glow {
+  background: radial-gradient(circle, rgba(78, 168, 255, 0.46) 0%, transparent 72%);
+}
+
+.planet-dest--colours .planet-glow {
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.46) 0%, transparent 72%);
+}
+
+.planet-dest--shapes .planet-glow {
+  background: radial-gradient(circle, rgba(255, 201, 60, 0.44) 0%, transparent 72%);
+}
+
+.planet-dest--memory .planet-glow {
+  background: radial-gradient(circle, rgba(155, 93, 229, 0.46) 0%, transparent 72%);
+}
+
 .planet-art {
   position: relative;
   z-index: 1;
@@ -448,18 +464,6 @@ body.space-screen {
   height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.46));
-}
-
-.planet-dest--phonics .planet-art {
-  animation: float-planet-a 5.6s ease-in-out infinite;
-}
-
-.planet-dest--counting .planet-art {
-  animation: float-planet-b 6.8s ease-in-out infinite;
-}
-
-.planet-dest--alphabet .planet-art {
-  animation: float-planet-c 6.1s ease-in-out infinite;
 }
 
 .planet-banner {
@@ -492,13 +496,55 @@ body.space-screen {
 
 .planet-dest:hover .planet-banner {
   transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 11px 0 rgba(0, 0, 0, 0.25), 0 16px 28px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 246, 229, 0.5),
+    0 11px 0 rgba(0, 0, 0, 0.25),
+    0 16px 28px rgba(0, 0, 0, 0.45);
 }
 
 .planet-dest:active .planet-banner,
 .planet-dest.is-popped .planet-banner {
   transform: translateY(4px) scale(0.97);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), 0 6px 12px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 246, 229, 0.28),
+    0 3px 0 rgba(0, 0, 0, 0.25),
+    0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.planet-bob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.planet-dest--phonics .planet-bob {
+  animation: float-planet-a 5.6s ease-in-out infinite;
+}
+
+.planet-dest--counting .planet-bob {
+  animation: float-planet-b 6.8s ease-in-out infinite;
+}
+
+.planet-dest--alphabet .planet-bob {
+  animation: float-planet-c 6.1s ease-in-out infinite;
+}
+
+.planet-dest--space .planet-bob {
+  animation: float-planet-a 6.3s ease-in-out -1.4s infinite;
+}
+
+.planet-dest--colours .planet-bob {
+  animation: float-planet-b 5.8s ease-in-out -2.2s infinite;
+}
+
+.planet-dest--shapes .planet-bob {
+  animation: float-planet-c 6.6s ease-in-out -0.9s infinite;
+}
+
+.planet-dest--memory .planet-bob {
+  animation: float-planet-a 6.0s ease-in-out -3.1s infinite;
 }
 
 /* ---- Squash-and-stretch tap animation (1 -> 0.92 -> 1.05 -> 1) ---- */
@@ -506,7 +552,7 @@ body.space-screen {
   animation: squash-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.planet-dest.is-popped .planet-art {
+.planet-dest.is-popped .planet-bob {
   animation: squash-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
@@ -824,14 +870,14 @@ body.space-screen {
   .rocket-btn,
   .bofur-btn,
   .moon-btn,
-  .planet-art,
+  .planet-bob,
   .activity-hero-btn,
   .activity-buddy {
     animation: none !important;
   }
 
   .is-popped,
-  .planet-dest.is-popped .planet-art {
+  .planet-dest.is-popped .planet-bob {
     animation: none !important;
     transform: scale(0.95);
     filter: brightness(1.12);

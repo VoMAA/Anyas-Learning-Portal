@@ -21,4 +21,10 @@ Then open `http://localhost:8000/`.
 - `shapes/` — placeholder for now
 - `memory/` — placeholder for now
 
-Plain HTML, CSS, and JavaScript only. No frameworks, no build step, no external CDNs or fonts.
+## Design
+
+See [DESIGN.md](DESIGN.md) for the full visual and interaction design brief.
+- `references/` holds the visual target images that every screen is built to match.
+- `assets/` holds all generated artwork.
+
+Plain HTML, CSS, and JavaScript only. No frameworks, no build step, no external CDNs or fonts, hosted on GitHub Pages.

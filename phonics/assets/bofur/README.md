@@ -1,8 +1,16 @@
 # Bofur photos
 
-The animated cartoon (`bofur-happy.svg`, `bofur-star.svg`, `bofur-try.svg`)
-is the mascot everywhere. These real photos appear in the "Meet the real
-Bofur" card on the home screen:
+The mascot everywhere is the standalone painted corgi animated on
+the header canvas (`bofur.js`) — no photo in a circle any more.
+His artwork lives here: `source-profile.png`, `source-front.png`
+and `source-rear.png` are the painted character views, and
+`pup-*.png` are the jointed parts and whole views cut from them
+by `tools/build_bofur_art.py` (rerun it after changing a source;
+never edit the `pup-*.png` outputs or `bofur-art.js` by hand).
+The older cartoon, portrait and dog-house pictures in this folder
+are kept family art but are no longer used by the header. These
+real photos appear in the "Meet the real Bofur" card on the home
+screen:
 
 - `bofur-happy.jpg` — Bofur loafing, facing the camera.
 - `bofur-star.jpg` — Bofur upside down and joyful.

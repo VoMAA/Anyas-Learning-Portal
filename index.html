@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141B3D">
-<meta name="description" content="Anya's Learning Portal — space adventure learning games with Bofur the corgi.">
-<title>Anya's Learning Portal</title>
+<meta name="description" content="Bofur's Learniverse — space adventure learning games with Bofur the corgi.">
+<title>Bofur's Learniverse</title>
 <link rel="preload" href="phonics/assets/fonts/Baloo2-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bg-space-scene.png" as="image">
-<link rel="preload" href="assets/bofur-astronaut.png" as="image">
+<link rel="preload" href="assets/Bofur-Astronaut.png" as="image">
 <link rel="stylesheet" href="shared/style.css">
 </head>
 <body class="space-screen">
@@ -22,7 +22,7 @@
   <button class="toy-pill intro-skip" id="intro-skip" type="button" aria-label="Start exploring">PLAY!</button>
 </div>
 
-<main class="home-stage">
+<main class="home-stage home-stage--six">
   <header class="home-top">
     <div class="hero-cluster">
       <div class="hero-glow" aria-hidden="true"></div>
@@ -30,14 +30,13 @@
         <img src="assets/rocket-coral.png" alt="Smiling coral space rocket">
       </button>
       <button class="scene-toy-btn bofur-btn" type="button" data-toy="bofur" aria-label="Bofur the astronaut corgi">
-        <img src="assets/bofur-astronaut.png" alt="Bofur the corgi waving in a space suit">
+        <img src="assets/Bofur-Astronaut.png" alt="Bofur the corgi waving in a space suit">
       </button>
     </div>
 
-    <h1 class="portal-title" aria-label="Anya's Learning Portal">
-      <span class="line">Any<span class="c-coral">a</span>&#8217;s</span>
-      <span class="line">Le<span class="c-sunny">a</span><span class="c-mint">r</span>n<span class="c-grape">i</span>ng</span>
-      <span class="line">Po<span class="c-mint">r</span>t<span class="c-grape">a</span>l</span>
+    <h1 class="learniverse-title" aria-label="Bofur's Learniverse">
+      <span class="line">Bo<span class="c-coral">f</span>ur&#8217;s</span>
+      <span class="line">Lea<span class="c-mint">r</span>n<span class="c-grape">i</span>verse</span>
     </h1>
 
     <button class="scene-toy-btn moon-btn" type="button" data-toy="moon" aria-label="Smiling crescent moon">
@@ -45,7 +44,7 @@
     </button>
   </header>
 
-  <nav class="planets-stage" aria-label="Learning Worlds">
+  <nav class="planets-stage planets-stage--six" aria-label="Learning Worlds">
     <a class="planet-dest planet-dest--phonics" href="phonics/index.html" aria-label="Phonics">
       <span class="planet-bob">
         <span class="planet-art-wrap">
@@ -67,18 +66,48 @@
       </span>
     </a>
 
-    <a class="planet-dest planet-dest--alphabet" href="alphabet/index.html" aria-label="Alphabet">
+    <a class="planet-dest planet-dest--space" href="space/index.html" aria-label="Space">
       <span class="planet-bob">
         <span class="planet-art-wrap">
           <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-alphabet-aa.png" alt="Smiling purple planet with letters Aa">
+          <img class="planet-art" src="assets/planet-space.png" alt="Smiling blue ringed planet with stars and moon">
         </span>
-        <span class="toy-pill toy-pill--grape planet-banner">ALPHABET</span>
+        <span class="toy-pill toy-pill--sky planet-banner">SPACE</span>
+      </span>
+    </a>
+
+    <a class="planet-dest planet-dest--colours" href="colours/index.html" aria-label="Colours">
+      <span class="planet-bob">
+        <span class="planet-art-wrap">
+          <span class="planet-glow" aria-hidden="true"></span>
+          <img class="planet-art" src="assets/planet-colours.png" alt="Smiling rainbow paint-splash planet">
+        </span>
+        <span class="toy-pill toy-pill--coral planet-banner">COLOURS</span>
+      </span>
+    </a>
+
+    <a class="planet-dest planet-dest--shapes" href="shapes/index.html" aria-label="Shapes">
+      <span class="planet-bob">
+        <span class="planet-art-wrap">
+          <span class="planet-glow" aria-hidden="true"></span>
+          <img class="planet-art" src="assets/planet-shapes.png" alt="Smiling yellow and mint planet with star and triangle shapes">
+        </span>
+        <span class="toy-pill toy-pill--sunny planet-banner">SHAPES</span>
+      </span>
+    </a>
+
+    <a class="planet-dest planet-dest--memory" href="memory/index.html" aria-label="Memory">
+      <span class="planet-bob">
+        <span class="planet-art-wrap">
+          <span class="planet-glow" aria-hidden="true"></span>
+          <img class="planet-art" src="assets/planet-memory.png" alt="Smiling purple ringed planet with matching star cards">
+        </span>
+        <span class="toy-pill toy-pill--grape planet-banner">MEMORY</span>
       </span>
     </a>
   </nav>
 </main>
 
-<script src="shared/portal.js"></script>
+<script src="shared/learniverse.js"></script>
 </body>
 </html>

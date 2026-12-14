@@ -1,6 +1,6 @@
-# Anya's Learning Portal
+# Bofur's Learniverse
 
-A home page for Anya's tablet that links to small learning apps.
+Space-adventure learning games with Bofur the corgi, made for Anya's tablet. This home page links to the small learning apps (the "learning worlds").
 
 ## Preview locally
 
@@ -14,7 +14,7 @@ Then open `http://localhost:8000/`.
 
 ## Apps
 
-- `phonics/` — Anya's Phonics (the full app, including the alphabet; start it with `python3 phonics/server.py`)
+- `phonics/` — Bofur's Phonics (the full app, including the alphabet; start it with `python3 phonics/server.py`)
 - `counting/` — placeholder for now
 - `space/` — placeholder for now
 - `colours/` — placeholder for now

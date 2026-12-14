@@ -1,15 +1,19 @@
-/* Anya's Phonics — offline cache. Code is network-first (so fixes always
+/* Bofur's Phonics — offline cache. Code is network-first (so fixes always
    land on the family tablet); images, fonts, and audio are cache-first
    (instant and fully offline). Bump CACHE on every release. */
 "use strict";
-var CACHE = "bofur-v65";
+var CACHE = "bofur-v80";
 var SHELL = [
-  "./", "./index.html", "./styles.css?v=65", "./curriculum.js?v=65",
-  "./app.js?v=65", "./manifest.webmanifest",
+  "./", "./index.html", "./styles.css?v=80", "./curriculum.js?v=80",
+  "./bofur-art.js?v=80", "./bofur.js?v=80", "./app.js?v=80",
+  "./manifest.webmanifest",
   "./assets/fonts/Baloo2-Bold.woff2",
-  "./assets/bofur/bofur-house-happy.jpg",
-  "./assets/bofur/bofur-house-star.jpg",
-  "./assets/bofur/bofur-house-try.jpg",
+  "./assets/bofur/pup-torso.png", "./assets/bofur/pup-head.png",
+  "./assets/bofur/pup-tail.png", "./assets/bofur/pup-backNear.png",
+  "./assets/bofur/pup-backFar.png", "./assets/bofur/pup-frontNear.png",
+  "./assets/bofur/pup-frontFar.png", "./assets/bofur/pup-front.png",
+  "./assets/bofur/pup-rear.png", "./assets/bofur/pup-frontTorso.png",
+  "./assets/bofur/pup-frontHead.png", "./assets/bofur/pup-frontPaw.png",
   "./assets/bofur/paw-white.png", "./assets/bofur/paw-mint.png",
   "./assets/bofur/paw-frost.png", "./assets/bofur/paw-sun.png",
   "./assets/bofur/paw-speak.png", "./assets/bofur/ticket-bone.png",

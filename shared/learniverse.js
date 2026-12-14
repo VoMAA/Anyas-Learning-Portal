@@ -1,6 +1,7 @@
-/* Anya's Learning Portal — Shared Interactions, Sound, Star Bursts & Intro */
+/* Bofur's Learniverse — Shared Interactions, Sound, Star Bursts & Intro */
 (function () {
-  var INTRO_KEY = 'anya-portal-intro-v1';
+  var INTRO_KEY = 'bofur-learniverse-intro-v1';
+  var LEGACY_INTRO_KEY = 'anya-portal-intro-v1'; /* pre-rename key; honoured so the intro does not replay */
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var params = new URLSearchParams(window.location.search || '');
 
@@ -197,7 +198,8 @@
     var skipIntro = params.get('skipIntro') === '1';
     var alreadySeen = false;
     try {
-      alreadySeen = window.localStorage.getItem(INTRO_KEY) === '1';
+      alreadySeen = window.localStorage.getItem(INTRO_KEY) === '1' ||
+        window.localStorage.getItem(LEGACY_INTRO_KEY) === '1';
     } catch (err) {}
 
     function closeIntro() {

@@ -1,6 +1,6 @@
 # Generated Artwork (`assets/`)
 
-All artwork for Anya's Learning Portal lives here as pre-generated image assets. Never hand-author SVG characters, planets, scenes, CSS-shape artwork, or emoji hero art in app code.
+All artwork for Bofur's Learniverse lives here as pre-generated image assets. Never hand-author SVG characters, planets, scenes, CSS-shape artwork, or emoji hero art in app code.
 
 ## Asset Rules
 

@@ -1,4 +1,4 @@
-Anya's Learning Portal: Design Brief
+Bofur's Learniverse: Design Brief
 Read this before touching any screen. It overrides your defaults. When this brief and your instincts disagree, this brief wins.
 Who this is for
 Anya, age 4 turning 5. She cannot read instructions yet. Every screen must be understandable from pictures, colour, size, and sound alone. If a screen needs a sentence to explain it, the screen is wrong. She loves space. Bofur the corgi is the mascot. The feeling is a friendly space adventure, never a classroom worksheet.

@@ -1,4 +1,4 @@
-/* Anya's Learning Portal — Space Adventure Design System
+/* Bofur's Learniverse — Space Adventure Design System
    Follows DESIGN.md strictly. Plain CSS, no external fonts or CDNs. */
 
 @font-face {
@@ -74,7 +74,7 @@ body.space-screen {
 
 .twinkle-dot {
   position: absolute;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--starlight);
   box-shadow: 0 0 12px var(--sunny), 0 0 22px rgba(255, 201, 60, 0.45);
   animation: star-twinkle 3.4s ease-in-out infinite;
@@ -97,7 +97,7 @@ body.space-screen {
   position: fixed;
   width: 18px;
   height: 18px;
-  border-radius: 999px;
+  border-radius: 50%;
   border: 3px solid var(--space);
   transform: translate(-50%, -50%) scale(0.5);
   animation: spark-fly 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -117,7 +117,7 @@ body.space-screen {
   min-width: 88px;
   min-height: 88px;
   padding: 14px 34px;
-  border-radius: 999px;
+  border-radius: 0;;
   border: 4px solid var(--space);
   box-shadow:
     inset 0 4px 0 rgba(255, 246, 229, 0.42),
@@ -205,7 +205,7 @@ body.space-screen {
 }
 
 /* ---- Title Treatment ---- */
-.portal-title {
+.learniverse-title {
   position: relative;
   z-index: 7;
   margin: 0;
@@ -220,7 +220,7 @@ body.space-screen {
   text-shadow: 0 7px 0 var(--space), 0 14px 28px rgba(0, 0, 0, 0.55);
 }
 
-.portal-title .line {
+.learniverse-title .line {
   display: block;
 }
 
@@ -282,7 +282,7 @@ body.space-screen {
   margin: 0;
   border: none;
   background: transparent;
-  border-radius: 999px;
+  border-radius: 0;;
   min-width: 120px;
   min-height: 120px;
   cursor: pointer;
@@ -373,7 +373,7 @@ body.space-screen {
   cursor: pointer;
   min-width: 120px;
   min-height: 120px;
-  border-radius: 48px;
+  border-radius: 0;
   padding: 8px;
   transition: transform 0.12s ease;
 }
@@ -547,6 +547,103 @@ body.space-screen {
   animation: float-planet-a 6.0s ease-in-out -3.1s infinite;
 }
 
+/* ---- Six-Planet Two-Row Galaxy Layout ---- */
+.home-stage--six {
+  padding: max(12px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
+}
+
+.home-stage--six .home-top {
+  min-height: clamp(128px, 20vh, 178px);
+  padding-top: 2px;
+}
+
+.home-stage--six .learniverse-title {
+  font-size: clamp(40px, 4.7vw, 64px);
+  -webkit-text-stroke: 10px var(--space);
+  text-shadow: 0 6px 0 var(--space), 0 12px 24px rgba(0, 0, 0, 0.55);
+}
+
+.home-stage--six .rocket-btn {
+  width: clamp(118px, 12.5vw, 184px);
+  height: clamp(118px, 12.5vw, 184px);
+  margin-top: clamp(18px, 3vh, 40px);
+}
+
+.home-stage--six .bofur-btn {
+  width: clamp(138px, 14.5vw, 212px);
+  height: clamp(158px, 17vw, 244px);
+}
+
+.home-stage--six .moon-btn {
+  width: clamp(118px, 12.5vw, 182px);
+  height: clamp(118px, 12.5vw, 182px);
+  right: clamp(18px, 2.8vw, 44px);
+  top: clamp(8px, 1.4vh, 22px);
+}
+
+.planets-stage.planets-stage--six {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(24px, 2.6vh, 32px) clamp(24px, 3vw, 44px);
+  padding: 2px clamp(16px, 3vw, 54px) 12px;
+}
+
+.planets-stage--six .planet-dest {
+  flex: initial;
+  max-width: none;
+  margin: 0;
+  align-self: center;
+  padding: 4px;
+}
+
+.planets-stage--six .planet-dest--phonics {
+  transform: translateY(-6px) rotate(-1.5deg);
+}
+
+.planets-stage--six .planet-dest--counting {
+  transform: translateY(8px) rotate(1deg);
+}
+
+.planets-stage--six .planet-dest--space {
+  transform: translateY(-4px) rotate(1.5deg);
+}
+
+.planets-stage--six .planet-dest--colours {
+  transform: translateY(4px) rotate(-1deg);
+}
+
+.planets-stage--six .planet-dest--shapes {
+  transform: translateY(-6px) rotate(1.5deg);
+}
+
+.planets-stage--six .planet-dest--memory {
+  transform: translateY(6px) rotate(-1.5deg);
+}
+
+.planets-stage--six .planet-art-wrap {
+  width: clamp(178px, 16vw, 234px);
+  height: clamp(150px, 20vh, 200px);
+}
+
+.planets-stage--six .planet-dest--counting .planet-art-wrap,
+.planets-stage--six .planet-dest--space .planet-art-wrap,
+.planets-stage--six .planet-dest--colours .planet-art-wrap,
+.planets-stage--six .planet-dest--memory .planet-art-wrap {
+  width: clamp(202px, 19vw, 274px);
+  height: clamp(150px, 20vh, 200px);
+}
+
+.planets-stage--six .planet-banner {
+  margin-top: -26px;
+  min-height: 72px;
+  min-width: 192px;
+  padding: 12px 30px;
+  font-size: clamp(28px, 2vw, 32px);
+}
+
 /* ---- Squash-and-stretch tap animation (1 -> 0.92 -> 1.05 -> 1) ---- */
 .is-popped {
   animation: squash-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -631,7 +728,7 @@ body.space-screen {
 .activity-hero-btn:focus-visible {
   outline: 4px solid var(--sunny);
   outline-offset: 8px;
-  border-radius: 48px;
+  border-radius: 0;
 }
 
 .activity-hero-btn img {
@@ -700,7 +797,7 @@ body.space-screen {
   background: var(--space-2);
   color: var(--starlight);
   border: 4px solid var(--sunny);
-  border-radius: 36px;
+  border-radius: 0;
   padding: 40px 36px;
   text-align: center;
   box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35);
@@ -719,7 +816,7 @@ body.space-screen {
   color: var(--starlight);
   background: var(--coral);
   border: 4px solid var(--space);
-  border-radius: 999px;
+  border-radius: 0;;
   box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
   text-decoration: none;
 }
@@ -815,7 +912,7 @@ body.space-screen {
     top: 8px;
   }
 
-  .portal-title {
+  .learniverse-title {
     font-size: clamp(44px, 9.2vw, 64px);
     -webkit-text-stroke: 10px var(--space);
   }
@@ -861,6 +958,82 @@ body.space-screen {
     margin-top: -32px;
     font-size: 28px;
     padding: 12px 28px;
+  }
+
+  .home-stage--six {
+    padding: 12px 14px 16px;
+  }
+
+  .home-stage--six .home-top {
+    min-height: auto;
+    padding-top: 106px;
+    padding-bottom: 6px;
+  }
+
+  .home-stage--six .rocket-btn {
+    width: 104px;
+    height: 104px;
+    margin-top: 10px;
+    margin-right: -18px;
+  }
+
+  .home-stage--six .bofur-btn {
+    width: 122px;
+    height: 140px;
+  }
+
+  .home-stage--six .moon-btn {
+    width: 104px;
+    height: 104px;
+    right: 10px;
+    top: 6px;
+  }
+
+  .home-stage--six .learniverse-title {
+    font-size: clamp(40px, 7.6vw, 56px);
+    -webkit-text-stroke: 9px var(--space);
+  }
+
+  .planets-stage.planets-stage--six {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 24px 24px;
+    padding: 6px 8px 14px;
+  }
+
+  .planets-stage--six .planet-dest--phonics,
+  .planets-stage--six .planet-dest--counting,
+  .planets-stage--six .planet-dest--space,
+  .planets-stage--six .planet-dest--colours,
+  .planets-stage--six .planet-dest--shapes,
+  .planets-stage--six .planet-dest--memory {
+    transform: none;
+  }
+
+  .planets-stage--six .planet-dest--counting {
+    order: initial;
+    flex-basis: auto;
+  }
+
+  .planets-stage--six .planet-art-wrap {
+    width: clamp(154px, 28vw, 212px);
+    height: clamp(134px, 15vh, 174px);
+  }
+
+  .planets-stage--six .planet-dest--counting .planet-art-wrap,
+  .planets-stage--six .planet-dest--space .planet-art-wrap,
+  .planets-stage--six .planet-dest--colours .planet-art-wrap,
+  .planets-stage--six .planet-dest--memory .planet-art-wrap {
+    width: clamp(176px, 33vw, 242px);
+    height: clamp(134px, 15vh, 174px);
+  }
+
+  .planets-stage--six .planet-banner {
+    min-width: 164px;
+    min-height: 72px;
+    margin-top: -20px;
+    font-size: 28px;
+    padding: 10px 24px;
   }
 }
 

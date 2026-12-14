@@ -1,4 +1,4 @@
-/* Anya's Phonics — app logic. Plain script, no build step.
+/* Bofur's Phonics — app logic. Plain script, no build step.
    Works from file:// (double-click) and from server.py alike. */
 "use strict";
 
@@ -136,6 +136,7 @@ var clipSeq = 0;
 function stopClip() {
   clipSeq++;
   if (lastClip) { try { lastClip.pause(); } catch (err) {} lastClip = null; }
+  pupDo("setTalking", false);
 }
 
 function speak(text) {
@@ -150,6 +151,9 @@ function speak(text) {
     for (var i = 0; i < voiceList.length; i++) {
       if (voiceList[i].voiceURI === uri) { u.voice = voiceList[i]; break; }
     }
+    u.onend = function () { pupDo("setTalking", false); };
+    u.onerror = function () { pupDo("setTalking", false); };
+    pupDo("setTalking", true);
     window.speechSynthesis.speak(u);
   } catch (err) { /* visuals carry the lesson */ }
 }
@@ -162,8 +166,10 @@ function playClips(ids, fallbackText) {
   try { window.speechSynthesis.cancel(); } catch (err) {}
   if (lastClip) { try { lastClip.pause(); } catch (err) {} }
   var token = ++clipSeq;
+  pupDo("setTalking", true);
   function playAt(idx) {
-    if (token !== clipSeq || idx >= ids.length) return;
+    if (token !== clipSeq) return;
+    if (idx >= ids.length) { pupDo("setTalking", false); return; }
     var candidates = ["assets/audio/" + ids[idx] + ".mp3",
       "assets/audio/" + ids[idx] + ".wav"];
     var audio = new Audio();
@@ -239,27 +245,32 @@ function later(fn, ms) {
   setTimeout(function () { if (n === navCount) fn(); }, ms);
 }
 
+/* Bofur is a standalone animated corgi now (bofur.js + the inline
+   SVG rig in index.html), not a photo in a circle. setBofur keeps
+   its old happy/star/try vocabulary so every caller still reads the
+   same; the pup turns it into moods, jumps, spins and panting. All
+   pup calls are guarded — the lesson never waits on the mascot. */
+function pupDo(method, arg) {
+  try {
+    if (window.BofurPup && window.BofurPup[method]) {
+      window.BofurPup[method](arg);
+    }
+  } catch (err) {}
+}
+
 function setBofur(kind) {
-  var img = document.getElementById("bofur-img");
-  var house = "assets/bofur/bofur-house-" + kind + ".jpg";
-  var probe = new Image();
-  probe.onload = function () { img.src = house; };
-  probe.onerror = function () {
-    var png = "assets/bofur/bofur-cartoon-" + kind + ".png";
-    var probe2 = new Image();
-    probe2.onload = function () { img.src = png; };
-    probe2.onerror = function () { img.src = "assets/bofur/bofur-" + kind + ".svg"; };
-    probe2.src = png;
-  };
-  probe.src = house;
+  if (kind === "star") pupDo("celebrate");
+  else if (kind === "try") pupDo("encourage");
+  else pupDo("setMood", "happy");
 }
 
 function confetti(count) {
   try {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var img = document.getElementById("bofur-img");
+    var img = document.getElementById("bofur-pup") ||
+      document.getElementById("bofur-btn");
     var r = img.getBoundingClientRect();
-    var colors = ["#ffc93c", "#ff6b6b", "#4aa8de", "#58a34c"];
+    var colors = ["#FFC93C", "#FF6B6B", "#4ECDC4", "#9B5DE5", "#4EA8FF"];
     var n = count || 12;
     for (var i = 0; i < n; i++) {
       var s = el("span", "confetti", "★");
@@ -284,10 +295,6 @@ function awardStar(msg, clips) {
   setBofur("star");
   chime("star");
   confetti();
-  var home = document.querySelector(".bofur-home");
-  home.classList.remove("bounce");
-  void home.offsetWidth;
-  home.classList.add("bounce");
 }
 
 function gentleTry(msg, clips) {
@@ -380,6 +387,18 @@ function go(view, arg, opts) {
   else if (view === "grownups") renderGrownups();
   else if (view === "stars") renderStars();
   else renderHome();
+  var homeNav = document.querySelector('#nav [data-go="home"]');
+  var grownNav = document.getElementById("grownups-btn");
+  if (homeNav) {
+    homeNav.classList.toggle("is-active", view === "home");
+    if (view === "home") homeNav.setAttribute("aria-current", "page");
+    else homeNav.removeAttribute("aria-current");
+  }
+  if (grownNav) {
+    grownNav.classList.toggle("is-active", view === "grownups");
+    if (view === "grownups") grownNav.setAttribute("aria-current", "page");
+    else grownNav.removeAttribute("aria-current");
+  }
   window.scrollTo(0, 0);
 }
 
@@ -610,9 +629,9 @@ function buildRaceTrack(parent, opts) {
     }).join(" ");
     var roadWidth = Math.max(20, Math.min(opts.compact ? 28 : 52,
       stopEls.a.getBoundingClientRect().width * 0.48));
-    roadLayer(svg, svgNS, d, "#ffffff", roadWidth + 10, "");
-    roadLayer(svg, svgNS, d, "#34424e", roadWidth, "");
-    roadLayer(svg, svgNS, d, "#ffffff", Math.max(3, roadWidth * 0.1), "14 13");
+    roadLayer(svg, svgNS, d, "#FFF6E5", roadWidth + 10, "");
+    roadLayer(svg, svgNS, d, "#1F2A5C", roadWidth, "");
+    roadLayer(svg, svgNS, d, "#FFF6E5", Math.max(3, roadWidth * 0.1), "14 13");
     track.insertBefore(svg, track.firstChild);
 
     if (!hasLaidOut) {
@@ -676,29 +695,23 @@ function renderHome() {
     bofurSay("Welcome back! You learned every letter. Bofur is bursting with pride!", { clips: ["ui-all-learned"] });
   }
 
-  var cont = el("div", "continue-card");
-  var contText = el("div", "continue-text");
+  /* One obvious first tap: the next letter planet, huge and glowing
+     in the scene. Landing on it is the lesson. */
+  var hero = el("button", "planet-hero");
+  hero.type = "button";
   if (next) {
-    contText.appendChild(el("h2", null,
-      store.taught.length === 0 ? "Start with Bofur!" : "Continue with Bofur!"));
-    contText.appendChild(el("p", null, "Next letter: " + next.toUpperCase() + next +
-      " — " + BOFUR_LETTERS[next].say + " · " + store.taught.length + " of 26 learned"));
+    hero.setAttribute("aria-label", "Land on letter " + next.toUpperCase() + "!");
+    hero.appendChild(el("span", "planet-hero-disc tone-" +
+      ((BOFUR_LESSON_ORDER.indexOf(next) % 4) + 1), next.toUpperCase() + next));
+    hero.appendChild(el("span", "planet-hero-banner", "LAND ON " + next.toUpperCase() + "!"));
+    hero.onclick = function () { go("letter", next); };
   } else {
-    contText.appendChild(el("h2", null, "You did it — every letter!"));
-    contText.appendChild(el("p", null, "All 26 letters learned. Tap to see your star certificate!"));
+    hero.setAttribute("aria-label", "You learned every letter! See your stars");
+    hero.appendChild(el("span", "planet-hero-disc tone-2", "★"));
+    hero.appendChild(el("span", "planet-hero-banner mint", "YOU DID IT!"));
+    hero.onclick = function () { go("stars"); };
   }
-  cont.appendChild(contText);
-  var contAction = el("div", "continue-action");
-  if (next) {
-    var disc = el("div", "continue-letter", next.toUpperCase() + next);
-    disc.setAttribute("aria-hidden", "true");
-    contAction.appendChild(disc);
-  }
-  contAction.appendChild(makeBtn(next ? "Let's go!" : "My stars!", "btn go", function () {
-    if (next) go("letter", next); else go("stars");
-  }));
-  cont.appendChild(contAction);
-  screen.appendChild(cont);
+  screen.appendChild(hero);
 
   var choose = homeSection("Choose an activity",
     "In order: sounds, blending, tracing, then games.");
@@ -730,6 +743,14 @@ function renderHome() {
   strip.appendChild(makeBtn("Star certificate", "btn btn-small water", function () { go("stars"); }));
   screen.appendChild(strip);
 
+  var trail = homeSection("The ABC rocket trail",
+    "Every letter is a planet. Tap one to fly there!");
+  buildRaceTrack(trail, {
+    mode: "learn",
+    pair: true,
+    onPick: function (ch) { go("letter", ch); }
+  });
+
   var meet = homeSection("Meet the real Bofur", "Tap a photo to hear about the real Bofur!");
   var row = el("div", "meet-row");
   [
@@ -753,7 +774,7 @@ function renderHome() {
 function renderSounds() {
   var next = nextLetter();
   bofurSay("Tap a letter to hear its sound! Race around the ABC track — your paw token is waiting at the next letter!", { clips: ["ui-sounds-intro"] });
-  var c = card("Letter Sounds", "frost");
+  var c = card("Letter Sounds");
   c.appendChild(el("p", "lede", next ?
     "Ready, set, read! Your paw token is waiting at " + next.toUpperCase() + "." :
     "You made it to the finish line — every letter learned!"));
@@ -778,16 +799,17 @@ function renderLetter(ch) {
   bofurSay("This is " + ch.toUpperCase() + ". It says " + L.say +
     ". Tap the big letter, tap the word, then trace them both!",
     { clips: ["ui-letter-intro-" + ch] });
-  var c = card("The letter " + ch.toUpperCase() + ch, "frost");
+  var c = card("The letter " + ch.toUpperCase() + ch);
   var orderIdx = BOFUR_LESSON_ORDER.indexOf(ch);
   var progressLine = el("p", "progress-line", "Sound " + (orderIdx + 1) +
     " of 26 on the ABC race track · " + store.taught.length + " learned");
   c.appendChild(progressLine);
-  var raceTrack = buildRaceTrack(c, {
-    compact: true,
-    ariaLabel: "Your ABC race track progress"
-  });
 
+  /* Landing stage: the letter planet is the hero of this page.
+     Steps orbit under it, the word banner sits below, tracing
+     follows, and the compact trail comes last as progress. */
+  var stage = el("div", "planet-stage");
+  c.appendChild(stage);
   var steps = el("div", "step-paws");
   steps.setAttribute("aria-label", "Three steps to learn this letter");
   var stepEls = {};
@@ -796,7 +818,6 @@ function renderLetter(ch) {
     stepEls[s[0]] = p;
     steps.appendChild(p);
   });
-  c.appendChild(steps);
   function refreshSteps() {
     var s2 = skill(ch);
     stepEls.heard.className = "step-paw" + (s2.heard ? " done" : "");
@@ -807,12 +828,14 @@ function renderLetter(ch) {
     stepEls.traced.textContent = (s2.traced ? "✓ " : "🐾 ") + "3 · Trace it";
   }
 
-  var big = makeBtn(ch.toUpperCase() + " " + ch, "big-letter", function () {
+  var big = makeBtn(ch.toUpperCase() + " " + ch,
+    "big-letter planet-disc tone-" + ((orderIdx % 4) + 1), function () {
     sayLetterSound(ch);
     markSkill(ch, "heard");
     refreshSteps();
   }, "Hear the sound of " + ch);
-  c.appendChild(big);
+  stage.appendChild(big);
+  stage.appendChild(steps);
 
   var w = el("button", "word-card");
   w.type = "button";
@@ -847,6 +870,11 @@ function renderLetter(ch) {
       chime("star");
     },
     onClear: function () { go("letter", ch); }
+  });
+
+  var raceTrack = buildRaceTrack(c, {
+    compact: true,
+    ariaLabel: "Your ABC race track progress"
   });
 
   var already = taughtSet()[ch];
@@ -895,7 +923,7 @@ function renderLetter(ch) {
 }
 
 /* Shared tracer widget: canvas + crayons + paw meter + watch/clear. */
-var currentCrayon = "#2f8f5b";
+var currentCrayon = "#0E9594";
 function buildTracer(parent, text, opts) {
   opts = opts || {};
   var wrap = el("div", "trace-wrap");
@@ -909,8 +937,8 @@ function buildTracer(parent, text, opts) {
   var crayons = el("div", "crayons");
   crayons.setAttribute("role", "group");
   crayons.setAttribute("aria-label", "Choose a crayon colour");
-  [["green", "#2f8f5b", "Green crayon"], ["blue", "#2b7fb8", "Blue crayon"],
-   ["berry", "#e05353", "Berry crayon"]].forEach(function (cc) {
+  [["green", "#0E9594", "Green crayon"], ["blue", "#1B6FD1", "Blue crayon"],
+   ["berry", "#E05353", "Berry crayon"]].forEach(function (cc) {
     var b = el("button", "crayon " + cc[0]);
     b.type = "button";
     b.setAttribute("aria-label", cc[2]);
@@ -1219,7 +1247,7 @@ function renderName() {
 
 /* ---------- games menu + four games (taught content, no fail states) ---------- */
 function renderGames() {
-  var c = card("Games with Bofur", "berry");
+  var c = card("Games with Bofur");
   if (store.taught.length === 0) {
     bofurSay("Learn a letter first, then we play! Bofur loves games.", { clips: ["ui-games-locked"] });
     c.appendChild(el("p", "lede", "Games unlock as Bofur teaches you. Start with letter sounds!"));
@@ -1231,13 +1259,13 @@ function renderGames() {
   var words = knownWords();
   var onsets = firstSounds();
   buildActivityGrid(c, [
-    { view: "bubbles", title: "Pop the Sound",
+    { view: "bubbles", title: "Pop the Sound", art: "Aa",
       blurb: "Pop the letter that says the sound!", open: true },
-    { view: "first", title: "First Sound",
+    { view: "first", title: "First Sound", art: "a?",
       blurb: "Hear a word — what sound starts it?", open: onsets.length >= 2 },
-    { view: "feed", title: "Feed Bofur",
+    { view: "feed", title: "Feed Bofur", art: "★",
       blurb: "Hear a word — feed Bofur the right bone!", open: words.length >= 2 },
-    { view: "traceword", title: "Trace the Word",
+    { view: "traceword", title: "Trace the Word", art: "abc",
       blurb: "A surprise word appears — trace the whole thing!", open: words.length >= 1 }
   ]);
   c.appendChild(el("p", "stars", "Stars: " + store.stars));
@@ -1610,7 +1638,7 @@ function drawTraceGuide(ctx, layout, centerOnly) {
   ctx.lineJoin = "round";
   var passes = [
     { width: 12.5, style: "#d7ebfa", dash: [] },
-    { width: 3.6, style: "#6fa8d8", dash: [5.2, 4.2] }
+    { width: 3.6, style: "#4EA8FF", dash: [5.2, 4.2] }
   ];
   if (centerOnly) passes = [passes[1]];
   passes.forEach(function (pass) {
@@ -1653,7 +1681,7 @@ function drawStartDots(ctx, layout) {
       drawnDots.push(p);
       ctx.beginPath();
       ctx.arc(p[0], p[1], r, 0, 7);
-      ctx.fillStyle = "#2f8f5b";
+      ctx.fillStyle = "#0E9594";
       ctx.fill();
       ctx.strokeStyle = "#fff";
       ctx.lineWidth = Math.max(3, layout.scale * 1.1);
@@ -1884,7 +1912,7 @@ function traceDemo(canvas, text) {
     return;
   }
   bofurSay("Watch: Bofur's paw traces the whole letter, nice and slow. Now you try!", { clips: ["ui-watch"] });
-  ctx.strokeStyle = "#ffc93c";
+  ctx.strokeStyle = "#E8A100";
   ctx.fillStyle = "#ffc93c";
   ctx.lineWidth = Math.max(18, guide.layout.scale * 5.5);
   ctx.lineCap = "round";
@@ -1928,16 +1956,53 @@ var GREETINGS = [
 ];
 var greetIdx = 0;
 
+function confettiAt(elNode, count) {
+  try {
+    if (!elNode) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var r = elNode.getBoundingClientRect();
+    var colors = ["#FFC93C", "#FF6B6B", "#4ECDC4", "#9B5DE5", "#4EA8FF", "#FFF6E5"];
+    var n = count || 8;
+    for (var i = 0; i < n; i++) {
+      var s = el("span", "confetti", "★");
+      s.setAttribute("aria-hidden", "true");
+      s.style.left = (r.left + r.width / 2 + window.scrollX) + "px";
+      s.style.top = (r.top + r.height / 2 + window.scrollY) + "px";
+      s.style.color = colors[i % colors.length];
+      s.style.setProperty("--dx", (Math.random() * 140 - 70) + "px");
+      s.style.setProperty("--spin", (Math.random() * 360) + "deg");
+      document.body.appendChild(s);
+      (function (node) { setTimeout(function () { node.remove(); }, 1050); })(s);
+    }
+  } catch (err) {}
+}
+
 document.getElementById("bofur-btn").onclick = function () {
   chime("pop");
   bofurSay(GREETINGS[greetIdx % GREETINGS.length],
     { force: true, clips: ["ui-greet-" + (greetIdx % GREETINGS.length + 1)] });
   greetIdx++;
-  var home = document.querySelector(".bofur-home");
-  home.classList.remove("bounce");
-  void home.offsetWidth;
-  home.classList.add("bounce");
+  pupDo("greet");
+  confettiAt(this, 8);
 };
+
+/* Twinkling stars over the space scene (always on). */
+(function () {
+  var nightStars = document.getElementById("night-stars");
+  if (nightStars) {
+    [[8, 10], [19, 20], [31, 7], [46, 14], [62, 8], [76, 18],
+     [89, 10], [14, 46], [86, 44], [24, 72], [74, 74]].forEach(function (pos, i) {
+      var st = el("span", "night-star");
+      st.style.left = pos[0] + "%";
+      st.style.top = pos[1] + "%";
+      st.style.animationDelay = (-(i * 0.4)).toFixed(1) + "s";
+      var sz = 7 + (i % 3) * 3;
+      st.style.width = sz + "px";
+      st.style.height = sz + "px";
+      nightStars.appendChild(st);
+    });
+  }
+})();
 document.getElementById("hear-btn").onclick = function () {
   var text = document.getElementById("bofur-speech").textContent;
   if (lastSayClips) playClips(lastSayClips, text);

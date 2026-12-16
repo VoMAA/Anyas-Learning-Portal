@@ -1,10 +1,10 @@
 # Bofur's Phonics
 
 A browser reading app for 4–5 year olds, starring Bofur the corgi.
-Teach first, then play — letters run A to Z, and decodable words
-unlock as soon as their sounds are known (first up: "bed", once
-a–e are learned). No dependencies, fully offline, no accounts,
-no ads.
+Every activity is open from the start — letters run A to Z, and
+the word games prefer words whose sounds are known, falling back
+to all 48 words when none are learned yet. No dependencies, fully
+offline, no accounts, no ads.
 
 ## Start
 
@@ -12,87 +12,66 @@ no ads.
 python3 server.py
 ```
 
-Then open `http://localhost:8000/` in a browser (tablet works best).
+Then open `http://localhost:8000/phonics/` in a browser (tablet works best).
 You can also just double-click `index.html` — everything runs from
 files, no build step. On the family tablet you can "Add to Home
 Screen": the app installs and keeps working with no network at all.
 
-## The journey (trail 1–4)
+## The journey
 
-1. **Letter Sounds** — one ABC race track from START to FINISH, with
-   a paw-print token that drives to each next letter as Anya learns.
-   Each letter page is Hear it → Say the word → Trace it → "I learned
-   it!".
-2. **Blend It / Spell It** — 48 decodable CVC words that unlock
-   exactly when their sounds are taught. Tap sounds, sweep them
-   together; then build words from tiles (with undo).
-3. **Tracing** — a practice lap on the same ABC race track, for every
-   letter, finger or stylus. Each guide is the letter's real
-   writing path with numbered start dots, and "Watch Bofur" draws
-   it stroke by stroke; three crayon colours and a paw progress
-   meter keep it playful.
-4. **Games with Bofur** — Pop the Sound, First Sound, Feed Bofur,
-   and Trace the Word. Only taught content, never a fail state.
+1. **Letter Sounds** — a sky of letter planets, A to Z. The next
+   letter glows; learned letters get a soft outline. Each letter page is
+   Hear it → Say the word → Trace it → "I learned it!".
+2. **Blend It / Spell It** — tap each sound, then drag the star all
+   the way across the track under the word to blend the sounds
+   together; then build words from tiles (tap or drag, with undo).
+   48 decodable CVC words, open from the start.
+3. **Tracing** — big and little letters side by side on one card with
+   one shared progress bar. The dotted guide shows numbered start
+   points and direction arrows, finished strokes tick green, and
+   **Watch** shows Bofur's paw writing each stroke in order.
+   Four crayon colours; ANYA / MOM / DAD can be written letter
+   by letter (mixed cases, as briefed).
+4. **Games with Bofur** — Pop the Sound, First Sound, Feed Bofur
+   (tap the word, or drag it onto Bofur/the food picture to feed him).
+   Only taught content, never a fail state.
 
-Plus special words to write — ANYA, MOM, DAD — a star jar and a
-printable star certificate, and a **Grown-ups** corner with a
-per-letter progress table (top-right, out of little fingers' way).
+Plus a **Grown-ups** corner with a per-letter progress table
+(top-right, out of little fingers' way).
 
 ## Bofur himself
 
-Bofur up top is a fully animated corgi, all by himself — no photo,
-no frame. He sits facing Anya front-on, smiling and blinking,
-now and then tilting his head from side to side the way corgis
-do, and he turns side-on to trot around his bit of grass before
-turning back to face her. He wags his stub tail and pants with his
-tongue out, and does jumps, happy spins and a friendly paw for
-stars, greetings and gentle retries.
-His mouth moves while he talks. Tap him any time for encouragement.
-He is one painted cartoon character (the `source-*.png` views in
-`assets/bofur/`), cut into jointed parts and animated on a canvas
-by `bofur.js` with a real trot gait, springy head, jump physics
-and a turn-around spin through his front and rear views. Rebuild
-his art any time with `tools/build_bofur_art.py`. With
-reduced-motion set, he stands still and smiles.
+Bofur is the astronaut corgi artwork (`assets/Bofur-Astronaut.png`
+on the home screen). In Phonics he appears as the buddy beside
+each screen's banner: tap him to hear his last line again in the
+speech bubble. His paw (`assets/bofur/paw-sun.png`) writes the
+letter during **Watch**.
 
-Bofur speaks in his own voice — an energetic young ElevenLabs voice
-("Liam") saved as offline mp3 clips (the tablet needs no internet
-and no key). A paid ElevenLabs plan can regenerate the same script
-with a custom little-boy puppy voice later. Every letter sound, word, instruction, and
-praise line has a clip; anything missing falls back to the device
-reader voice. See [assets/audio/README.md](assets/audio/README.md)
-to generate or redo clips (one-time, on a computer, with an
-ElevenLabs API key), or to swap any clip for a family recording.
-
-- Photos: see [assets/bofur/README.md](assets/bofur/README.md)
-- Voice clips: see [assets/audio/README.md](assets/audio/README.md)
+Bofur has no spoken voice for now: his lines appear as
+speech-bubble text. His recorded voice will be produced later
+with Gemini and wired in behind the app's `say()` seam;
+no audio files are bundled until then. Every letter sound, word,
+instruction, and praise line is plain text in the app/curriculum data.
 
 ## How it is organized
 
 - `curriculum.js` — lesson order, letter sounds, actions, example
   words, and the 48-word decodable bank. Edit this to change what
   is taught and in what order.
-- `bofur.js` + `bofur-art.js` — the animated corgi: canvas motion
-  (trot gait, jumps, turn-around spins, waves) and behaviour
-  (moods, talking mouth, ambient panting and sniffing), drawn from
-  the painted parts in `assets/bofur/pup-*.png`. `bofur-art.js`
-  is generated by `tools/build_bofur_art.py`; do not edit it by
-  hand. Decorative only; the lessons run even if it fails.
-- `app.js` — all screens, games, tracer, and progress (plain script,
+- `app.js` — hub, all screens, games, tracer, and progress (plain script,
   no framework). Progress lives in `localStorage`
-  (`bofur-progress-v2`); old `bofur-progress` stars migrate across
-  automatically.
-- `styles.css` — storybook-garden styling, Baloo 2 bundled in
+  (`bofur-progress-v2`); old `bofur-progress` letters migrate across
+  automatically. Stored skills are sanitised on load, so a corrupt
+  or old save can never crash a lesson.
+- `app.css` — space styling on the shared Learniverse design system, Baloo 2 bundled in
   `assets/fonts/` so every tablet shapes letters identically.
-- `tools/` — Bofur's voice studio plus regression checks:
-  `voice_manifest.py` holds every spoken line, `generate_voice.py`
-  makes the clips with ElevenLabs, `check_voice.py` proves app and
-  script agree, `check_race_track.py` keeps the letters on one
-  continuous track, and `check_bofur.py` guards the animated corgi.
+- `tools/` — regression checks for the current app (`check_tracer.py`
+  guards the authored stroke guides and true start dots).
 - `server.py` — the project's own static server (stdlib only);
   code is served no-store so fixes always reach the tablet.
 - `sw.js` + `manifest.webmanifest` — offline install shell.
   Code is network-first, pictures/fonts cache-first. Bump the
   `?v=` in `index.html` and `CACHE` in `sw.js` together on release.
 - `LAUNCH.md` — the accepted launch record and checklist.
-- `REMAKE.md` — what the Wonder Full remake changed, and why.
+- `REMAKE.md` — history: what the earlier Wonder Full remake changed,
+  and why. Superseded by the current space remake described above.

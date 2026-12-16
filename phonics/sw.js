@@ -2,24 +2,12 @@
    land on the family tablet); images, fonts, and audio are cache-first
    (instant and fully offline). Bump CACHE on every release. */
 "use strict";
-var CACHE = "bofur-v80";
+var CACHE = "bofur-v99";
 var SHELL = [
-  "./", "./index.html", "./styles.css?v=80", "./curriculum.js?v=80",
-  "./bofur-art.js?v=80", "./bofur.js?v=80", "./app.js?v=80",
-  "./manifest.webmanifest",
-  "./assets/fonts/Baloo2-Bold.woff2",
-  "./assets/bofur/pup-torso.png", "./assets/bofur/pup-head.png",
-  "./assets/bofur/pup-tail.png", "./assets/bofur/pup-backNear.png",
-  "./assets/bofur/pup-backFar.png", "./assets/bofur/pup-frontNear.png",
-  "./assets/bofur/pup-frontFar.png", "./assets/bofur/pup-front.png",
-  "./assets/bofur/pup-rear.png", "./assets/bofur/pup-frontTorso.png",
-  "./assets/bofur/pup-frontHead.png", "./assets/bofur/pup-frontPaw.png",
-  "./assets/bofur/paw-white.png", "./assets/bofur/paw-mint.png",
-  "./assets/bofur/paw-frost.png", "./assets/bofur/paw-sun.png",
-  "./assets/bofur/paw-speak.png", "./assets/bofur/ticket-bone.png",
-  "./assets/bofur/dot-1.png", "./assets/bofur/dot-2.png",
-  "./assets/bofur/dot-3.png", "./assets/bofur/dot-4.png"
-];
+  "./", "./index.html", "./app.css?v=99", "./curriculum.js?v=81",
+  "./app.js?v=99", "./manifest.webmanifest",
+  "./assets/fonts/Baloo2-Bold.woff2", "./assets/bofur/paw-sun.png"
+]
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(SHELL);

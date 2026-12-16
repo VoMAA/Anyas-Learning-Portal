@@ -4,37 +4,248 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141B3D">
+<meta name="description" content="Space — build the solar system, spin Earth for day and night, planet detective, sorting and moon watching with Bofur the corgi. For ages 4-5.">
 <title>Space — Bofur's Learniverse</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='30' fill='%23FFC93C'/><ellipse cx='50' cy='50' rx='48' ry='14' fill='none' stroke='%234EA8FF' stroke-width='6'/></svg>">
 <link rel="preload" href="../phonics/assets/fonts/Baloo2-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/planet-space.png" as="image">
+<link rel="preload" href="art/sun.png" as="image">
 <link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="space.css?v=3">
 </head>
-<body class="space-screen">
+<body class="space-screen space-app">
 <div class="twinkle-layer" id="twinkle-layer" aria-hidden="true"></div>
 <div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
 
 <a class="toy-pill back-btn" href="../index.html" aria-label="Back to Home">
-  <span class="back-btn-arrow" aria-hidden="true">&#8592;</span>
-  <span>HOME</span>
+  <span class="back-btn-arrow" aria-hidden="true">&#8592;</span><span>HOME</span>
 </a>
+<button class="toy-pill toy-pill--sunny hub-back-btn" id="hub-back-btn" type="button" hidden aria-label="Back to Space home">
+  <span aria-hidden="true">&#8592;</span><span>SPACE</span>
+</button>
+<button class="toy-pill toy-pill--grape grownups-top-btn" id="grownups-btn" type="button" aria-label="Grown-ups">GROWN-UPS</button>
+<button class="toy-pill sound-btn" id="sound-btn" type="button" aria-pressed="true" aria-label="Turn Bofur's voice off">SOUND ON</button>
 
-<main class="activity-stage">
-  <div class="activity-hero-group">
-    <button class="activity-hero-btn" type="button" data-toy="moon" aria-label="Space planet">
-      <span class="planet-glow" style="background: radial-gradient(circle, rgba(78, 168, 255, 0.48) 0%, transparent 72%);" aria-hidden="true"></span>
-      <img src="../assets/planet-space.png" alt="Smiling sky-blue ringed planet with stars">
-    </button>
-    <h1 class="toy-pill toy-pill--sky activity-banner">SPACE</h1>
-  </div>
+<div id="save-warning" role="alert" hidden>
+  <strong>Oh no!</strong> I could not save your work on this device. It is safe for now, but may be gone next visit.
+</div>
 
-  <div class="activity-soon-wrap">
-    <div class="toy-pill toy-pill--sunny soon-pill">COMING SOON!</div>
-  </div>
+<main class="space-stage">
+
+  <!-- ============ HUB ============ -->
+  <section class="view view-hub" id="view-hub" aria-label="Space home">
+    <div class="hub-head">
+      <button class="hub-planet-btn" type="button" data-toy="space" aria-label="Space planet">
+        <span class="planet-glow hub-planet-glow" aria-hidden="true"></span>
+        <img src="../assets/planet-space.png" alt="Smiling sky-blue ringed planet with stars">
+      </button>
+      <div class="hub-title-col">
+        <h1 class="toy-pill toy-pill--sky hub-banner">SPACE</h1>
+      </div>
+      <div class="bofur-buddy">
+        <button class="bofur-btn-small" id="hub-bofur" type="button" aria-label="Hear Bofur say hello">
+          <img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi in a space suit">
+        </button>
+        <p class="speech-bubble" id="hub-speech" aria-live="polite">Hello! Let&rsquo;s explore space!</p>
+      </div>
+    </div>
+
+    <nav class="hub-grid" aria-label="Space games">
+      <button class="dest" type="button" data-go="build" aria-label="Build the solar system">
+        <span class="dest-visual sym-scene" aria-hidden="true"><span class="orbit-ring orbit-ring-a"></span><span class="orbit-ring orbit-ring-b"></span><img class="sym-center-sun" src="art/sun.png" alt=""><span class="orbiter orbiter-a"><img src="art/earth.png" alt=""></span><span class="orbiter orbiter-b"><img src="art/saturn.png" alt=""></span></span>
+        <span class="toy-pill toy-pill--sunny dest-banner">BUILD IT!</span>
+      </button>
+      <button class="dest" type="button" data-go="spin" aria-label="Spin the Earth, day and night">
+        <span class="dest-visual sym-scene" aria-hidden="true"><img class="sym-spin-sun" src="art/sun.png" alt=""><span class="sym-earthwrap"><img src="art/earth.png" alt=""><span class="sym-nightshade"></span></span><img class="sym-spin-moon" src="../assets/moon-smiling.png" alt=""></span>
+        <span class="toy-pill toy-pill--sky dest-banner">DAY &amp; NIGHT!</span>
+      </button>
+      <button class="dest" type="button" data-go="detective" aria-label="Planet detective, who am I">
+        <span class="dest-visual sym-scene" aria-hidden="true"><img class="sym-det-jupiter" src="art/jupiter.png" alt=""><img class="sym-det-saturn" src="art/saturn.png" alt=""><img class="sym-det-mars" src="art/mars.png" alt=""><span class="sym-qmark">?</span></span>
+        <span class="toy-pill toy-pill--grape dest-banner">WHO AM I?</span>
+      </button>
+      <button class="dest" type="button" data-go="sort" aria-label="Sort planets and line them up by size">
+        <span class="dest-visual sym-scene" aria-hidden="true"><img class="sym-step sym-step-1" src="art/mercury.png" alt=""><img class="sym-step sym-step-2" src="art/mars.png" alt=""><img class="sym-step sym-step-3" src="art/earth.png" alt=""><img class="sym-step sym-step-4" src="art/jupiter.png" alt=""></span>
+        <span class="toy-pill toy-pill--mint dest-banner">SORT &amp; LINE UP!</span>
+      </button>
+      <button class="dest" type="button" data-go="watch" aria-label="Moon watcher and space spotter">
+        <span class="dest-visual sym-scene" aria-hidden="true"><img class="sym-watch-crescent" src="../assets/moon-smiling.png" alt=""><img class="sym-watch-moon" src="art/moon.png" alt=""><img class="sym-watch-comet" src="art/comet.png" alt=""></span>
+        <span class="toy-pill toy-pill--coral dest-banner">MOON &amp; COMETS!</span>
+      </button>
+      <button class="dest" type="button" data-go="station" aria-label="My space station">
+        <span class="dest-visual sym-scene" aria-hidden="true"><img class="sym-station-sat" src="art/satellite.png" alt=""><img class="sym-station-rocket" src="../assets/rocket-coral.png" alt=""><img class="sym-station-star" src="art/shooting-star.png" alt=""></span>
+        <span class="toy-pill toy-pill--sunny dest-banner">MY STATION</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ============ MODE 1: BUILD THE SOLAR SYSTEM ============ -->
+  <section class="view" id="view-build" hidden aria-label="Build the solar system">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sunny view-banner">BUILD IT!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Drag each planet onto its ring!</p>
+      </div>
+    </div>
+    <div class="build-layout">
+      <div class="orrery panel" id="build-stage" aria-label="Solar system rings">
+        <svg class="orrery-rings" id="build-rings" aria-hidden="true"></svg>
+        <div class="orrery-sun"><img src="art/sun.png" alt="The Sun"></div>
+        <div class="orrery-layer" id="build-ghosts" aria-hidden="true"></div>
+        <div class="orrery-layer" id="build-placed"></div>
+      </div>
+      <div class="build-side panel">
+        <div class="build-tray" id="build-tray" aria-label="Planets to place"></div>
+        <button class="toy-pill toy-pill--mint action-btn" id="build-next" type="button" hidden>NEXT &#10132;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODE 2: SPIN THE EARTH ============ -->
+  <section class="view" id="view-spin" hidden aria-label="Day and night">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sky view-banner">DAY &amp; NIGHT!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Spin the Earth!</p>
+      </div>
+    </div>
+    <div class="spin-target toy-pill" id="spin-target">SPIN THE EARTH!</div>
+    <div class="spin-layout">
+      <div class="spin-sun"><img src="art/sun.png" alt="The Sun shining"></div>
+      <div class="spin-earth-wrap panel" id="spin-stage" aria-label="Spinning Earth. Drag sideways to spin it">
+        <div class="spin-rays" aria-hidden="true"></div>
+        <div class="spin-earth" id="spin-earth">
+          <img src="art/earth.png" alt="Earth">
+        </div>
+        <div class="spin-shadow" aria-hidden="true"></div>
+        <span class="house-marker" id="house-marker" aria-hidden="true"><span class="house-lamp"></span>&#127968;</span>
+      </div>
+      <div class="sky-window panel">
+        <img id="sky-icon" src="art/sun.png" alt="">
+        <span class="toy-pill toy-pill--sunny sky-label" id="sky-label">DAYTIME!</span>
+        <button class="toy-pill toy-pill--coral action-btn" id="spin-hold" type="button" aria-label="Hold to spin the Earth">HOLD TO SPIN &#8635;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODE 3: PLANET DETECTIVE ============ -->
+  <section class="view" id="view-detective" hidden aria-label="Planet detective">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--grape view-banner">WHO AM I?</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Listen to the clue!</p>
+      </div>
+    </div>
+    <div class="det-clue toy-pill toy-pill--grape" id="det-clue">WHO AM I?</div>
+    <div class="det-choices" id="det-choices" aria-label="Planets to choose from"></div>
+    <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="det-next" type="button" hidden>NEXT &#10132;</button></div>
+  </section>
+
+  <!-- ============ MODE 4: SORT & LINE UP ============ -->
+  <section class="view" id="view-sort" hidden aria-label="Sort planets and line them up">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--mint view-banner">SORT &amp; LINE UP!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Rocky or giant?</p>
+      </div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Sorting games">
+      <button class="toy-pill toy-pill--mint subtab is-active" id="tab-sort" type="button">SORT IT!</button>
+      <button class="toy-pill toy-pill--sunny subtab" id="tab-size" type="button">BIGGEST LINE-UP!</button>
+    </div>
+    <div id="sort-panel">
+      <div class="sort-stage">
+        <div class="sort-current" id="sort-current" aria-label="Planet to sort"></div>
+      </div>
+      <div class="sort-bins">
+        <button class="sort-bin panel" id="bin-rocky" type="button" aria-label="Small and rocky planets">
+          <span class="bin-head"><img src="art/mercury.png" alt=""><img src="art/earth.png" alt=""><span class="bin-label toy-pill toy-pill--sky">SMALL &amp; ROCKY</span></span>
+          <span class="bin-items" id="bin-rocky-items"></span>
+        </button>
+        <button class="sort-bin panel" id="bin-giant" type="button" aria-label="Giant gas and ice planets">
+          <span class="bin-head"><img src="art/jupiter.png" alt=""><img src="art/saturn.png" alt=""><span class="bin-label toy-pill toy-pill--grape">GIANT GAS &amp; ICE</span></span>
+          <span class="bin-items" id="bin-giant-items"></span>
+        </button>
+      </div>
+      <p class="sort-progress" id="sort-progress"></p>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="sort-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+    <div id="size-panel" hidden>
+      <div class="det-clue toy-pill toy-pill--sunny" id="size-banner">TAP THE BIGGEST!</div>
+      <div class="size-stage" id="size-stage" aria-label="Planets of different sizes"></div>
+      <div class="size-line" id="size-line" aria-hidden="true"></div>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="size-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+  </section>
+
+  <!-- ============ MODE 5: MOON WATCHER & SPACE SPOTTER ============ -->
+  <section class="view" id="view-watch" hidden aria-label="Moon watcher and space spotter">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--coral view-banner">MOON &amp; COMETS!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">What shape is the Moon?</p>
+      </div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Sky watching games">
+      <button class="toy-pill toy-pill--coral subtab is-active" id="tab-moon" type="button">MOON SHAPES!</button>
+      <button class="toy-pill toy-pill--sky subtab" id="tab-spotter" type="button">SPACE SPOTTER!</button>
+    </div>
+    <div id="moon-panel">
+      <div class="moon-stage panel"><span id="moon-big" class="moon-big" aria-label="The Moon in the sky"></span></div>
+      <div class="moon-choices" id="moon-choices" aria-label="Moon shape cards"></div>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="moon-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+    <div id="spot-panel" hidden>
+      <div class="det-clue toy-pill toy-pill--sky" id="spot-banner">TAP THE COMET!</div>
+      <div class="spot-field panel" id="spot-field" aria-label="Things drifting in space"></div>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="spot-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+  </section>
+
+  <!-- ============ MY SPACE STATION (sandbox reward) ============ -->
+  <section class="view" id="view-station" hidden aria-label="My space station">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sunny view-banner">MY STATION</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Build your space station!</p>
+      </div>
+    </div>
+    <div class="station-layout">
+      <div class="station-scene panel" id="station-scene" aria-label="Your space station scene"></div>
+      <div class="station-tray panel">
+        <div class="station-items" id="station-items" aria-label="Station treasures"></div>
+        <button class="toy-pill toy-pill--coral mini-action" id="station-clear" type="button">CLEAR SPACE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GROWN-UPS ============ -->
+  <section class="view" id="view-grownups" hidden aria-label="Grown-ups">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--grape view-banner">GROWN-UPS</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Grown-ups only, please!</p>
+      </div>
+    </div>
+    <div class="grownups-panel panel">
+      <p class="grownups-intro">Kindergarten readiness — space. Accuracy is the rolling last-5 first-try rate per skill; level 1&#8211;3 is the adaptive range. The SOUND button (top right) mutes Bofur's spoken voice for this app.</p>
+      <div id="grownups-rows"></div>
+      <p class="grownups-note" id="grownups-note">Ready = last-5 accuracy at least 80% across 3+ rounds. Growing = practising. New = not started yet.</p>
+      <div class="grownups-actions">
+        <button class="toy-pill toy-pill--coral action-btn" id="grownups-reset" type="button">START AGAIN</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
-<button class="scene-toy-btn activity-buddy" type="button" data-toy="bofur" aria-label="Bofur the astronaut corgi">
-  <img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi in a space suit">
-</button>
-
 <script src="../shared/learniverse.js"></script>
+<script src="space.js?v=3"></script>
 </body>
 </html>

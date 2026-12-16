@@ -1,23 +1,25 @@
-# Bofur photos
+# Bofur artwork in Phonics
 
-The mascot everywhere is the standalone painted corgi animated on
-the header canvas (`bofur.js`) — no photo in a circle any more.
-His artwork lives here: `source-profile.png`, `source-front.png`
-and `source-rear.png` are the painted character views, and
-`pup-*.png` are the jointed parts and whole views cut from them
-by `tools/build_bofur_art.py` (rerun it after changing a source;
-never edit the `pup-*.png` outputs or `bofur-art.js` by hand).
-The older cartoon, portrait and dog-house pictures in this folder
-are kept family art but are no longer used by the header. These
-real photos appear in the "Meet the real Bofur" card on the home
-screen:
+The mascot everywhere is the astronaut corgi
+(`../../assets/Bofur-Astronaut.png`, shared with the Learniverse
+home screen). Tap him to repeat the last speech-bubble line.
+
+The one phonics-local asset the app loads is `paw-sun.png` —
+Bofur's paw, drawn writing the letter during **Watch** in Tracing
+and in the letter lesson. It is precached in `sw.js` for offline use.
+
+Everything else in this folder is archived family art kept for
+future use (cartoon/portrait/house pictures, dot and paw variants,
+ticket bones, SVG drafts, and the painted `source-*.png` views).
+The old animated-canvas pup pipeline (`build_bofur_art.py`,
+`bofur-art.js`, `pup-*.png`, `bofur.js`) was removed in the
+end-to-end audit: nothing loaded it any more, and the guards for
+that design (`check_bofur.py`, `check_race_track.py`) only ever
+failed against the current app. The sources remain if that art is
+ever wanted again.
+
+Real photos in this folder (not currently placed on any screen):
 
 - `bofur-happy.jpg` — Bofur loafing, facing the camera.
 - `bofur-star.jpg` — Bofur upside down and joyful.
 - `bofur-try.jpg` — Bofur resting his head on shoes.
-- `word-<word>.png` — example-word pictures, e.g. `word-apple.png`,
-  `word-sun.png`, `word-tiger.png`. Square, plain background, Bofur with the
-  object if you can manage it!
-
-PNG or JPG, at least 1024px on the long side. If a file is missing, the app
-keeps using the built-in drawing (or text, for words) — nothing breaks.

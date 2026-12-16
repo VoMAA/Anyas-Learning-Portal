@@ -35,10 +35,10 @@ Nothing here is final until explicitly accepted.
 
 ## Validation (settled — the launch checklist)
 
-- [ ] Family voice recordings are in, replacing the built-in reader voice.
+- [ ] Gemini voice recordings are in (no spoken voice until then).
 - [ ] Anya completes all four trail sections plus writing her name on the
   tablet without getting stuck.
-- [ ] Her stars and progress survive closing and reopening the app.
+- [ ] Her progress survives closing and reopening the app.
 
 ## Non-goals (settled — out of scope for this launch)
 
@@ -52,7 +52,7 @@ Nothing here is final until explicitly accepted.
 
 - Progress lives only in the tablet's browser storage (a consequence of
   the offline constraint). If the tablet is wiped or the browser data is
-  cleared, stars are lost. Accepted implicitly by the constraints above;
+  cleared, progress is lost. Accepted implicitly by the constraints above;
   no mitigation in this launch.
 
 ## Unresolved questions

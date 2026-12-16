@@ -1,16 +1,16 @@
 /* Curriculum data: single source of truth for letters, words, and lesson order.
-   Audio slots: assets/audio/<id>.mp3 (or .wav). Add your recordings there;
-   the app falls back to built-in speech when a file is missing.
+   Spoken text lives in the data below (say / wordSay / hint); the app shows
+   it in speech bubbles for now (recorded Gemini voice comes later).
 
    Lesson order runs A to Z: A is the very first letter, so a fresh
-   (or newly reset) Start card always offers A. Every decodable word
-   lists the letters it needs, so blending, spelling, and games only
-   ever use sounds Anya has been taught — the first word (bed)
-   unlocks as soon as a–e are learned. */
+   (or newly reset) Start card always offers A. Every activity is open
+   from the start; blending, spelling, and games prefer words whose
+   sounds Anya has been taught, and fall back to all words when she
+   has not learned any yet. */
 "use strict";
 
-/* One continuous ABC race track. Letters are taught in this order;
-   the Sounds and Tracing boards show the same unbroken A-to-Z track. */
+/* Letters are taught in this order, A to Z. The Sounds and Tracing
+   boards show the same A-to-Z star path of letter planets. */
 
 var BOFUR_LESSON_ORDER = [
   "a", "b", "c", "d", "e", "f",
@@ -57,7 +57,7 @@ var BOFUR_LETTERS = {
    letters it needs, so games only ever use sounds the child has been
    taught. hint: a gentle spoken clue. glyph: picture cue. */
 var BOFUR_WORDS = [
-  /* Early words (unlock as soon as their letters are taught) */
+  /* Early words (often the first ones she can read) */
   { word: "sat", sounds: ["s", "a", "t"], glyph: "🪑", hint: "I sat on the mat." },
   { word: "pat", sounds: ["p", "a", "t"], glyph: "🐾", hint: "Pat Bofur gently." },
   { word: "tap", sounds: ["t", "a", "p"], glyph: "👆", hint: "Tap, tap, tap!" },
@@ -106,7 +106,7 @@ var BOFUR_WORDS = [
   { word: "box", sounds: ["b", "o", "x"], glyph: "📦", hint: "Toys in the box." },
   { word: "van", sounds: ["v", "a", "n"], glyph: "🚐", hint: "A van vrooms by." },
   { word: "web", sounds: ["w", "e", "b"], glyph: "🕸️", hint: "A spider web." },
-  { word: "win", sounds: ["w", "i", "n"], glyph: "🏆", hint: "You win a star!" },
+  { word: "win", sounds: ["w", "i", "n"], glyph: "🏆", hint: "You win the race!" },
   { word: "zip", sounds: ["z", "i", "p"], glyph: "🤐", hint: "Zip up your coat." },
   { word: "yak", sounds: ["y", "a", "k"], glyph: "🐂", hint: "A fluffy yak." }
 ];

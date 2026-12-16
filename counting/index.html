@@ -4,37 +4,299 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141B3D">
+<meta name="description" content="Counting — count, peek, number bonds, hop and compare with Bofur the corgi, in space. For ages 4-5.">
 <title>Counting — Bofur's Learniverse</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%234ECDC4'/><text x='50' y='70' font-size='56' font-weight='800' text-anchor='middle' fill='%23141B3D' font-family='sans-serif'>3</text></svg>">
 <link rel="preload" href="../phonics/assets/fonts/Baloo2-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/planet-counting-3.png" as="image">
 <link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="counting.css?v=6">
 </head>
-<body class="space-screen">
+<body class="space-screen counting-app">
 <div class="twinkle-layer" id="twinkle-layer" aria-hidden="true"></div>
 <div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
 
 <a class="toy-pill back-btn" href="../index.html" aria-label="Back to Home">
-  <span class="back-btn-arrow" aria-hidden="true">&#8592;</span>
-  <span>HOME</span>
+  <span class="back-btn-arrow" aria-hidden="true">&#8592;</span><span>HOME</span>
 </a>
+<button class="toy-pill toy-pill--sunny hub-back-btn" id="hub-back-btn" type="button" hidden aria-label="Back to Counting home">
+  <span aria-hidden="true">&#8592;</span><span>COUNTING</span>
+</button>
+<button class="toy-pill toy-pill--grape grownups-top-btn" id="grownups-btn" type="button" aria-label="Grown-ups">GROWN-UPS</button>
 
-<main class="activity-stage">
-  <div class="activity-hero-group">
-    <button class="activity-hero-btn" type="button" data-toy="counting" aria-label="Counting planet 3">
-      <span class="planet-glow" style="background: radial-gradient(circle, rgba(78, 205, 196, 0.45) 0%, transparent 72%);" aria-hidden="true"></span>
-      <img src="../assets/planet-counting-3.png" alt="Smiling mint ringed planet with number 3">
-    </button>
-    <h1 class="toy-pill toy-pill--mint activity-banner">COUNTING</h1>
-  </div>
+<div id="save-warning" role="alert" hidden>
+  <strong>Oh no!</strong> I could not save your work on this device. It is safe for now, but may be gone next visit.
+</div>
 
-  <div class="activity-soon-wrap">
-    <div class="toy-pill toy-pill--sunny soon-pill">COMING SOON!</div>
-  </div>
+<main class="counting-stage">
+
+  <!-- ============ HUB ============ -->
+  <section class="view view-hub" id="view-hub" aria-label="Counting home">
+    <div class="hub-head">
+      <button class="hub-planet-btn" type="button" data-toy="counting" aria-label="Counting planet">
+        <span class="planet-glow hub-planet-glow" aria-hidden="true"></span>
+        <img src="../assets/planet-counting-3.png" alt="Smiling mint ringed planet with number 3">
+      </button>
+      <div class="hub-title-col">
+        <h1 class="toy-pill toy-pill--mint hub-banner">COUNTING</h1>
+      </div>
+      <div class="bofur-buddy">
+        <button class="bofur-btn-small" id="hub-bofur" type="button" aria-label="Hear Bofur say hello">
+          <img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi in a space suit">
+        </button>
+        <p class="speech-bubble" id="hub-speech" aria-live="polite">Hello! Let&rsquo;s count in space!</p>
+      </div>
+    </div>
+
+    <nav class="hub-grid" aria-label="Counting games">
+      <button class="dest" type="button" data-go="count" aria-label="Count them">
+        <span class="dest-visual sym" aria-hidden="true">
+          <span class="sym-item sym-item-1"><img src="../assets/moon-smiling.png" alt=""><span class="sym-tag">1</span></span>
+          <span class="sym-item sym-item-2"><img src="../assets/rocket-coral.png" alt=""><span class="sym-tag">2</span></span>
+          <span class="sym-item sym-item-3"><img src="../assets/moon-smiling.png" alt=""><span class="sym-tag">3</span></span>
+        </span>
+        <span class="toy-pill toy-pill--mint dest-banner">COUNT!</span>
+      </button>
+      <button class="dest" type="button" data-go="peek" aria-label="How many dots">
+        <span class="dest-visual sym" aria-hidden="true">
+          <span class="sym-dice"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></span>
+          <img class="sym-moonpeek" src="../assets/moon-smiling.png" alt="">
+          <span class="sym-q">?</span>
+        </span>
+        <span class="toy-pill toy-pill--sunny dest-banner">HOW MANY DOTS?</span>
+      </button>
+      <button class="dest" type="button" data-go="bonds" aria-label="Make five">
+        <span class="dest-visual sym sym-row" aria-hidden="true">
+          <span class="sym-group"><img src="../assets/moon-smiling.png" alt=""><img src="../assets/moon-smiling.png" alt=""><img src="../assets/moon-smiling.png" alt=""></span>
+          <span class="sym-op">+</span>
+          <span class="sym-group sym-group-2"><img src="../assets/rocket-coral.png" alt=""><img src="../assets/rocket-coral.png" alt=""></span>
+          <span class="sym-op">=</span>
+          <span class="sym-big">5</span>
+        </span>
+        <span class="toy-pill toy-pill--grape dest-banner">MAKE 5!</span>
+      </button>
+      <button class="dest" type="button" data-go="hop" aria-label="Number hop">
+        <span class="dest-visual sym" aria-hidden="true">
+          <img class="sym-hopper" src="../assets/Bofur-Astronaut.png" alt="">
+          <span class="sym-stones"><span class="sym-stone" style="background:#FF6B6B">1</span><span class="sym-stone" style="background:#FFC93C">2</span><span class="sym-stone" style="background:#4ECDC4">3</span><span class="sym-stone" style="background:#9B5DE5">4</span></span>
+        </span>
+        <span class="toy-pill toy-pill--sky dest-banner">NUMBER HOP!</span>
+      </button>
+      <button class="dest" type="button" data-go="silly" aria-label="Catch Bofur counting wrong">
+        <span class="dest-visual sym" aria-hidden="true">
+          <img class="sym-silly-bofur" src="../assets/Bofur-Astronaut.png" alt="">
+          <span class="sym-wrong"><span class="sym-item sym-mini"><img src="../assets/rocket-coral.png" alt=""><span class="sym-tag">1</span></span><span class="sym-item sym-mini"><img src="../assets/rocket-coral.png" alt=""><span class="sym-tag">2</span></span><span class="sym-item sym-mini"><img src="../assets/rocket-coral.png" alt=""><span class="sym-tag sym-tag-wrong">4</span></span></span>
+          <span class="sym-q sym-q-coral">?</span>
+        </span>
+        <span class="toy-pill toy-pill--coral dest-banner">CATCH BOFUR!</span>
+      </button>
+      <button class="dest" type="button" data-go="up" aria-label="Count up by ones tens and hundreds">
+        <span class="dest-visual sym sym-up" aria-hidden="true">
+          <span class="sym-upbtn sym-upbtn-1"><i class="mini-dot on"></i><b>+1</b></span>
+          <span class="sym-upbtn sym-upbtn-10"><span class="mini-ten"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>+10</b></span>
+          <span class="sym-upbtn sym-upbtn-100"><span class="mini-hundred"></span><b>+100</b></span>
+          <span class="sym-uparrow">&#11014;</span>
+        </span>
+        <span class="toy-pill toy-pill--sunny dest-banner">COUNT UP!</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ============ MODE 1: TAP & COUNT + GIVE-N ============ -->
+  <section class="view" id="view-count" hidden aria-label="Count and give">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--mint view-banner">COUNT!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Tap each one and count!</p>
+      </div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Count games">
+      <button class="toy-pill toy-pill--mint subtab is-active" id="tab-count" type="button">COUNT THEM!</button>
+      <button class="toy-pill toy-pill--sunny subtab" id="tab-give" type="button">GIVE BOFUR!</button>
+    </div>
+    <div id="count-panel-count">
+      <div class="play-field panel" id="count-field" aria-label="Things to count"></div>
+      <div class="choices" id="count-choices" aria-label="How many altogether"></div>
+    </div>
+    <div id="count-panel-give" hidden>
+      <div class="give-layout">
+        <div class="play-field panel" id="give-tray" aria-label="Things to give"></div>
+        <div class="basket panel" id="give-basket" aria-label="Bofur basket">
+          <span class="basket-label" id="give-basket-label">BASKET</span>
+          <div class="basket-items" id="give-items"></div>
+        </div>
+      </div>
+      <div class="choices">
+        <span class="want-pill toy-pill toy-pill--grape" id="give-want">I WANT ?</span>
+        <button class="toy-pill toy-pill--mint action-btn" id="give-done" type="button">DONE! &#10003;</button>
+        <button class="toy-pill toy-pill--sunny action-btn" id="give-next" type="button" hidden>NEXT &#10132;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODE 2: QUICK PEEK ============ -->
+  <section class="view" id="view-peek" hidden aria-label="Quick peek">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sunny view-banner">HOW MANY DOTS?</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Look quick! How many dots?</p>
+      </div>
+    </div>
+    <div class="peek-stage panel" id="peek-stage" aria-label="Peek dots">
+      <div class="peek-dots" id="peek-dots"></div>
+      <div class="peek-cover" id="peek-cover">
+        <img src="../assets/moon-smiling.png" alt="">
+        <span class="peek-cover-text">PEEK!</span>
+      </div>
+    </div>
+    <div class="choices" id="peek-choices" aria-label="How many dots"></div>
+  </section>
+
+  <!-- ============ MODE 3: NUMBER BONDS ============ -->
+  <section class="view" id="view-bonds" hidden aria-label="Number bonds">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--grape view-banner">MAKE 5!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Shake and spill!</p>
+      </div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Bond games">
+      <button class="toy-pill toy-pill--grape subtab is-active" id="tab-spill" type="button">SHAKE &amp; SPILL!</button>
+      <button class="toy-pill toy-pill--sunny subtab" id="tab-cave" type="button">HIDING CAVE!</button>
+    </div>
+    <div id="bonds-panel-spill">
+      <div class="bonds-layout">
+        <div class="bond-zone panel"><span class="zone-label toy-pill toy-pill--coral">ON THE LOG</span><div class="frame" id="spill-frame-a"></div></div>
+        <span class="bond-plus" aria-hidden="true">+</span>
+        <div class="bond-zone panel"><span class="zone-label toy-pill toy-pill--sky">IN THE POND</span><div class="frame" id="spill-frame-b"></div></div>
+      </div>
+      <div class="bond-banner toy-pill toy-pill--sunny" id="spill-banner">SHAKE!</div>
+      <div class="choices" id="spill-choices"></div>
+      <div class="choices"><button class="toy-pill toy-pill--grape action-btn" id="spill-shake" type="button">&#127922; SHAKE!</button>
+      <button class="toy-pill toy-pill--mint action-btn" id="spill-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+    <div id="bonds-panel-cave" hidden>
+      <div class="cave-stage panel" id="cave-stage" aria-label="Hiding cave">
+        <div class="cave-visible" id="cave-visible"></div>
+        <div class="cave-cover" id="cave-cover"><img src="../assets/moon-smiling.png" alt=""><span>HIDING&hellip;</span></div>
+      </div>
+      <div class="bond-banner toy-pill toy-pill--sunny" id="cave-banner">HOW MANY HIDING?</div>
+      <div class="choices" id="cave-choices"></div>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="cave-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+  </section>
+
+  <!-- ============ MODE 4: HOP + COMPARE ============ -->
+  <section class="view" id="view-hop" hidden aria-label="Hop and compare">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sky view-banner">NUMBER HOP!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Hop, hop, count on!</p>
+      </div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Hop games">
+      <button class="toy-pill toy-pill--sky subtab is-active" id="tab-hop" type="button">HOP &amp; COUNT ON!</button>
+      <button class="toy-pill toy-pill--coral subtab" id="tab-compare" type="button">MORE OR FEWER?</button>
+    </div>
+    <div id="hop-panel-hop">
+      <div class="hop-path" id="hop-path" aria-label="Number path"></div>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="hop-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+    <div id="hop-panel-compare" hidden>
+      <div class="compare-layout">
+        <button class="compare-side panel" id="compare-left" type="button" aria-label="Left group"></button>
+        <div class="compare-mid">
+          <span class="want-pill toy-pill toy-pill--coral" id="compare-q">MORE?</span>
+          <button class="toy-pill toy-pill--sunny action-btn" id="compare-same" type="button">THE SAME!</button>
+        </div>
+        <button class="compare-side panel" id="compare-right" type="button" aria-label="Right group"></button>
+      </div>
+      <div class="choices"><button class="toy-pill toy-pill--mint action-btn" id="compare-next" type="button" hidden>NEXT &#10132;</button></div>
+    </div>
+  </section>
+
+  <!-- ============ MODE 5: SILLY BOFUR ============ -->
+  <section class="view" id="view-silly" hidden aria-label="Silly Bofur">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--coral view-banner">CATCH BOFUR!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Watch me count! Did I do it right?</p>
+      </div>
+    </div>
+    <div class="play-field panel" id="silly-field" aria-label="Row to count"></div>
+    <div class="silly-said toy-pill toy-pill--sunny" id="silly-said">READY?</div>
+    <div class="choices" id="silly-choices">
+      <button class="toy-pill toy-pill--sky action-btn" id="silly-watch" type="button">&#9654; WATCH BOFUR COUNT!</button>
+      <button class="toy-pill toy-pill--coral action-btn" id="silly-wait" type="button" hidden>WAIT! COUNT AGAIN!</button>
+      <button class="toy-pill toy-pill--mint action-btn" id="silly-good" type="button" hidden>GOOD JOB! &#10003;</button>
+      <button class="toy-pill toy-pill--mint action-btn" id="silly-next" type="button" hidden>NEXT &#10132;</button>
+    </div>
+  </section>
+
+  <!-- ============ COUNT UP BY 1s, 10s, 100s ============ -->
+  <section class="view" id="view-up" hidden aria-label="Count up">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sunny view-banner">COUNT UP!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Tap +1, +10 or +100 and watch it grow!</p>
+      </div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Count up games">
+      <button class="toy-pill toy-pill--sunny subtab is-active" id="tab-up-free" type="button">COUNT UP!</button>
+      <button class="toy-pill toy-pill--grape subtab" id="tab-up-target" type="button">GET THERE!</button>
+    </div>
+    <div class="up-top">
+      <span class="up-total" id="up-total" aria-label="Total">0</span>
+      <span class="up-breakdown toy-pill toy-pill--mint" id="up-breakdown">0 ONES</span>
+      <span class="up-target toy-pill toy-pill--grape" id="up-target" hidden>GET TO ?</span>
+    </div>
+    <div class="up-board panel" aria-label="Hundreds tens and ones">
+      <div class="up-zone" id="up-zone-hundreds"><span class="up-zone-label toy-pill toy-pill--grape">100</span><div class="up-units" id="up-hundreds"></div></div>
+      <div class="up-zone" id="up-zone-tens"><span class="up-zone-label toy-pill toy-pill--sky">10</span><div class="up-units" id="up-tens"></div></div>
+      <div class="up-zone" id="up-zone-ones"><span class="up-zone-label toy-pill toy-pill--coral">1</span><div class="up-units" id="up-ones"></div></div>
+    </div>
+    <p class="up-say" id="up-say" aria-live="polite">10 ones make a ten. 10 tens make a hundred!</p>
+    <div class="up-buttons">
+      <button class="up-btn up-btn-1" id="up-add1" type="button" aria-label="Add one"><span class="up-btn-visual"><i class="mini-dot on"></i></span><b>+1</b></button>
+      <button class="up-btn up-btn-10" id="up-add10" type="button" aria-label="Add ten"><span class="up-btn-visual"><span class="mini-ten"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span><b>+10</b></button>
+      <button class="up-btn up-btn-100" id="up-add100" type="button" aria-label="Add one hundred"><span class="up-btn-visual"><span class="mini-hundred"></span></span><b>+100</b></button>
+    </div>
+    <div class="choices">
+      <button class="toy-pill toy-pill--coral action-btn" id="up-back" type="button">&#8592; BACK</button>
+      <button class="toy-pill toy-pill--sky action-btn" id="up-reset" type="button">&#8635; AGAIN</button>
+      <button class="toy-pill toy-pill--mint action-btn" id="up-next" type="button" hidden>NEXT &#10132;</button>
+    </div>
+  </section>
+
+  <!-- ============ GROWN-UPS ============ -->
+  <section class="view" id="view-grownups" hidden aria-label="Grown-ups">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--grape view-banner">GROWN-UPS</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Counting readiness, skill by skill.</p>
+      </div>
+    </div>
+    <div class="grownups-panel panel">
+      <p class="grownups-intro" id="grownups-intro">Accuracy is the last 5 rounds per skill; level goes up at 80% and guides come back after 2 misses in a row.</p>
+      <div id="grownups-table"></div>
+      <div class="grownups-actions">
+        <button class="toy-pill toy-pill--sky action-btn" id="grownups-copy" type="button">COPY PROGRESS</button>
+        <button class="toy-pill toy-pill--coral action-btn" id="grownups-reset" type="button">START AGAIN</button>
+      </div>
+      <p class="grownups-note">Hook for a teacher dashboard: <b>window.BofurCounting.onSkillUpdate(fn)</b> or listen for the <b>bofur-counting-skill</b> event. Full snapshot: <b>window.BofurCounting.getProgress()</b>.</p>
+    </div>
+  </section>
+
 </main>
 
-<button class="scene-toy-btn activity-buddy" type="button" data-toy="bofur" aria-label="Bofur the astronaut corgi">
-  <img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi in a space suit">
-</button>
-
 <script src="../shared/learniverse.js"></script>
+<script src="counting.js?v=5"></script>
 </body>
 </html>

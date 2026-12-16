@@ -1,3 +1,9 @@
+# SUPERSEDED — December 2026 space remake
+
+This document describes the previous phonics design (including the ABC race track). It is kept for history only. The current app is the Colours-pattern space remake: `index.html` + `app.css` + `app.js`, hub-and-views, no race track. See `README.md`.
+
+---
+
 # Remake — status: building (Wonder Full pass)
 
 Holistic remake of Bofur's Phonics. Settled launch
@@ -56,7 +62,7 @@ sections plus Anya/Mom/Dad name words, Anya-first on the family tablet.
   orbiting under it, word banner below, tracing, then the compact
   trail as progress); Letter Sounds and Games sit directly on the
   scene instead of cream cards; Bofur stands on a mint planet
-  perch. Lessons, curriculum, voice clips, Bofur's canvas
+  perch. Lessons, curriculum, Bofur's canvas
   animation, hash routes, and `bofur-progress-v2` progress are
   unchanged, so stars survive. Pre-validation polish; the
   Validation boxes are untouched.
@@ -65,25 +71,19 @@ sections plus Anya/Mom/Dad name words, Anya-first on the family tablet.
   installable PWA shell, and full keyboard / screen-reader support.
   Still plain files: double-click `index.html` or `python3 server.py`.
 
-## Bofur's voice (ElevenLabs)
+## Bofur's voice
 
-Bofur has an ElevenLabs voice throughout: all 494 spoken lines
-(sounds, words, instructions, praise) are pre-made clips in
-`assets/audio/`, with the device reader voice kept only as a
-missing-clip fallback. Tablet stays fully offline. The owner chose
-the free plan, so the current voice is the premade "Liam" (energetic
-young American male, Flash model, ~7,300 credits); the designed
-little-boy puppy voice described in `tools/voice_manifest.py`
-(eager young-boy puppy, Paw Patrol energy) and library voices like
-Teddy Twinkle need a paid plan — regenerate with `--force` after
-upgrading (see `assets/audio/README.md`). Any clip can later be
-replaced by a family recording of the same name.
+Superseded: the ElevenLabs clips that used to live here were
+removed from the project entirely (audio files and the generation
+tools). Bofur has no spoken voice in any app for now — lines
+appear as speech-bubble text, behind each app's `say()` seam. His own
+recorded voice will be produced later with Gemini Neon and wired
+in behind the same seam; no audio files are bundled until then.
 
 ## Validation (unchanged from LAUNCH.md)
 
-- [x] Bofur's voice clips generated (`tools/check_voice.py
-  --require-files` passes, 494/494).
-- [ ] Bofur's voice heard and approved on the family tablet.
+- [ ] Gemini voice recorded and approved on the family tablet
+  (old ElevenLabs clips removed; no spoken voice in the meantime).
 - [ ] Anya completes all four trail sections plus writing her name.
 - [ ] Stars and progress survive closing and reopening.
 
@@ -104,10 +104,9 @@ boxes above still govern that.
   suite plan.
 - Record target: this file (`REMAKE.md`), following the existing
   per-app decision-record convention.
-- Voice bar for "done": Bofur's current ElevenLabs voice heard and
-  approved on the family tablet is enough. Family recordings are an
-  optional later swap (any clip can be replaced by a same-name
-  recording), not a blocker for calling the remake done. This
+- Voice bar for "done": speech-bubble text with no spoken voice is
+  enough for the remake; Bofur's recorded Gemini voice is a later
+  addition behind the same seam, not a blocker. This
   resolves, for the remake's definition of done, the drift between
   the `LAUNCH.md` family-recordings wording and this file's
   Validation list; `LAUNCH.md` itself is not amended.
@@ -149,9 +148,10 @@ boxes above still govern that.
   is in scope.
 - Done means (closed checklist — every item ticked, nothing
   more required):
-  1. Voice clips generated (already ticked: 494/494).
-  2. Current ElevenLabs voice heard and approved by the owner
-     on the family tablet (family re-recordings optional later).
+  1. No spoken voice; every line appears as speech-bubble text
+     (recorded Gemini voice later; old clips removed).
+  2. Gemini voice heard and approved by the owner on the family
+     tablet when it lands (not a blocker for the remake).
   3. Anya completes all four trail sections plus writing her
      name on the family tablet with in-app prompts and ordinary
      encouragement, no grown-up rescue needed.

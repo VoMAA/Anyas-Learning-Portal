@@ -5,7 +5,7 @@ import os
 import sys
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root: the app uses ../shared and ../assets
 
 class BofurHandler(http.server.SimpleHTTPRequestHandler):
     """Same static files, but HTML/CSS/JS are never cached.
@@ -36,7 +36,7 @@ for attempt in range(5):
     port = PORT + attempt
     try:
         with http.server.ThreadingHTTPServer(("0.0.0.0", port), Handler) as httpd:
-            print(f"Bofur's Phonics serving {ROOT} at http://0.0.0.0:{port}/")
+            print(f"Bofur's Phonics serving {ROOT} at http://0.0.0.0:{port}/phonics/")
             httpd.serve_forever()
         break
     except OSError as exc:

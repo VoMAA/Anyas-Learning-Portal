@@ -4,64 +4,274 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141B3D">
-<meta name="description" content="Bofur's Phonics — letter sounds, blending, tracing and games for 4–5 year olds. Fully offline.">
-<title>Bofur's Phonics</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ffc93c'/><g fill='%2322333b'><ellipse cx='50' cy='64' rx='16' ry='12'/><circle cx='31' cy='46' r='7'/><circle cx='43' cy='35' r='7'/><circle cx='57' cy='35' r='7'/><circle cx='69' cy='46' r='7'/></g></svg>">
+<meta name="description" content="Bofur's Phonics — letter sounds, blending, spelling, tracing and games in space, with Bofur the corgi. For ages 4-5. Fully offline.">
+<title>Phonics — Bofur's Learniverse</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23FFC93C'/><text x='50' y='68' font-size='52' font-weight='800' text-anchor='middle' fill='%23141B3D' font-family='sans-serif'>A</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/Baloo2-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/bofur/pup-torso.png" as="image">
-<link rel="preload" href="assets/bofur/pup-head.png" as="image">
-<link rel="preload" href="assets/bofur/pup-front.png" as="image">
-<link rel="stylesheet" href="styles.css?v=80">
+<link rel="preload" href="../assets/planet-phonics-a.png" as="image">
+<link rel="preload" href="../assets/Bofur-Astronaut.png" as="image">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="app.css?v=99">
 </head>
-<body>
-<a class="skip-link" href="#screen">Skip to activities</a>
-<div class="night-stars" id="night-stars" aria-hidden="true"></div>
-<div id="app">
-  <header id="topbar">
-    <div class="topbar-main">
-      <button id="bofur-btn" class="bofur-home" type="button" aria-label="Say hello to Bofur">
-        <span class="bofur-stage" aria-hidden="true">
-          <span class="pup-pos" id="bofur-pos">
-            <canvas id="bofur-pup" class="corgi mood-happy" width="980" height="1095"><img src="assets/bofur/pup-front.png" alt="Bofur the corgi"></canvas>
-          </span>
-          <svg class="stage-grass" viewBox="0 0 420 36" focusable="false" preserveAspectRatio="none"><path class="grass-back" d="M3 36 Q5 26 4 18 Q8 27 10 36 M11 36 Q13 23 9 12 Q16 24 18 36 M20 36 Q22 23 16 13 Q25 24 27 36 M31 36 Q33 27 28 19 Q36 28 38 36 M40 36 Q42 21 37 8 Q45 22 47 36 M48 36 Q50 22 51 11 Q53 24 55 36 M59 36 Q61 24 63 14 Q64 25 66 36 M65 36 Q67 21 63 8 Q70 22 72 36 M75 36 Q77 26 73 18 Q80 27 82 36 M88 36 Q90 26 89 17 Q93 27 95 36 M96 36 Q98 24 96 15 Q101 25 103 36 M102 36 Q104 27 99 19 Q107 28 109 36 M114 36 Q116 24 113 14 Q119 25 121 36 M123 36 Q125 24 121 14 Q128 25 130 36 M133 36 Q135 22 131 10 Q138 23 140 36 M141 36 Q143 23 144 13 Q146 24 148 36 M151 36 Q153 25 155 16 Q156 26 158 36 M157 36 Q159 24 159 14 Q162 25 164 36 M166 36 Q168 23 162 13 Q171 25 173 36 M178 36 Q180 21 179 9 Q183 23 185 36 M188 36 Q190 25 190 16 Q193 26 195 36 M196 36 Q198 23 196 12 Q201 24 203 36 M206 36 Q208 20 206 7 Q211 21 213 36 M215 36 Q217 27 216 19 Q220 28 222 36 M224 36 Q226 20 226 6 Q229 21 231 36 M230 36 Q232 24 232 15 Q235 25 237 36 M238 36 Q240 24 235 14 Q243 25 245 36 M248 36 Q250 27 250 19 Q253 28 255 36 M257 36 Q259 25 256 17 Q262 26 264 36 M270 36 Q272 27 270 19 Q275 27 277 36 M278 36 Q280 20 280 8 Q283 22 285 36 M289 36 Q291 25 288 16 Q294 26 296 36 M295 36 Q297 20 298 8 Q300 22 302 36 M303 36 Q305 26 300 18 Q308 27 310 36 M312 36 Q314 23 313 13 Q317 25 319 36 M321 36 Q323 27 321 20 Q326 28 328 36 M331 36 Q333 23 335 12 Q336 24 338 36 M342 36 Q344 23 343 13 Q347 24 349 36 M351 36 Q353 27 354 19 Q356 28 358 36 M361 36 Q363 20 363 8 Q366 22 368 36 M368 36 Q370 24 365 14 Q373 25 375 36 M378 36 Q380 27 375 19 Q383 28 385 36 M385 36 Q387 26 384 18 Q390 27 392 36 M393 36 Q395 27 390 20 Q398 28 400 36 M402 36 Q404 24 399 15 Q407 25 409 36 M416 36 Q418 22 413 11 Q421 24 423 36"/><path class="grass-front" d="M3 36 Q5 29 1 23 Q10 30 12 36 M13 36 Q16 26 17 18 Q20 27 22 36 M26 36 Q29 28 23 22 Q33 29 35 36 M35 36 Q38 29 33 23 Q42 30 44 36 M50 36 Q53 30 46 25 Q57 31 59 36 M62 36 Q65 28 59 21 Q69 29 71 36 M71 36 Q74 31 71 27 Q78 31 80 36 M84 36 Q87 26 86 18 Q91 27 93 36 M91 36 Q94 29 89 23 Q98 29 100 36 M105 36 Q108 28 108 21 Q112 29 114 36 M114 36 Q117 30 116 25 Q121 30 123 36 M129 36 Q132 26 131 18 Q136 27 138 36 M139 36 Q142 27 137 19 Q146 27 148 36 M148 36 Q151 29 144 23 Q155 30 157 36 M156 36 Q159 29 154 24 Q163 30 165 36 M171 36 Q174 25 171 16 Q178 26 180 36 M184 36 Q187 25 188 16 Q191 26 193 36 M192 36 Q194 30 189 25 Q199 30 201 36 M202 36 Q204 30 203 25 Q209 30 211 36 M217 36 Q220 26 217 18 Q224 27 226 36 M227 36 Q229 26 223 18 Q234 27 236 36 M238 36 Q240 26 240 17 Q245 26 247 36 M249 36 Q252 28 247 22 Q256 29 258 36 M261 36 Q263 29 263 23 Q268 30 270 36 M273 36 Q276 29 272 23 Q280 29 282 36 M284 36 Q287 27 281 19 Q291 28 293 36 M290 36 Q293 30 293 25 Q297 31 299 36 M305 36 Q308 30 308 25 Q312 31 314 36 M317 36 Q320 27 316 20 Q324 28 326 36 M326 36 Q328 30 322 26 Q333 31 335 36 M339 36 Q342 27 339 20 Q346 28 348 36 M350 36 Q353 28 353 22 Q357 29 359 36 M361 36 Q363 30 359 25 Q368 30 370 36 M368 36 Q371 30 369 24 Q375 30 377 36 M379 36 Q382 29 376 22 Q386 29 388 36 M394 36 Q397 29 394 23 Q401 30 403 36 M403 36 Q406 26 403 17 Q410 27 412 36 M417 36 Q419 28 417 21 Q424 29 426 36"/></svg>
-        </span>
-      </button>
-      <div class="topbar-speech">
-        <p id="bofur-speech" aria-live="polite">Hello! I am Bofur. Let&rsquo;s read together!</p>
-      </div>
-      <div class="topbar-side">
-        <button id="hear-btn" class="btn-icon" type="button" aria-label="Hear Bofur speak again"></button>
-        <div id="star-pill" role="status" aria-label="Stars earned"><span aria-hidden="true">★</span> <span id="star-count">0</span></div>
-      </div>
-    </div>
-    <div class="header-tools">
-      <nav id="nav" aria-label="Main">
-        <a class="btn btn-small nav-btn water" href="../index.html" aria-label="Back to Bofur's Learniverse">&larr; Learniverse</a>
-        <button class="btn btn-small nav-btn ghost" type="button" data-go="home">Home</button>
-        <button id="sound-toggle" class="btn btn-small nav-btn ghost" type="button" aria-pressed="true">Sound: on</button>
-        <button id="grownups-btn" class="btn btn-small nav-btn ghost" type="button">Grown-ups</button>
-      </nav>
-      <div id="family-row" aria-label="Special words to write">
-        <button id="name-btn" class="btn btn-small" type="button">Write ANYA</button>
-        <button id="mom-btn" class="btn btn-small" type="button">Write MOM</button>
-        <button id="dad-btn" class="btn btn-small" type="button">Write DAD</button>
-      </div>
-    </div>
-  </header>
-  <div id="save-warning" role="alert" hidden>
-    <strong>Oh no!</strong> I could not save your stars on this device.
-    Your work is safe for now, but stars may be gone next visit.
-  </div>
-  <main id="screen" tabindex="-1"></main>
-  <footer id="app-footer">
-    Made with love for Anya · Works offline · No ads, ever
-  </footer>
+<body class="space-screen phonics-app">
+<div class="twinkle-layer" id="twinkle-layer" aria-hidden="true"></div>
+<div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
+
+<a class="toy-pill back-btn" href="../index.html" aria-label="Back to Home">
+  <span class="back-btn-arrow" aria-hidden="true">&#8592;</span><span>HOME</span>
+</a>
+<button class="toy-pill toy-pill--sunny hub-back-btn" id="hub-back-btn" type="button" hidden aria-label="Back to Phonics home">
+  <span aria-hidden="true">&#8592;</span><span>PHONICS</span>
+</button>
+<button class="toy-pill toy-pill--grape grownups-top-btn" id="grownups-btn" type="button" aria-label="Grown-ups">GROWN-UPS</button>
+
+<div id="save-warning" role="alert" hidden>
+  <strong>Oh no!</strong> I could not save your work on this device. It is safe for now, but may be gone next visit.
 </div>
-<script src="curriculum.js?v=80"></script>
-<script src="bofur-art.js?v=80"></script>
-<script src="bofur.js?v=80"></script>
-<script src="app.js?v=80"></script>
+
+<main class="phonics-stage">
+
+  <!-- ============ HUB ============ -->
+  <section class="view view-hub" id="view-hub" aria-label="Phonics home">
+    <div class="hub-head">
+      <button class="hub-planet-btn" type="button" data-toy="phonics" aria-label="Phonics planet">
+        <span class="planet-glow hub-planet-glow" aria-hidden="true"></span>
+        <img src="../assets/planet-phonics-a.png" alt="Smiling yellow planet with letter A">
+      </button>
+      <div class="hub-title-col">
+        <h1 class="toy-pill toy-pill--sunny hub-banner">PHONICS</h1>
+      </div>
+      <div class="bofur-buddy">
+        <button class="bofur-btn-small" id="hub-bofur" type="button" aria-label="Hear Bofur say hello">
+          <img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi in a space suit">
+        </button>
+        <p class="speech-bubble" id="hub-speech" aria-live="polite">Hello! Let&rsquo;s learn letter sounds!</p>
+      </div>
+    </div>
+
+    <nav class="hub-grid" aria-label="Phonics games">
+      <button class="dest dest-sounds" type="button" data-go="sounds">
+        <span class="dest-visual dest-visual-sounds" aria-hidden="true"><span class="hero-letters">Aa</span></span>
+        <span class="toy-pill toy-pill--sunny dest-banner">LETTER SOUNDS</span>
+      </button>
+      <button class="dest dest-blend" type="button" data-go="blend">
+        <span class="dest-visual dest-visual-blend" aria-hidden="true">
+          <span class="sound-bubble sb-1">c</span><span class="sound-bubble sb-2">a</span><span class="sound-bubble sb-3">t</span>
+          <span class="sweep-arrow">&#10132;</span>
+        </span>
+        <span class="toy-pill toy-pill--mint dest-banner">BLEND IT</span>
+      </button>
+      <button class="dest dest-spell" type="button" data-go="spell">
+        <span class="dest-visual dest-visual-spell" aria-hidden="true">
+          <span class="letter-tile lt-1">s</span><span class="letter-tile lt-2">u</span><span class="letter-tile lt-3">n</span>
+        </span>
+        <span class="toy-pill toy-pill--sky dest-banner">SPELL IT</span>
+      </button>
+      <button class="dest dest-trace" type="button" data-go="trace">
+        <span class="dest-visual dest-visual-trace" aria-hidden="true">
+          <span class="ghost-letter">Bb</span><span class="crayon-bar"></span>
+        </span>
+        <span class="toy-pill toy-pill--coral dest-banner">TRACING</span>
+      </button>
+      <button class="dest dest-games" type="button" data-go="games">
+        <span class="dest-visual dest-visual-games" aria-hidden="true">
+          <span class="play-blocks">
+            <span class="play-block pb-1">P</span><span class="play-block pb-2">L</span><span class="play-block pb-3">A</span><span class="play-block pb-4">Y</span>
+          </span>
+        </span>
+        <span class="toy-pill toy-pill--grape dest-banner">GAMES</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ============ LETTER SOUNDS ============ -->
+  <section class="view" id="view-sounds" hidden aria-label="Letter sounds">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sunny view-banner">LETTER SOUNDS</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Tap a letter planet!</p>
+      </div>
+    </div>
+    <p class="next-line" id="sounds-next-line"></p>
+    <div class="letter-grid" id="letter-grid" aria-label="All letters"></div>
+  </section>
+
+  <!-- ============ LETTER LESSON ============ -->
+  <section class="view" id="view-letter" hidden aria-label="Letter lesson">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sunny view-banner" id="letter-banner">LETTER A</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Listen!</p>
+      </div>
+    </div>
+    <div class="lesson-layout">
+      <div class="lesson-left">
+        <button class="letter-planet" id="letter-planet" type="button" aria-label="Hear the letter sound">
+          <span id="lesson-letter">Aa</span>
+        </button>
+        <div class="step-paws" id="step-paws" aria-label="Lesson steps">
+          <span class="step-paw" data-step="heard">HEAR</span>
+          <span class="step-paw" data-step="word">WORD</span>
+          <span class="step-paw" data-step="traced">TRACE</span>
+        </div>
+        <div class="lesson-nav">
+          <button class="toy-pill toy-pill--sky action-btn" id="letter-prev" type="button">&#8592; BACK</button>
+          <button class="toy-pill toy-pill--sky action-btn" id="letter-next" type="button">NEXT &#8594;</button>
+        </div>
+      </div>
+      <div class="lesson-mid">
+        <button class="word-card" id="word-card" type="button" aria-label="Hear the word">
+          <span class="word-glyph" id="word-glyph">🍎</span>
+          <span class="word-text" id="word-text">apple</span>
+        </button>
+        <p class="word-action" id="word-action"></p>
+        <button class="toy-pill toy-pill--coral action-btn big-learn" id="learned-btn" type="button">I LEARNED IT!</button>
+      </div>
+      <div class="lesson-trace panel">
+        <div class="tracer-mount" id="lesson-tracer"></div>
+        <div class="tracer-bar">
+          <div class="paw-meter" aria-hidden="true"><span id="lesson-meter"></span></div>
+          <button class="toy-pill toy-pill--sky mini-action" id="lesson-watch-btn" type="button" aria-label="Watch Bofur trace it">&#9654; WATCH</button>
+          <button class="toy-pill toy-pill--mint mini-action" id="lesson-trace-again" type="button">AGAIN</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BLEND ============ -->
+  <section class="view" id="view-blend" hidden aria-label="Blend it">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--mint view-banner">BLEND IT!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Tap each sound!</p>
+      </div>
+    </div>
+    <div id="blend-main">
+      <div class="word-hero">
+        <span class="word-hero-glyph" id="blend-glyph"></span>
+        <span class="word-hero-word" id="blend-word"></span>
+      </div>
+      <div class="sound-boxes" id="blend-boxes"></div>
+      <div class="sweep-track is-locked" id="blend-sweep-track" tabindex="0" role="slider" aria-label="Drag the star all the way across to blend the sounds into the word" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="blend-sweep-fill"></span>
+        <span class="sweep-chevrons" aria-hidden="true">&#8250;&#8250;&#8250;</span>
+        <span class="sweep-star" id="blend-sweep-star" aria-hidden="true">&#9733;</span>
+      </div>
+      <div class="row-actions blend-actions">
+        <button class="toy-pill toy-pill--sunny action-btn" id="blend-new" type="button">NEW WORD</button>
+        <button class="toy-pill toy-pill--sky action-btn" id="blend-to-spell" type="button">SPELL IT &#8594;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPELL ============ -->
+  <section class="view" id="view-spell" hidden aria-label="Spell it">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--sky view-banner">SPELL IT!</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Listen, then tap the letters!</p>
+      </div>
+    </div>
+    <div id="spell-main">
+      <div class="word-hero">
+        <span class="word-hero-glyph" id="spell-glyph"></span>
+        <button class="toy-pill toy-pill--sunny action-btn" id="spell-hear" type="button">&#128266; HEAR WORD</button>
+      </div>
+      <div class="sound-boxes" id="spell-boxes"></div>
+      <div class="tile-pool" id="spell-tiles"></div>
+      <div class="row-actions">
+        <button class="toy-pill toy-pill--grape action-btn" id="spell-undo" type="button">&#8617; UNDO</button>
+        <button class="toy-pill toy-pill--sunny action-btn" id="spell-new" type="button">NEW WORD</button>
+        <button class="toy-pill toy-pill--mint action-btn" id="spell-to-blend" type="button">BLEND IT &#8594;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRACING ============ -->
+  <section class="view" id="view-trace" hidden aria-label="Tracing">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--coral view-banner">TRACING</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Pick a letter and draw over it!</p>
+      </div>
+    </div>
+    <div class="trace-layout">
+      <div class="trace-picker panel">
+        <div class="trace-letters" id="trace-letters" aria-label="Choose a letter"></div>
+        <div class="trace-names">
+          <button class="toy-pill toy-pill--sunny mini-action" type="button" data-name-word="Anya">ANYA</button>
+          <button class="toy-pill toy-pill--mint mini-action" type="button" data-name-word="Mom">MOM</button>
+          <button class="toy-pill toy-pill--grape mini-action" type="button" data-name-word="Dad">DAD</button>
+        </div>
+      </div>
+      <div class="trace-main panel">
+        <div class="tracer-mount tracer-mount-big" id="trace-tracer"></div>
+        <div class="tracer-bar">
+          <div class="crayons" id="trace-crayons" role="group" aria-label="Crayon colours">
+            <button class="crayon crayon-mint is-active" type="button" data-crayon="#4ECDC4" aria-label="Mint crayon"></button>
+            <button class="crayon crayon-sky" type="button" data-crayon="#4EA8FF" aria-label="Sky crayon"></button>
+            <button class="crayon crayon-coral" type="button" data-crayon="#FF6B6B" aria-label="Coral crayon"></button>
+            <button class="crayon crayon-sunny" type="button" data-crayon="#FFC93C" aria-label="Sunny crayon"></button>
+          </div>
+          <div class="paw-meter" aria-hidden="true"><span id="trace-meter"></span></div>
+          <button class="toy-pill toy-pill--sky mini-action" id="trace-watch" type="button" aria-label="Watch Bofur trace it">&#9654; WATCH</button>
+          <button class="toy-pill toy-pill--mint mini-action" id="trace-again" type="button">AGAIN</button>
+        </div>
+        <p class="trace-word-line" id="trace-word-line"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAMES ============ -->
+  <section class="view" id="view-games" hidden aria-label="Games with Bofur">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--grape view-banner">GAMES WITH BOFUR</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Pick a game!</p>
+      </div>
+    </div>
+    <div class="game-tabs" role="group" aria-label="Choose a game">
+      <button class="toy-pill toy-pill--sunny game-tab is-active" type="button" data-game="pop">POP THE SOUND</button>
+      <button class="toy-pill toy-pill--mint game-tab" type="button" data-game="first">FIRST SOUND</button>
+      <button class="toy-pill toy-pill--coral game-tab" type="button" data-game="feed">FEED BOFUR</button>
+    </div>
+    <div class="game-stage panel" id="game-stage"></div>
+    <div class="round-dots" id="round-dots" aria-label="Games won"></div>
+  </section>
+
+  <!-- ============ GROWN-UPS ============ -->
+  <section class="view" id="view-grownups" hidden aria-label="Grown-ups">
+    <div class="view-head">
+      <h2 class="toy-pill toy-pill--grape view-banner">GROWN-UPS</h2>
+      <div class="bofur-buddy bofur-buddy-small">
+        <button class="bofur-btn-small" type="button" data-bofur-repeat aria-label="Hear Bofur again"><img src="../assets/Bofur-Astronaut.png" alt="Bofur the corgi"></button>
+        <p class="speech-bubble" data-speech aria-live="polite">Grown-ups only, please!</p>
+      </div>
+    </div>
+    <div class="grownups-layout">
+      <div class="grownups-table-wrap panel">
+        <table class="grownups-table" id="grownups-table" aria-label="Letter progress"></table>
+      </div>
+      <div class="grownups-side panel">
+        <p class="gu-note">Voice: none for now — Bofur's lines appear as speech-bubble text. His recorded Gemini voice comes later.</p>
+        <button class="toy-pill toy-pill--coral action-btn" id="gu-reset" type="button">RESET ALL PROGRESS</button>
+        <p class="gu-note" id="gu-reset-note">Tap reset twice, quickly, to clear letters and skills.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="curriculum.js?v=81"></script>
+<script src="../shared/learniverse.js"></script>
+<script src="app.js?v=99"></script>
+<script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>

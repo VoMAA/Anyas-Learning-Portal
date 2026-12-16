@@ -1,0 +1,243 @@
+/* Shapes World Styles — Detective, Build Sticks, Tangram Puzzles, Solids Lab, Spotter, Shape City */
+
+.shape-choice {
+  width: clamp(88px, 10vw, 108px);
+  height: clamp(88px, 10vw, 108px);
+  border-radius: 28px;
+  border: 5px solid var(--space);
+  background: var(--starlight);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+  padding: 8px;
+}
+
+.shape-choice svg { width: 76%; height: 76%; }
+.shape-choice.is-correct { background: var(--sunny); transform: scale(1.1); outline: 5px solid var(--starlight); }
+
+/* Detective & Build */
+.det-stage {
+  flex: 1 1 auto;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.det-stage svg { width: clamp(200px, 32vh, 300px); height: auto; overflow: visible; }
+.det-edge { stroke: transparent; stroke-width: 38; fill: none; cursor: pointer; stroke-linecap: round; }
+.det-edge.is-lit { stroke: var(--sunny); stroke-width: 14; }
+.det-shape-main { stroke: var(--space); stroke-width: 7; stroke-linejoin: round; }
+.det-corner-hit { fill: transparent; cursor: pointer; }
+.det-corner-dot { fill: var(--sunny); stroke: var(--space); stroke-width: 5; pointer-events: none; }
+
+/* Sort */
+.shape-sort-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.shape-sort-bin {
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+
+.shape-sort-bin.is-over,
+.shape-sort-bin.is-hint { outline: 6px solid var(--sunny); outline-offset: -4px; }
+.shape-sort-bin .bin-icon svg { width: 72px; height: 72px; }
+.shape-sort-bin .bin-items { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.shape-sort-bin .bin-items svg { width: 42px; height: 42px; }
+
+.sort-pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  padding: 14px;
+}
+
+.sort-chip {
+  width: clamp(80px, 8.8vw, 96px);
+  height: clamp(80px, 8.8vw, 96px);
+  border-radius: 24px;
+  border: var(--border-chunky);
+  background: var(--starlight);
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+}
+
+.sort-chip svg { width: 64px; height: 64px; pointer-events: none; }
+.sort-chip.is-selected { outline: 5px solid var(--sunny); transform: scale(1.08); }
+.sort-chip.is-sorted { opacity: 0.25; pointer-events: none; transform: scale(0.8); }
+
+/* Build a Shape */
+.build-line { stroke: var(--coral); stroke-width: 9; stroke-linecap: round; }
+.build-ghost-line { stroke: var(--sunny); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 11 9; pointer-events: none; }
+.build-hit { stroke: transparent; stroke-width: 42; stroke-linecap: round; fill: none; cursor: pointer; }
+.build-dot { fill: var(--sunny); stroke: var(--space); stroke-width: 4; pointer-events: none; }
+.build-confirm-line { stroke: var(--sunny); stroke-width: 11; stroke-linecap: round; pointer-events: none; }
+.build-num { font-family: inherit; font-weight: 800; font-size: 20px; fill: var(--space); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+.build-tray { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 44px; }
+.tray-stick { width: 56px; height: 15px; border-radius: 999px; background: var(--coral); border: 4px solid var(--space); display: block; transform: rotate(-10deg); }
+.tray-stick:nth-child(2n) { transform: rotate(8deg); background: var(--sky); }
+.tray-stick:nth-child(3n) { background: var(--mint); }
+.build-tray-label { font-weight: 800; font-size: 21px; color: var(--sunny); text-shadow: 0 2px 0 var(--space); }
+
+/* Puzzles */
+.puzzle-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.puzzle-box svg { width: min(100%, 840px); height: 100%; max-height: 52dvh; touch-action: none; }
+.puzzle-slot { stroke: rgba(255, 246, 229, 0.65); stroke-width: 4; stroke-dasharray: 12 9; }
+.puzzle-slot.is-blank { stroke: rgba(255, 246, 229, 0.28); stroke-dasharray: none; }
+.puzzle-piece { cursor: grab; touch-action: none; }
+.puzzle-piece.is-selected { filter: drop-shadow(0 0 12px var(--sunny)); }
+.puzzle-piece.is-placed { cursor: default; }
+
+/* Solids Lab */
+.lab-stage {
+  flex: 1 1 auto;
+  min-height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.lab-stage svg { width: min(94%, 720px); height: auto; max-height: 42dvh; overflow: visible; }
+.solid-face { stroke: var(--space); stroke-width: 6; stroke-linejoin: round; }
+.stamp-paper { fill: var(--starlight); stroke: var(--space); stroke-width: 6; }
+.lab-moving { transition: transform 1.05s ease; }
+.lab-stage.is-over { outline: 6px solid var(--sunny); outline-offset: -6px; }
+
+/* Spotter Scene */
+.spot-scene {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: hidden;
+}
+
+.spot-scene .scene-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  background: var(--mint);
+  opacity: 0.28;
+  border-top: 5px solid var(--space);
+}
+
+.spot-scene-item {
+  position: absolute;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  min-width: 72px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spot-scene-item img,
+.spot-scene-item svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.spot-scene-item.is-hint { animation: hint-pulse 0.8s ease 3; }
+.spot-scene-item.is-found { outline: 5px solid var(--sunny); border-radius: 24px; animation: hint-pulse 0.8s ease 2; }
+
+/* My Shape City */
+.city-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  overflow: hidden;
+  background-image: var(--bg-city-url);
+  background-size: cover;
+  background-position: center bottom;
+  cursor: pointer;
+}
+
+.city-canvas.is-over { outline: 6px solid var(--sunny); outline-offset: -6px; }
+.city-piece-placed { position: absolute; width: 96px; height: 96px; cursor: grab; touch-action: none; }
+.city-piece-placed svg { width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.4)); }
+
+.city-tray { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.city-tray.is-over { outline: 4px solid var(--sunny); border-radius: 26px; }
+
+.tray-piece {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  border: var(--border-chunky);
+  background: var(--space-2);
+  cursor: grab;
+  touch-action: none;
+  padding: 6px;
+  position: relative;
+}
+
+.tray-piece svg { width: 100%; height: 100%; pointer-events: none; }
+.tray-piece .left {
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sunny);
+  color: var(--space);
+  border: 4px solid var(--space);
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tray-piece.is-active { outline: 5px solid var(--starlight); transform: scale(1.06); }
+.tray-piece.is-empty { opacity: 0.4; }
+
+.city-empty {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 21px;
+  color: var(--space);
+  background: var(--starlight);
+  border: var(--border-chunky);
+  border-radius: 999px;
+  padding: 8px 22px;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .shape-sort-layout { grid-template-columns: 1fr; overflow-y: auto; }
+}

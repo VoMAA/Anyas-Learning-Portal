@@ -1,0 +1,1121 @@
+/**
+ * Phonics World — Hub, Letter Sounds, Letter Lesson, Blend It, Spell It,
+ * Tracing Studio (with privacy-safe defaults + Grown-Ups custom name), and Games.
+ */
+import { audio } from '../../core/audio';
+import { attachGhostDrag, isClickSuppressed } from '../../core/drag';
+import { burstElement, popElement, prefersReducedMotion, spawnBurst, wobbleElement } from '../../core/feedback';
+import { router } from '../../core/router';
+import { storage } from '../../core/storage';
+import { pick, sample, shuffle } from '../../core/utils';
+import {
+  DEFAULT_TRACE_WORDS,
+  LESSON_ORDER,
+  PHONICS_LETTERS,
+  PHONICS_WORDS,
+  type CvcWord,
+} from '../../data/phonicsData';
+import { createBofurBuddy } from '../../ui/BofurBuddy';
+import { createWorldHub } from '../../ui/HubLayout';
+import { createTopBar } from '../../ui/TopBar';
+import { createTracer } from './Tracer';
+import './phonics.css';
+
+const TILE_COLOURS = ['var(--sunny)', 'var(--mint)', 'var(--sky)', 'var(--coral)', 'var(--grape)'];
+
+function nextUnlearnedLetter(): string | null {
+  const taught = storage.getPhonics().taught;
+  return LESSON_ORDER.find((c) => !taught.includes(c)) ?? null;
+}
+
+function getWordPool(): readonly CvcWord[] {
+  const taught = new Set(storage.getPhonics().taught);
+  const known = PHONICS_WORDS.filter((w) => w.sounds.every((s) => taught.has(s)));
+  return known.length ? known : PHONICS_WORDS;
+}
+
+export function mountPhonics(
+  container: HTMLElement,
+  view: string,
+  param: string | undefined,
+  signal: AbortSignal,
+): void {
+  const isHub = view === 'hub';
+  const topBar = createTopBar({
+    world: 'phonics',
+    backLabel: isHub ? 'HOME' : 'PHONICS',
+    backColor: isHub ? 'coral' : 'sunny',
+    onBack: () => (isHub ? router.go('home') : router.go('phonics', 'hub')),
+    signal,
+  });
+  container.appendChild(topBar);
+
+  if (isHub) {
+    container.appendChild(
+      createWorldHub({
+        planetAssetId: 'planet-phonics',
+        planetGlowRgba: 'rgba(255, 201, 60, 0.5)',
+        title: 'PHONICS',
+        titleAccent: 'sunny',
+        greetingId: 'phonics.hub',
+        bofurTapId: 'phonics.bofurTap',
+        gridVariant: '5',
+        destinations: [
+          { id: 'sounds', label: 'LETTER SOUNDS', accent: 'sunny', assetId: 'hub-phonics-sounds', previewSymbol: 'Aa', onSelect: () => router.go('phonics', 'sounds') },
+          { id: 'blend', label: 'BLEND IT', accent: 'mint', assetId: 'hub-phonics-blend', previewSymbol: 'c·a·t', onSelect: () => router.go('phonics', 'blend') },
+          { id: 'spell', label: 'SPELL IT', accent: 'sky', assetId: 'hub-phonics-spell', previewSymbol: 's u n', onSelect: () => router.go('phonics', 'spell') },
+          { id: 'trace', label: 'TRACING', accent: 'coral', assetId: 'hub-phonics-trace', previewSymbol: 'Bb', onSelect: () => router.go('phonics', 'trace') },
+          { id: 'games', label: 'GAMES', accent: 'grape', assetId: 'hub-phonics-games', previewSymbol: 'PLAY', onSelect: () => router.go('phonics', 'games') },
+        ],
+        signal,
+      }),
+    );
+    return;
+  }
+
+  const stage = document.createElement('main');
+  stage.className = 'world-stage';
+  container.appendChild(stage);
+
+  switch (view) {
+    case 'sounds':
+      renderSounds(stage, signal);
+      break;
+    case 'letter':
+      renderLesson(stage, param && PHONICS_LETTERS[param.toLowerCase()] ? param.toLowerCase() : 'a', signal);
+      break;
+    case 'blend':
+      renderBlend(stage, signal);
+      break;
+    case 'spell':
+      renderSpell(stage, signal);
+      break;
+    case 'trace':
+      renderTrace(stage, signal);
+      break;
+    case 'games':
+      renderGames(stage, param || 'pop', signal);
+      break;
+    default:
+      router.go('phonics', 'hub');
+  }
+}
+
+function makeViewHead(title: string, color: string, initialSpeech: string, signal: AbortSignal): HTMLElement {
+  const head = document.createElement('div');
+  head.className = 'view-head';
+  const h = document.createElement('h2');
+  h.className = `toy-pill toy-pill--${color} toy-pill--banner view-banner`;
+  h.textContent = title;
+  const bofur = createBofurBuddy({ initialText: initialSpeech, initialPose: 'listening', compact: true, signal });
+  head.append(h, bofur);
+  return head;
+}
+
+/* ================= 1. LETTER SOUNDS BOARD ================= */
+function renderSounds(stage: HTMLElement, signal: AbortSignal): void {
+  stage.appendChild(makeViewHead('LETTER SOUNDS', 'sunny', 'Tap a letter planet to hear its sound!', signal));
+  const next = nextUnlearnedLetter();
+  const taught = storage.getPhonics().taught;
+
+  const line = document.createElement('p');
+  line.className = 'next-line';
+  line.textContent = next
+    ? `Next letter: ${next.toUpperCase()}  ·  ${taught.length} of 26 learned`
+    : `You learned every letter! ${taught.length} of 26`;
+  stage.appendChild(line);
+
+  const grid = document.createElement('div');
+  grid.className = 'letter-grid';
+  grid.setAttribute('aria-label', 'All letters');
+
+  LESSON_ORDER.forEach((ch, i) => {
+    const L = PHONICS_LETTERS[ch];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `letter-btn${taught.includes(ch) ? ' is-learned' : ''}${ch === next ? ' is-next' : ''}`;
+    btn.style.background = TILE_COLOURS[i % TILE_COLOURS.length];
+    btn.setAttribute('aria-label', `Letter ${ch.toUpperCase()}, ${L.say}`);
+    btn.innerHTML = `${ch.toUpperCase()}${ch}${ch === next ? '<span class="next-tag">NEXT</span>' : ''}`;
+    btn.addEventListener(
+      'click',
+      () => {
+        audio.ensureAudio();
+        popElement(btn);
+        audio.happyChime();
+        router.go('phonics', 'letter', ch);
+      },
+      { signal },
+    );
+    grid.appendChild(btn);
+  });
+
+  stage.appendChild(grid);
+  audio.sayId('phonics.sounds');
+}
+
+/* ================= 2. LETTER LESSON ================= */
+function renderLesson(stage: HTMLElement, ch: string, signal: AbortSignal): void {
+  const L = PHONICS_LETTERS[ch];
+  storage.setLastLetter(ch);
+
+  stage.appendChild(makeViewHead(`LETTER ${ch.toUpperCase()}`, 'sunny', 'Tap the letter planet to hear its sound!', signal));
+
+  const layout = document.createElement('div');
+  layout.className = 'lesson-layout';
+
+  // Left: Letter planet + step paws + prev/next
+  const left = document.createElement('div');
+  left.className = 'lesson-left';
+
+  const planet = document.createElement('button');
+  planet.type = 'button';
+  planet.className = 'letter-planet';
+  planet.style.background = TILE_COLOURS[LESSON_ORDER.indexOf(ch) % TILE_COLOURS.length];
+  planet.textContent = `${ch.toUpperCase()}${ch}`;
+  planet.setAttribute('aria-label', `Hear letter ${ch.toUpperCase()}`);
+
+  const paws = document.createElement('div');
+  paws.className = 'step-paws';
+  const stepEls = {
+    heard: document.createElement('span'),
+    word: document.createElement('span'),
+    traced: document.createElement('span'),
+  };
+  stepEls.heard.className = 'step-paw';
+  stepEls.heard.textContent = 'HEAR';
+  stepEls.word.className = 'step-paw';
+  stepEls.word.textContent = 'WORD';
+  stepEls.traced.className = 'step-paw';
+  stepEls.traced.textContent = 'TRACE';
+  paws.append(stepEls.heard, stepEls.word, stepEls.traced);
+
+  const syncPaws = () => {
+    const s = storage.getPhonics().skills[ch] ?? { heard: false, word: false, traced: false };
+    stepEls.heard.classList.toggle('is-done', s.heard);
+    stepEls.word.classList.toggle('is-done', s.word);
+    stepEls.traced.classList.toggle('is-done', s.traced);
+  };
+  syncPaws();
+
+  const nav = document.createElement('div');
+  nav.className = 'action-row';
+  const idx = LESSON_ORDER.indexOf(ch);
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.className = 'toy-pill toy-pill--sky toy-pill--sm';
+  prevBtn.textContent = '← BACK';
+  prevBtn.disabled = idx <= 0;
+  prevBtn.addEventListener('click', () => { if (idx > 0) router.go('phonics', 'letter', LESSON_ORDER[idx - 1]); }, { signal });
+
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'toy-pill toy-pill--sky toy-pill--sm';
+  nextBtn.textContent = 'NEXT →';
+  nextBtn.disabled = idx >= LESSON_ORDER.length - 1;
+  nextBtn.addEventListener('click', () => { if (idx < LESSON_ORDER.length - 1) router.go('phonics', 'letter', LESSON_ORDER[idx + 1]); }, { signal });
+
+  nav.append(prevBtn, nextBtn);
+  left.append(planet, paws, nav);
+
+  // Mid: Word card + action + I LEARNED IT
+  const mid = document.createElement('div');
+  mid.className = 'lesson-mid';
+
+  const wordCard = document.createElement('button');
+  wordCard.type = 'button';
+  wordCard.className = 'word-card';
+  wordCard.setAttribute('aria-label', `Hear word ${L.word}`);
+  wordCard.innerHTML = `<span class="word-glyph">${L.glyph}</span><span class="word-text">${L.word}</span>`;
+
+  const actionText = document.createElement('p');
+  actionText.className = 'word-action';
+  actionText.textContent = L.action;
+
+  const learnedBtn = document.createElement('button');
+  learnedBtn.type = 'button';
+  learnedBtn.className = 'toy-pill toy-pill--coral toy-pill--action';
+  learnedBtn.textContent = 'I LEARNED IT!';
+
+  mid.append(wordCard, actionText, learnedBtn);
+
+  // Right: Pair tracer
+  const tracePanel = document.createElement('div');
+  tracePanel.className = 'space-panel lesson-trace';
+
+  const mount = document.createElement('div');
+  mount.className = 'tracer-mount';
+  const bar = document.createElement('div');
+  bar.className = 'tracer-bar';
+  const meterWrap = document.createElement('div');
+  meterWrap.className = 'paw-meter';
+  const meterFill = document.createElement('span');
+  meterWrap.appendChild(meterFill);
+
+  const watchBtn = document.createElement('button');
+  watchBtn.type = 'button';
+  watchBtn.className = 'toy-pill toy-pill--sky toy-pill--sm demo-tip';
+  watchBtn.textContent = '▶ WATCH';
+
+  const againBtn = document.createElement('button');
+  againBtn.type = 'button';
+  againBtn.className = 'toy-pill toy-pill--mint toy-pill--sm';
+  againBtn.textContent = 'AGAIN';
+
+  bar.append(meterWrap, watchBtn, againBtn);
+  tracePanel.append(mount, bar);
+
+  const tracedMap: Record<string, boolean> = {};
+  const tracer = createTracer(mount, meterFill, {
+    ratio: 0.7,
+    crayon: '#FF6B6B',
+    signal,
+    onGlyphPass(glyph) {
+      tracedMap[glyph] = true;
+      const bigDone = Boolean(tracedMap[ch.toUpperCase()]);
+      const smallDone = Boolean(tracedMap[ch]);
+      if (bigDone && smallDone) return;
+      audio.sayText(
+        bigDone
+          ? `Awesome big ${ch.toUpperCase()}! Now trace little ${ch} beside it!`
+          : `Awesome little ${ch}! Now trace big ${ch.toUpperCase()} beside it!`,
+        'happy',
+      );
+    },
+    onPass() {
+      storage.markLetterSkill(ch, 'traced');
+      syncPaws();
+      audio.sayText(`Woof-hoo! Beautiful big ${ch.toUpperCase()} and little ${ch}!`, 'happy');
+    },
+  });
+  tracer.setPair(ch);
+  window.setTimeout(() => watchBtn.classList.remove('demo-tip'), 3200);
+
+  planet.addEventListener(
+    'click',
+    () => {
+      audio.ensureAudio();
+      popElement(planet);
+      burstElement(planet, 10);
+      storage.markLetterSkill(ch, 'heard');
+      syncPaws();
+      audio.sayText(`${L.say}!`, 'happy');
+    },
+    { signal },
+  );
+
+  wordCard.addEventListener(
+    'click',
+    () => {
+      audio.ensureAudio();
+      popElement(wordCard);
+      burstElement(wordCard, 10);
+      storage.markLetterSkill(ch, 'word');
+      syncPaws();
+      audio.sayText(`${L.say}! ${L.action}`, 'happy');
+    },
+    { signal },
+  );
+
+  watchBtn.addEventListener('click', () => { popElement(watchBtn); tracer.demo(); }, { signal });
+  againBtn.addEventListener('click', () => { popElement(againBtn); Object.keys(tracedMap).forEach((k) => delete tracedMap[k]); tracer.reset(); }, { signal });
+
+  learnedBtn.addEventListener(
+    'click',
+    () => {
+      audio.ensureAudio();
+      popElement(learnedBtn);
+      storage.markLetterTaught(ch);
+      syncPaws();
+      audio.celebrateChime();
+      burstElement(learnedBtn, 20);
+      const next = nextUnlearnedLetter();
+      if (!next) {
+        audio.sayId('phonics.allLearned');
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 26);
+      } else {
+        audio.sayText(`You learned ${ch.toUpperCase()}! Next up is ${next.toUpperCase()}!`, 'happy');
+        window.setTimeout(() => {
+          if (!signal.aborted) router.go('phonics', 'letter', next);
+        }, prefersReducedMotion() ? 450 : 1550);
+      }
+    },
+    { signal },
+  );
+
+  layout.append(left, mid, tracePanel);
+  stage.appendChild(layout);
+
+  if (storage.getPhonics().taught.includes(ch)) {
+    audio.sayText(`You know this one! ${L.say}!`, 'happy');
+  } else {
+    audio.sayText(`This is the letter ${ch.toUpperCase()}! Tap the planet to hear it!`, 'waving');
+  }
+}
+
+/* ================= 3. BLEND IT ================= */
+function renderBlend(stage: HTMLElement, signal: AbortSignal): void {
+  stage.appendChild(makeViewHead('BLEND IT!', 'mint', 'Tap each sound, then slide the star across!', signal));
+
+  const main = document.createElement('div');
+  main.className = 'blend-main';
+  stage.appendChild(main);
+
+  let currentWord = pick(getWordPool());
+  let said = [false, false, false];
+  let crossed = [false, false, false];
+  let sweepPos = 0;
+  let activePointerId: number | null = null;
+  let done = false;
+
+  const drawRound = () => {
+    main.innerHTML = '';
+    said = [false, false, false];
+    crossed = [false, false, false];
+    sweepPos = 0;
+    done = false;
+    activePointerId = null;
+
+    const w = currentWord;
+    const hero = document.createElement('div');
+    hero.className = 'word-hero';
+    hero.innerHTML = `<span class="word-hero-glyph">${w.glyph}</span><span class="word-hero-word">${w.word}</span>`;
+
+    const boxesRow = document.createElement('div');
+    boxesRow.className = 'sound-boxes';
+    const boxEls: HTMLButtonElement[] = [];
+
+    const track = document.createElement('div');
+    track.className = 'sweep-track';
+    track.tabIndex = 0;
+    track.setAttribute('role', 'slider');
+    track.setAttribute('aria-label', 'Slide the star across to blend the sounds');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-valuenow', '0');
+    const fill = document.createElement('span');
+    fill.className = 'sweep-fill';
+    const chevrons = document.createElement('span');
+    chevrons.className = 'sweep-chevrons';
+    chevrons.textContent = '›››';
+    const star = document.createElement('span');
+    star.className = 'sweep-star';
+    star.textContent = '★';
+    track.append(fill, chevrons, star);
+
+    const allSaid = () => said.every(Boolean);
+
+    const applySweep = (p: number) => {
+      sweepPos = Math.max(0, Math.min(1, p));
+      fill.style.width = `${Math.round(sweepPos * 100)}%`;
+      star.style.left = `${7 + sweepPos * 86}%`;
+      track.setAttribute('aria-valuenow', String(Math.round(sweepPos * 100)));
+      boxEls.forEach((b, i) => {
+        const hit = sweepPos >= (i + 0.5) / 3;
+        if (hit && !crossed[i]) {
+          crossed[i] = true;
+          popElement(b);
+          audio.playNote(523.25 + i * 131, 0.18, 0, 'triangle', 0.13);
+        }
+        if (!hit) crossed[i] = false;
+        b.classList.toggle('is-right', hit);
+      });
+    };
+
+    const resetSweep = () => {
+      activePointerId = null;
+      crossed = [false, false, false];
+      track.classList.remove('is-sweeping');
+      track.classList.toggle('is-ready', allSaid() && !done);
+      applySweep(0);
+    };
+
+    const complete = () => {
+      if (done) return;
+      done = true;
+      activePointerId = null;
+      applySweep(1);
+      track.classList.remove('is-sweeping', 'is-ready');
+      audio.celebrateChime();
+      burstElement(boxesRow, 20);
+      audio.sayText(`Woof-hoo! You read it: ${w.word}!`, 'happy');
+      window.setTimeout(() => {
+        if (!signal.aborted) {
+          currentWord = pick(getWordPool());
+          drawRound();
+        }
+      }, prefersReducedMotion() ? 550 : 1550);
+    };
+
+    w.sounds.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sound-box';
+      b.textContent = s;
+      b.setAttribute('aria-label', `Sound ${s}`);
+      b.addEventListener(
+        'click',
+        () => {
+          audio.ensureAudio();
+          popElement(b);
+          said[i] = true;
+          b.classList.add('is-said');
+          if (allSaid()) {
+            resetSweep();
+            audio.sayText(`${PHONICS_LETTERS[s].sound}! Now slide the sunny star all the way across!`, 'happy');
+          } else {
+            audio.sayText(`${PHONICS_LETTERS[s].sound}!`, 'listening');
+          }
+        },
+        { signal },
+      );
+      boxesRow.appendChild(b);
+      boxEls.push(b);
+    });
+
+    const posFromClient = (x: number) => {
+      const r = track.getBoundingClientRect();
+      return (x - r.left) / Math.max(1, r.width);
+    };
+
+    track.addEventListener(
+      'pointerdown',
+      (ev: PointerEvent) => {
+        if (done || activePointerId !== null) return;
+        if (!allSaid()) {
+          audio.tryChime();
+          audio.sayId('phonics.blendTapFirst');
+          return;
+        }
+        audio.ensureAudio();
+        ev.preventDefault();
+        activePointerId = ev.pointerId;
+        track.classList.add('is-sweeping');
+        try { track.setPointerCapture(ev.pointerId); } catch { /* ignore */ }
+        applySweep(posFromClient(ev.clientX));
+      },
+      { signal },
+    );
+
+    track.addEventListener(
+      'pointermove',
+      (ev: PointerEvent) => {
+        if (ev.pointerId !== activePointerId || done) return;
+        ev.preventDefault();
+        applySweep(posFromClient(ev.clientX));
+      },
+      { signal },
+    );
+
+    const endSweep = (ev: PointerEvent) => {
+      if (ev.pointerId !== activePointerId) return;
+      try { if (track.hasPointerCapture(ev.pointerId)) track.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
+      activePointerId = null;
+      track.classList.remove('is-sweeping');
+      if (sweepPos >= 0.88) complete();
+      else if (!done) {
+        resetSweep();
+        audio.tryChime();
+        audio.sayId('phonics.blendFinishDrag');
+      }
+    };
+    track.addEventListener('pointerup', endSweep, { signal });
+    track.addEventListener('pointercancel', endSweep, { signal });
+
+    track.addEventListener(
+      'keydown',
+      (ev: KeyboardEvent) => {
+        if (done) return;
+        let next: number | null = null;
+        if (ev.key === 'ArrowRight') next = sweepPos + 0.2;
+        else if (ev.key === 'ArrowLeft') next = sweepPos - 0.2;
+        else if (ev.key === 'End') next = 1;
+        if (next === null) return;
+        ev.preventDefault();
+        if (!allSaid()) { audio.sayId('phonics.blendTapFirst'); return; }
+        applySweep(next);
+        if (sweepPos >= 0.99) complete();
+      },
+      { signal },
+    );
+
+    const actions = document.createElement('div');
+    actions.className = 'action-row';
+    const newBtn = document.createElement('button');
+    newBtn.type = 'button';
+    newBtn.className = 'toy-pill toy-pill--sunny toy-pill--action';
+    newBtn.textContent = 'NEW WORD';
+    newBtn.addEventListener('click', () => { popElement(newBtn); currentWord = pick(getWordPool()); drawRound(); }, { signal });
+
+    const toSpell = document.createElement('button');
+    toSpell.type = 'button';
+    toSpell.className = 'toy-pill toy-pill--sky toy-pill--action';
+    toSpell.textContent = 'SPELL IT →';
+    toSpell.addEventListener('click', () => { popElement(toSpell); router.go('phonics', 'spell'); }, { signal });
+    actions.append(newBtn, toSpell);
+
+    main.append(hero, boxesRow, track, actions);
+    resetSweep();
+    audio.sayText(`Blend it! ${w.hint} Tap each sound!`, 'listening');
+  };
+
+  drawRound();
+}
+
+/* ================= 4. SPELL IT ================= */
+function renderSpell(stage: HTMLElement, signal: AbortSignal): void {
+  stage.appendChild(makeViewHead('SPELL IT!', 'sky', 'Listen to the word, then tap or drag the letters!', signal));
+  const main = document.createElement('div');
+  main.className = 'spell-main';
+  stage.appendChild(main);
+
+  let currentWord = pick(getWordPool());
+  let roundController: AbortController | null = null;
+
+  const drawRound = () => {
+    roundController?.abort();
+    roundController = new AbortController();
+    const roundSignal = AbortSignal.any([signal, roundController.signal]);
+
+    main.innerHTML = '';
+    const w = currentWord;
+    const placed: Array<{ letter: string; tile: HTMLButtonElement }> = [];
+
+    const hero = document.createElement('div');
+    hero.className = 'word-hero';
+    const glyph = document.createElement('span');
+    glyph.className = 'word-hero-glyph';
+    glyph.textContent = w.glyph;
+    const hearBtn = document.createElement('button');
+    hearBtn.type = 'button';
+    hearBtn.className = 'toy-pill toy-pill--sunny toy-pill--action';
+    hearBtn.textContent = '🔊 HEAR WORD';
+    hearBtn.addEventListener('click', () => { popElement(hearBtn); audio.sayText(`${w.word}! ${w.hint}`, 'listening'); }, { signal: roundSignal });
+    hero.append(glyph, hearBtn);
+
+    const boxesRow = document.createElement('div');
+    boxesRow.className = 'sound-boxes';
+    const slotEls: HTMLDivElement[] = [];
+    w.sounds.forEach((_, i) => {
+      const slot = document.createElement('div');
+      slot.className = 'sound-box is-empty';
+      slot.textContent = '?';
+      slot.setAttribute('aria-label', `Letter space ${i + 1}`);
+      boxesRow.appendChild(slot);
+      slotEls.push(slot);
+    });
+
+    const checkSpell = () => {
+      if (placed.length < 3) return;
+      const got = placed.map((p) => p.letter).join('');
+      if (got === w.word) {
+        slotEls.forEach((b) => b.classList.add('is-right'));
+        audio.celebrateChime();
+        burstElement(boxesRow, 20);
+        audio.sayText(`Woof-hoo! You spelled ${w.word}!`, 'happy');
+        window.setTimeout(() => {
+          if (!roundSignal.aborted) {
+            currentWord = pick(getWordPool());
+            drawRound();
+          }
+        }, prefersReducedMotion() ? 550 : 1550);
+      } else {
+        slotEls.forEach((b) => wobbleElement(b));
+        audio.gentleTry(`Nice try! Listen to the sounds in ${w.word}. ${w.hint}`);
+        window.setTimeout(() => {
+          if (roundSignal.aborted) return;
+          placed.forEach((p) => p.tile.classList.remove('is-used'));
+          placed.length = 0;
+          slotEls.forEach((b) => {
+            b.textContent = '?';
+            b.classList.add('is-empty');
+          });
+        }, prefersReducedMotion() ? 450 : 1300);
+      }
+    };
+
+    const placeTile = (tile: HTMLButtonElement, s: string) => {
+      if (placed.length >= 3 || tile.classList.contains('is-used')) return;
+      popElement(tile);
+      audio.sayText(`${PHONICS_LETTERS[s].sound}!`, 'listening');
+      placed.push({ letter: s, tile });
+      tile.classList.add('is-used');
+      const slot = slotEls[placed.length - 1];
+      slot.textContent = s;
+      slot.classList.remove('is-empty');
+      if (placed.length === 3) window.setTimeout(checkSpell, 420);
+    };
+
+    const taught = storage.getPhonics().taught;
+    const distPool = (taught.length >= 5 ? taught : LESSON_ORDER).filter((c) => !w.sounds.includes(c));
+    const distractors = sample(distPool, Math.min(2, distPool.length));
+    const tiles = shuffle([...w.sounds, ...distractors]);
+
+    const pool = document.createElement('div');
+    pool.className = 'tile-pool';
+    tiles.forEach((s) => {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'sound-box';
+      t.textContent = s;
+      t.setAttribute('aria-label', `Letter ${s}`);
+      t.addEventListener(
+        'click',
+        () => {
+          if (isClickSuppressed()) return;
+          audio.ensureAudio();
+          placeTile(t, s);
+        },
+        { signal: roundSignal },
+      );
+
+      attachGhostDrag({
+        handle: t,
+        canDrag: () => !t.classList.contains('is-used') && placed.length < 3,
+        createGhost: () => {
+          const g = document.createElement('div');
+          g.className = 'sound-box';
+          const r = t.getBoundingClientRect();
+          g.style.width = `${r.width}px`;
+          g.style.height = `${r.height}px`;
+          g.textContent = s;
+          return g;
+        },
+        getDropTargets: () => {
+          const nextSlot = slotEls[placed.length];
+          return nextSlot ? [{ el: nextSlot, pad: 28 }, { el: boxesRow, pad: 22 }] : [];
+        },
+        onDrop: (_x, _y, hit) => {
+          if (hit) placeTile(t, s);
+        },
+        signal: roundSignal,
+      });
+
+      pool.appendChild(t);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'action-row';
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toy-pill toy-pill--grape toy-pill--action';
+    undoBtn.textContent = '↩ UNDO';
+    undoBtn.addEventListener('click', () => {
+      popElement(undoBtn);
+      const last = placed.pop();
+      if (!last) return;
+      last.tile.classList.remove('is-used');
+      const slot = slotEls[placed.length];
+      slot.textContent = '?';
+      slot.classList.add('is-empty');
+    }, { signal: roundSignal });
+
+    const newBtn = document.createElement('button');
+    newBtn.type = 'button';
+    newBtn.className = 'toy-pill toy-pill--sunny toy-pill--action';
+    newBtn.textContent = 'NEW WORD';
+    newBtn.addEventListener('click', () => { popElement(newBtn); currentWord = pick(getWordPool()); drawRound(); }, { signal: roundSignal });
+
+    const toBlend = document.createElement('button');
+    toBlend.type = 'button';
+    toBlend.className = 'toy-pill toy-pill--mint toy-pill--action';
+    toBlend.textContent = 'BLEND IT →';
+    toBlend.addEventListener('click', () => { popElement(toBlend); router.go('phonics', 'blend'); }, { signal: roundSignal });
+
+    actions.append(undoBtn, newBtn, toBlend);
+    main.append(hero, boxesRow, pool, actions);
+    audio.sayText(`Spell ${w.word}! ${w.hint}`, 'listening');
+  };
+
+  drawRound();
+}
+
+/* ================= 5. TRACING STUDIO ================= */
+function renderTrace(stage: HTMLElement, signal: AbortSignal): void {
+  stage.appendChild(makeViewHead('TRACING', 'coral', 'Pick a letter and trace it with your finger!', signal));
+
+  const layout = document.createElement('div');
+  layout.className = 'trace-layout';
+
+  const pickerPanel = document.createElement('div');
+  pickerPanel.className = 'space-panel trace-picker';
+  const lettersGrid = document.createElement('div');
+  lettersGrid.className = 'trace-letters';
+
+  const namesRow = document.createElement('div');
+  namesRow.className = 'trace-names';
+
+  const mainPanel = document.createElement('div');
+  mainPanel.className = 'space-panel trace-main';
+  const mount = document.createElement('div');
+  mount.className = 'tracer-mount';
+  const bar = document.createElement('div');
+  bar.className = 'tracer-bar';
+
+  const crayons = document.createElement('div');
+  crayons.className = 'crayons';
+  const CRAYON_LIST = [
+    { hex: '#4ECDC4', label: 'Mint crayon' },
+    { hex: '#4EA8FF', label: 'Sky crayon' },
+    { hex: '#FF6B6B', label: 'Coral crayon' },
+    { hex: '#FFC93C', label: 'Sunny crayon' },
+  ];
+
+  const meterWrap = document.createElement('div');
+  meterWrap.className = 'paw-meter';
+  const meterFill = document.createElement('span');
+  meterWrap.appendChild(meterFill);
+
+  const watchBtn = document.createElement('button');
+  watchBtn.type = 'button';
+  watchBtn.className = 'toy-pill toy-pill--sky toy-pill--sm';
+  watchBtn.textContent = '▶ WATCH';
+
+  const againBtn = document.createElement('button');
+  againBtn.type = 'button';
+  againBtn.className = 'toy-pill toy-pill--mint toy-pill--sm';
+  againBtn.textContent = 'AGAIN';
+
+  const wordLine = document.createElement('p');
+  wordLine.className = 'trace-word-line';
+
+  bar.append(crayons, meterWrap, watchBtn, againBtn);
+  mainPanel.append(mount, bar, wordLine);
+  pickerPanel.append(lettersGrid, namesRow);
+  layout.append(pickerPanel, mainPanel);
+  stage.appendChild(layout);
+
+  let mode: 'letter' | 'word' = 'letter';
+  let curLetter = 'a';
+  let curWord = '';
+  let wordIdx = 0;
+  const tracedMap: Record<string, boolean> = {};
+
+  const tracer = createTracer(mount, meterFill, {
+    ratio: 0.7,
+    crayon: '#4ECDC4',
+    signal,
+    onGlyphPass(glyph) {
+      if (mode === 'word') return;
+      tracedMap[glyph] = true;
+      const bigDone = Boolean(tracedMap[curLetter.toUpperCase()]);
+      const littleDone = Boolean(tracedMap[curLetter]);
+      if (bigDone && littleDone) return;
+      audio.sayText(
+        bigDone
+          ? `Great big ${curLetter.toUpperCase()}! Now little ${curLetter}!`
+          : `Great little ${curLetter}! Now big ${curLetter.toUpperCase()}!`,
+        'happy',
+      );
+    },
+    onPass() {
+      if (mode === 'word') {
+        wordIdx++;
+        if (wordIdx < curWord.length) {
+          wordLine.textContent = `${curWord}  ·  letter ${wordIdx + 1} of ${curWord.length}`;
+          tracer.setLetter(curWord[wordIdx]);
+          audio.sayText(`${PHONICS_LETTERS[curWord[wordIdx].toLowerCase()]?.say ?? curWord[wordIdx]}!`, 'happy');
+          return;
+        }
+        audio.celebrateChime();
+        wordLine.textContent = `You wrote ${curWord}!`;
+        audio.sayText(`Woof-hoo! You wrote ${curWord}!`, 'happy');
+        mode = 'letter';
+        return;
+      }
+      storage.markLetterSkill(curLetter, 'traced');
+      audio.celebrateChime();
+      audio.sayText(`Beautiful! Big ${curLetter.toUpperCase()} and little ${curLetter}!`, 'happy');
+    },
+  });
+
+  const taught = storage.getPhonics().taught;
+  const letterBtns: HTMLButtonElement[] = [];
+  LESSON_ORDER.forEach((ch) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `trace-letter-btn${ch === curLetter ? ' is-active' : ''}${taught.includes(ch) ? ' is-learned' : ''}`;
+    b.textContent = `${ch.toUpperCase()}${ch}`;
+    b.addEventListener(
+      'click',
+      () => {
+        mode = 'letter';
+        curLetter = ch;
+        Object.keys(tracedMap).forEach((k) => delete tracedMap[k]);
+        popElement(b);
+        letterBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+        wordLine.textContent = '';
+        tracer.setPair(ch);
+        audio.sayText(`${PHONICS_LETTERS[ch].say}!`, 'listening');
+      },
+      { signal },
+    );
+    lettersGrid.appendChild(b);
+    letterBtns.push(b);
+  });
+
+  // Privacy-safe built-in words + optional custom local-only child name from Grown-Ups
+  const custom = storage.getCustomTraceName();
+  const traceWords = custom ? [custom, ...DEFAULT_TRACE_WORDS.filter((w) => w.toLowerCase() !== custom.toLowerCase())] : [...DEFAULT_TRACE_WORDS];
+  const pillColors = ['sunny', 'mint', 'grape', 'coral', 'sky'] as const;
+
+  traceWords.forEach((word, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `toy-pill toy-pill--${pillColors[i % pillColors.length]} toy-pill--sm`;
+    b.textContent = word.toUpperCase();
+    b.addEventListener(
+      'click',
+      () => {
+        popElement(b);
+        burstElement(b, 10);
+        mode = 'word';
+        curWord = word;
+        wordIdx = 0;
+        letterBtns.forEach((x) => x.classList.remove('is-active'));
+        wordLine.textContent = `${word}  ·  letter 1 of ${word.length}`;
+        tracer.setLetter(word[0]);
+        audio.sayText(`Let’s write ${word}! Start with ${word[0]}!`, 'waving');
+      },
+      { signal },
+    );
+    namesRow.appendChild(b);
+  });
+
+  CRAYON_LIST.forEach((c, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `crayon${idx === 0 ? ' is-active' : ''}`;
+    b.style.background = c.hex;
+    b.setAttribute('aria-label', c.label);
+    b.addEventListener(
+      'click',
+      () => {
+        popElement(b);
+        crayons.querySelectorAll('.crayon').forEach((x) => x.classList.toggle('is-active', x === b));
+        tracer.setCrayon(c.hex);
+        audio.playNote(659.25, 0.18, 0, 'triangle', 0.12);
+      },
+      { signal },
+    );
+    crayons.appendChild(b);
+  });
+
+  watchBtn.addEventListener('click', () => { popElement(watchBtn); tracer.demo(); }, { signal });
+  againBtn.addEventListener('click', () => { popElement(againBtn); Object.keys(tracedMap).forEach((k) => delete tracedMap[k]); tracer.reset(); }, { signal });
+
+  tracer.setPair(curLetter);
+  audio.sayId('phonics.trace');
+}
+
+/* ================= 6. PHONICS GAMES ================= */
+function renderGames(stage: HTMLElement, initialGame: string, signal: AbortSignal): void {
+  stage.appendChild(makeViewHead('GAMES WITH BOFUR', 'grape', 'Pick a phonics game to play!', signal));
+
+  let gameName = ['pop', 'first', 'feed'].includes(initialGame) ? initialGame : 'pop';
+  let wins = 0;
+  let roundController: AbortController | null = null;
+
+  const tabs = document.createElement('div');
+  tabs.className = 'subtabs';
+  const tabDefs = [
+    { id: 'pop', label: 'POP THE SOUND', color: 'sunny' },
+    { id: 'first', label: 'FIRST SOUND', color: 'mint' },
+    { id: 'feed', label: 'FEED BOFUR', color: 'coral' },
+  ];
+  const tabEls: HTMLButtonElement[] = [];
+
+  const gameStage = document.createElement('div');
+  gameStage.className = 'space-panel game-stage';
+
+  const dotsRow = document.createElement('div');
+  dotsRow.className = 'round-dots';
+
+  const drawDots = () => {
+    dotsRow.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('span');
+      d.className = `round-dot${i < wins ? ' is-won' : ''}`;
+      dotsRow.appendChild(d);
+    }
+  };
+
+  const winRound = (msg: string, next: () => void, sig: AbortSignal) => {
+    audio.celebrateChime();
+    wins = Math.min(10, wins + 1);
+    drawDots();
+    burstElement(gameStage, 18);
+    audio.sayText(msg, 'happy');
+    window.setTimeout(() => { if (!sig.aborted) next(); }, prefersReducedMotion() ? 550 : 1450);
+  };
+
+  const renderCurrentGame = () => {
+    roundController?.abort();
+    roundController = new AbortController();
+    const rSig = AbortSignal.any([signal, roundController.signal]);
+    tabEls.forEach((el) => el.classList.toggle('is-active', el.dataset.game === gameName));
+    drawDots();
+    gameStage.innerHTML = '';
+
+    if (gameName === 'pop') {
+      const taught = storage.getPhonics().taught;
+      const targetPool = taught.length ? taught : LESSON_ORDER;
+      const choicePool = taught.length >= 3 ? taught : LESSON_ORDER;
+      const target = pick(targetPool);
+      const choices = shuffle([target, ...sample(choicePool, 2, [target])]);
+
+      const prompt = document.createElement('p');
+      prompt.className = 'game-prompt';
+      prompt.textContent = `Pop the sound: ${PHONICS_LETTERS[target].sound}!`;
+
+      const row = document.createElement('div');
+      row.className = 'game-choices';
+      let locked = false;
+      choices.forEach((ch, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'game-choice';
+        b.style.background = TILE_COLOURS[(LESSON_ORDER.indexOf(ch) + i) % TILE_COLOURS.length];
+        b.textContent = ch;
+        b.addEventListener('click', () => {
+          if (locked) return;
+          popElement(b);
+          if (ch === target) {
+            locked = true;
+            b.classList.add('is-right');
+            winRound(`Woof-hoo! You popped ${target.toUpperCase()} — ${PHONICS_LETTERS[target].say}!`, renderCurrentGame, rSig);
+          } else {
+            wobbleElement(b);
+            audio.gentleTry(`That’s ${ch.toUpperCase()}. Listen for ${PHONICS_LETTERS[target].sound}!`);
+          }
+        }, { signal: rSig });
+        row.appendChild(b);
+      });
+
+      const hear = document.createElement('button');
+      hear.type = 'button';
+      hear.className = 'toy-pill toy-pill--sunny toy-pill--action';
+      hear.textContent = '🔊 HEAR AGAIN';
+      hear.addEventListener('click', () => { popElement(hear); audio.sayText(`${PHONICS_LETTERS[target].say}!`, 'listening'); }, { signal: rSig });
+
+      gameStage.append(prompt, row, hear);
+      audio.sayText(`Pop the sound: ${PHONICS_LETTERS[target].say}!`, 'listening');
+    } else if (gameName === 'first') {
+      const pool = getWordPool();
+      const w = pick(pool);
+      const target = w.sounds[0];
+      const onsets = Array.from(new Set(pool.map((x) => x.sounds[0])));
+      const choices = shuffle([target, ...sample(onsets, 2, [target])]);
+
+      gameStage.innerHTML = `<p class="game-prompt">What sound starts ${w.word}?</p><span class="game-glyph">${w.glyph}</span><p class="game-prompt">? ${w.word.slice(1)}</p>`;
+      const row = document.createElement('div');
+      row.className = 'game-choices';
+      let locked = false;
+      choices.forEach((ch) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'game-choice';
+        b.textContent = ch;
+        b.addEventListener('click', () => {
+          if (locked) return;
+          popElement(b);
+          if (ch === target) {
+            locked = true;
+            b.classList.add('is-right');
+            winRound(`Yes! ${w.word} starts with ${PHONICS_LETTERS[target].sound}!`, renderCurrentGame, rSig);
+          } else {
+            wobbleElement(b);
+            audio.gentleTry(`Listen closely: ${w.word}. What is the very first sound?`);
+          }
+        }, { signal: rSig });
+        row.appendChild(b);
+      });
+      gameStage.appendChild(row);
+      audio.sayText(`What sound does ${w.word} start with?`, 'thinking');
+    } else {
+      // Feed Bofur (tap or drag word tile)
+      const pool = getWordPool();
+      const w = pick(pool);
+      const choices = shuffle([w, ...sample(pool, 2, [w])]);
+      const prompt = document.createElement('p');
+      prompt.className = 'game-prompt';
+      prompt.textContent = `Feed Bofur: ${w.word}!`;
+      const glyph = document.createElement('span');
+      glyph.className = 'game-glyph';
+      glyph.textContent = w.glyph;
+
+      const row = document.createElement('div');
+      row.className = 'game-choices';
+      let locked = false;
+
+      const pickFeed = (btn: HTMLButtonElement, cand: CvcWord) => {
+        if (locked) return;
+        popElement(btn);
+        if (cand.word === w.word) {
+          locked = true;
+          btn.classList.add('is-right');
+          winRound(`Yum! Bofur gobbled ${w.word}!`, renderCurrentGame, rSig);
+        } else {
+          wobbleElement(btn);
+          audio.gentleTry(`That says ${cand.word}. Bofur wants ${w.word}!`);
+        }
+      };
+
+      choices.forEach((cand) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'game-choice is-word';
+        b.textContent = cand.word;
+        b.addEventListener('click', () => { if (!isClickSuppressed()) pickFeed(b, cand); }, { signal: rSig });
+
+        attachGhostDrag({
+          handle: b,
+          canDrag: () => !locked,
+          createGhost: () => {
+            const g = document.createElement('div');
+            g.className = 'game-choice is-word';
+            const r = b.getBoundingClientRect();
+            g.style.width = `${r.width}px`;
+            g.style.height = `${r.height}px`;
+            g.textContent = cand.word;
+            return g;
+          },
+          getDropTargets: () => {
+            const targets = [{ el: glyph, pad: 34 }];
+            const avatar = stage.querySelector<HTMLElement>('.bofur-avatar-btn');
+            if (avatar) targets.push({ el: avatar, pad: 24 });
+            return targets;
+          },
+          onDrop: (_x, _y, hit) => {
+            if (hit) pickFeed(b, cand);
+          },
+          signal: rSig,
+        });
+
+        row.appendChild(b);
+      });
+
+      gameStage.append(prompt, glyph, row);
+      audio.sayText(`Feed Bofur! Drag or tap ${w.word}!`, 'happy');
+    }
+  };
+
+  tabDefs.forEach((t) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.game = t.id;
+    b.className = `toy-pill toy-pill--${t.color} subtab`;
+    b.textContent = t.label;
+    b.addEventListener('click', () => {
+      gameName = t.id;
+      popElement(b);
+      audio.happyChime();
+      renderCurrentGame();
+    }, { signal });
+    tabs.appendChild(b);
+    tabEls.push(b);
+  });
+
+  stage.append(tabs, gameStage, dotsRow);
+  renderCurrentGame();
+}

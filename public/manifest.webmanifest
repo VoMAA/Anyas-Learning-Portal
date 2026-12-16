@@ -1,0 +1,17 @@
+{
+  "name": "Bofur's Learniverse",
+  "short_name": "Learniverse",
+  "description": "Free, ad-free space-adventure learning games with Bofur the corgi for ages 4–5.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#141B3D",
+  "theme_color": "#141B3D",
+  "icons": [
+    {
+      "src": "assets/planets/phonics.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

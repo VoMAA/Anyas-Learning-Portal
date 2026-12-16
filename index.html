@@ -1,112 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141B3D">
-<meta name="description" content="Bofur's Learniverse — space adventure learning games with Bofur the corgi.">
-<title>Bofur's Learniverse</title>
-<link rel="preload" href="phonics/assets/fonts/Baloo2-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/bg-space-scene.png" as="image">
-<link rel="preload" href="assets/Bofur-Astronaut.png" as="image">
-<link rel="stylesheet" href="shared/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#141B3D">
+  <meta name="description" content="Bofur's Learniverse — free, ad-free space-adventure learning app for ages 4–5.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Bofur's Learniverse</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/webp" href="./assets/bofur/astronaut.webp">
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/Baloo2-Bold.woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/bg/space-scene.webp">
+  <link rel="preload" as="image" href="./assets/bofur/astronaut.webp">
+  <style>
+    @font-face {
+      font-family: "Baloo 2";
+      src: url("./fonts/Baloo2-Bold.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Baloo 2";
+      src: url("./fonts/Baloo2-Bold.woff2") format("woff2");
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg-space-url: url("./assets/bg/space-scene.webp");
+      --bg-city-url: url("./assets/shapes/city-bg.webp");
+    }
+  </style>
 </head>
 <body class="space-screen">
-<div class="twinkle-layer" id="twinkle-layer" aria-hidden="true"></div>
-<div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
-
-<div class="intro-overlay" id="intro-overlay" hidden>
-  <video class="intro-video" id="intro-video" autoplay muted playsinline preload="auto" poster="references/home-screen-target.webp">
-    <source src="assets/intro-bofur-rocket.mp4" type="video/mp4">
-  </video>
-  <button class="toy-pill intro-skip" id="intro-skip" type="button" aria-label="Start exploring">PLAY!</button>
-</div>
-
-<main class="home-stage home-stage--six">
-  <header class="home-top">
-    <div class="hero-cluster">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <button class="scene-toy-btn rocket-btn" type="button" data-toy="rocket" aria-label="Coral space rocket">
-        <img src="assets/rocket-coral.png" alt="Smiling coral space rocket">
-      </button>
-      <button class="scene-toy-btn bofur-btn" type="button" data-toy="bofur" aria-label="Bofur the astronaut corgi">
-        <img src="assets/Bofur-Astronaut.png" alt="Bofur the corgi waving in a space suit">
-      </button>
-    </div>
-
-    <h1 class="learniverse-title" aria-label="Bofur's Learniverse">
-      <span class="line line--bofur" aria-hidden="true"><span class="ltr" data-ltr="B" style="--lc:var(--coral);--dy:.05em;--rot:-3.5deg;--sc:1.04;--d:0s">B</span><span class="ltr" data-ltr="o" style="--lc:var(--sunny);--dy:.02em;--rot:-2deg;--sc:1;--d:-.4s">o</span><span class="ltr" data-ltr="f" style="--lc:var(--mint);--dy:0em;--rot:-.7deg;--sc:1.02;--d:-.8s">f</span><span class="ltr" data-ltr="u" style="--lc:var(--sky);--dy:0em;--rot:.7deg;--sc:1;--d:-1.2s">u</span><span class="ltr" data-ltr="r" style="--lc:var(--grape);--dy:.02em;--rot:2deg;--sc:1.02;--d:-1.6s">r</span><span class="star-apos">&#9733;</span><span class="ltr" data-ltr="s" style="--lc:var(--coral);--dy:.05em;--rot:3.5deg;--sc:1.03;--d:-2s">s</span></span>
-      <span class="line line--learniverse" aria-hidden="true"><span class="ltr ltr--ringed" data-ltr="L" style="--lc:var(--mint);--dy:.055em;--rot:-4deg;--sc:1.02;--d:-.2s"><span class="ring-glow"></span><span class="ring ring--back"></span>L<span class="ring ring--front"></span></span><span class="ltr" data-ltr="e" style="--lc:var(--grape);--dy:.035em;--rot:-3.2deg;--sc:1;--d:-.6s">e</span><span class="ltr" data-ltr="a" style="--lc:var(--coral);--dy:.02em;--rot:-2.4deg;--sc:1.03;--d:-1s">a</span><span class="ltr" data-ltr="r" style="--lc:var(--sunny);--dy:.009em;--rot:-1.6deg;--sc:1;--d:-1.4s">r</span><span class="ltr" data-ltr="n" style="--lc:var(--mint);--dy:.002em;--rot:-.8deg;--sc:1.02;--d:-1.8s">n</span><span class="ltr ltr--i" data-ltr="&#305;" style="--lc:var(--sky);--dy:0em;--rot:0deg;--sc:1;--d:-2.2s">&#305;<span class="star-dot">&#9733;</span></span><span class="ltr" data-ltr="v" style="--lc:var(--grape);--dy:.002em;--rot:.8deg;--sc:1.02;--d:-2.6s">v</span><span class="ltr" data-ltr="e" style="--lc:var(--coral);--dy:.009em;--rot:1.6deg;--sc:1;--d:-3s">e</span><span class="ltr" data-ltr="r" style="--lc:var(--sunny);--dy:.02em;--rot:2.4deg;--sc:1.02;--d:-.5s">r</span><span class="ltr" data-ltr="s" style="--lc:var(--sky);--dy:.035em;--rot:3.2deg;--sc:1;--d:-.9s">s</span><span class="ltr" data-ltr="e" style="--lc:var(--grape);--dy:.055em;--rot:4deg;--sc:1.02;--d:-1.3s">e</span></span>
-    </h1>
-
-    <button class="scene-toy-btn moon-btn" type="button" data-toy="moon" aria-label="Smiling crescent moon">
-      <img src="assets/moon-smiling.png" alt="Smiling crescent moon">
-    </button>
-  </header>
-
-  <nav class="planets-stage planets-stage--six" aria-label="Learning Worlds">
-    <a class="planet-dest planet-dest--phonics" href="phonics/index.html" aria-label="Phonics">
-      <span class="planet-bob">
-        <span class="planet-art-wrap">
-          <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-phonics-a.png" alt="Smiling yellow planet with letter A">
-        </span>
-        <span class="toy-pill toy-pill--sunny planet-banner">PHONICS</span>
-      </span>
-    </a>
-
-    <a class="planet-dest planet-dest--counting" href="counting/index.html" aria-label="Counting">
-      <span class="planet-bob">
-        <span class="planet-art-wrap">
-          <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-counting-3.png" alt="Smiling mint ringed planet with number 3">
-        </span>
-        <span class="toy-pill toy-pill--mint planet-banner">COUNTING</span>
-      </span>
-    </a>
-
-    <a class="planet-dest planet-dest--space" href="space/index.html" aria-label="Space">
-      <span class="planet-bob">
-        <span class="planet-art-wrap">
-          <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-space.png" alt="Smiling blue ringed planet with stars and moon">
-        </span>
-        <span class="toy-pill toy-pill--sky planet-banner">SPACE</span>
-      </span>
-    </a>
-
-    <a class="planet-dest planet-dest--colours" href="colours/index.html" aria-label="Colours">
-      <span class="planet-bob">
-        <span class="planet-art-wrap">
-          <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-colours.png" alt="Smiling rainbow paint-splash planet">
-        </span>
-        <span class="toy-pill toy-pill--coral planet-banner">COLOURS</span>
-      </span>
-    </a>
-
-    <a class="planet-dest planet-dest--shapes" href="shapes/index.html" aria-label="Shapes">
-      <span class="planet-bob">
-        <span class="planet-art-wrap">
-          <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-shapes.png" alt="Smiling yellow and mint planet with star and triangle shapes">
-        </span>
-        <span class="toy-pill toy-pill--sunny planet-banner">SHAPES</span>
-      </span>
-    </a>
-
-    <a class="planet-dest planet-dest--memory" href="memory/index.html" aria-label="Memory">
-      <span class="planet-bob">
-        <span class="planet-art-wrap">
-          <span class="planet-glow" aria-hidden="true"></span>
-          <img class="planet-art" src="assets/planet-memory.png" alt="Smiling purple ringed planet with matching star cards">
-        </span>
-        <span class="toy-pill toy-pill--grape planet-banner">MEMORY</span>
-      </span>
-    </a>
-  </nav>
-</main>
-
-<script src="shared/learniverse.js"></script>
+  <div id="twinkle-layer" class="twinkle-layer" aria-hidden="true"></div>
+  <div id="burst-layer" class="burst-layer" aria-hidden="true"></div>
+  <div id="app-root" data-world="home" data-view="hub"></div>
+  <div id="save-warning" role="status" aria-live="polite" hidden>
+    Progress cannot be saved in private browsing mode.
+  </div>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

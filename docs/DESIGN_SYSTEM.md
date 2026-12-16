@@ -81,10 +81,8 @@ Extracted from `shared/style.css` (`.learniverse-title`) — to be preserved ver
   - **Text Contrast Pairing:**
     - `--sunny`, `--mint`, `--sky` backgrounds → `--space` ink.
     - `--coral`, `--grape` backgrounds → `--starlight` ink + `text-shadow: 0 2px 0 var(--space)`.
-- **Open Confirmation Flag — Banner Corner Radius:**
-  - `DESIGN.md` specifies **full pill radius (`999px`)** and bans sharp corners (`references/home-screen-target.webp` + all 5 sub-apps use `999px`).
-  - The current Home Page (`shared/style.css` line 120, seen in user screenshot `image.png`) currently sets `border-radius: 0;;` (sharp rectangular placards).
-  - **Phase 0 Decision Needed:** Confirm whether the unified design system standardizes on **full pill radius (`999px`)** everywhere (recommended per `DESIGN.md`), **rounded soft badges (`20px–24px`)**, or **square placards (`0`)** matching the screenshot.
+- **Banner & Button Corner Radius (Confirmed — Option A):**
+  - Full pill radius (`border-radius: 999px`) on every button, planet banner, world banner, subtab, and Back/Home pill across the entire app (matching `DESIGN.md` and `references/home-screen-target.webp`). Sharp corners (`0`) are banned everywhere.
 - **Panels (`.space-panel`):**
   - `background: var(--space-2); border: 4px solid var(--space); border-radius: 32px–36px;`
   - `box-shadow: inset 0 4px 0 rgba(255, 246, 229, 0.16), 0 10px 22px rgba(0, 0, 0, 0.35);`

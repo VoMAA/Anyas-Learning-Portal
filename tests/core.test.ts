@@ -59,7 +59,7 @@ describe('Phonics & Tracing Data', () => {
     expect(PHONICS_WORDS.length).toBeGreaterThanOrEqual(40);
   });
 
-  it('enforces 85% stroke coverage and rejects partial or gapped traces', () => {
+  it('enforces 80% stroke coverage + 60% per-zone and rejects partial or gapped traces', () => {
     const strokes = guideCells('A');
     const first = strokes[0];
     const span = { start: 0, count: first.length, gi: 0 };
@@ -71,13 +71,13 @@ describe('Phonics & Tracing Data', () => {
     expect(fullStats.maxGap).toBe(0);
     expect(fullStats.done).toBe(true);
 
-    // Tracing ~75% fails the bumped 85% requirement
+    // Tracing ~75% fails the 80% sweet-spot requirement
     const threeQuarters = new Uint8Array(first.length);
     for (let i = 0; i < first.length; i++) {
       if (i % 4 !== 3) threeQuarters[i] = 1;
     }
     const qStats = evaluateStrokeStats(span, first, threeQuarters);
-    expect(qStats.cov).toBeLessThan(0.85);
+    expect(qStats.cov).toBeLessThan(0.8);
     expect(qStats.done).toBe(false);
 
     // Leaving a >3-point gap in the middle rejects completion even with high overall coverage

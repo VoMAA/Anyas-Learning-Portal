@@ -268,7 +268,7 @@ function renderLesson(stage: HTMLElement, ch: string, signal: AbortSignal): void
 
   const tracedMap: Record<string, boolean> = {};
   const tracer = createTracer(mount, meterFill, {
-    ratio: 0.85,
+    ratio: 0.8,
     crayon: '#FF6B6B',
     signal,
     onGlyphPass(glyph) {
@@ -793,7 +793,7 @@ function renderTrace(stage: HTMLElement, signal: AbortSignal): void {
   const tracedMap: Record<string, boolean> = {};
 
   const tracer = createTracer(mount, meterFill, {
-    ratio: 0.85,
+    ratio: 0.8,
     crayon: '#4ECDC4',
     signal,
     onGlyphPass(glyph) {

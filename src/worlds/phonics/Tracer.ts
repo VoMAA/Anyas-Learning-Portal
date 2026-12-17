@@ -115,8 +115,8 @@ export function evaluateStrokeStats(
   sp: StrokeSpan,
   points: StrokePoint[],
   covered: Uint8Array,
-  ratio = 0.85,
-  zoneNeed = 0.55,
+  ratio = 0.8,
+  zoneNeed = 0.6,
 ): StrokeStats {
   if (sp.count === 1) {
     const hit = covered[sp.start] ? 1 : 0;
@@ -367,7 +367,7 @@ export function createTracer(
   meterEl: HTMLElement | null,
   opts: TracerOptions,
 ): TracerController {
-  const ratio = opts.ratio ?? 0.85;
+  const ratio = opts.ratio ?? 0.8;
   mount.innerHTML = '';
 
   const guide = document.createElement('canvas');
@@ -595,6 +595,69 @@ export function createTracer(
     { signal: opts.signal },
   );
 
+  const pulseMissedDots = () => {
+    const activeIdx = activeStrokeIdx();
+    if (activeIdx < 0) return;
+    const sp = spans[activeIdx];
+    const st = statsOf(sp);
+    if (st.done || st.cov < 0.55) return;
+
+    const missed: StrokePoint[] = [];
+    for (let i = 0; i < sp.count; i++) {
+      if (!covered[sp.start + i]) missed.push(points[sp.start + i]);
+    }
+    if (!missed.length) return;
+
+    // Sample up to 6 clean target markers spaced across the missed region(s)
+    const step = Math.max(1, Math.ceil(missed.length / 6));
+    const targets: StrokePoint[] = [];
+    for (let i = 0; i < missed.length; i += step) targets.push(missed[i]);
+    const lastMissed = missed[missed.length - 1];
+    if (targets[targets.length - 1] !== lastMissed) targets.push(lastMissed);
+
+    const myAnim = ++animId;
+    const reduced = prefersReducedMotion();
+    const duration = 1600;
+    const t0 = performance.now();
+
+    const frame = (now: number) => {
+      if (myAnim !== animId) return;
+      const elapsed = now - t0;
+      if (elapsed >= duration) {
+        xctx.clearRect(0, 0, W, 620);
+        return;
+      }
+      const p = elapsed / duration;
+      const fade = p > 0.78 ? 1 - (p - 0.78) / 0.22 : 1;
+      const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(p * Math.PI * 5);
+
+      xctx.clearRect(0, 0, W, 620);
+      xctx.save();
+      xctx.globalAlpha = Math.max(0, fade);
+      for (const [mx, my] of targets) {
+        const ringR = 16 + pulse * 12;
+        xctx.beginPath();
+        xctx.arc(mx, my, ringR, 0, Math.PI * 2);
+        xctx.fillStyle = 'rgba(255, 201, 60, 0.34)';
+        xctx.fill();
+        xctx.lineWidth = 4.5;
+        xctx.strokeStyle = '#FF6B6B';
+        xctx.stroke();
+
+        xctx.beginPath();
+        xctx.arc(mx, my, 8, 0, Math.PI * 2);
+        xctx.fillStyle = '#FFC93C';
+        xctx.fill();
+        xctx.lineWidth = 3;
+        xctx.strokeStyle = '#141B3D';
+        xctx.stroke();
+      }
+      xctx.restore();
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+
   const endStroke = (ev: PointerEvent) => {
     if (ev.pointerId !== activePointerId) return;
     try {
@@ -604,6 +667,9 @@ export function createTracer(
     }
     activePointerId = null;
     lastPt = null;
+    if (ev.type === 'pointerup' && !passed) {
+      pulseMissedDots();
+    }
   };
 
   draw.addEventListener('pointerup', endStroke, { signal: opts.signal });

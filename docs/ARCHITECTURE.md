@@ -281,4 +281,11 @@ All remaining product, ergonomic, and Google Play Store decisions confirmed by t
 8. **Home Screen Purity:** Keep Home **100% pure and uncluttered** matching `references/home-screen-target.webp` (zero star counters or badges on Home planets; progress lives inside worlds & `GROWN-UPS`).
 9. **Parental Gate Strength (`TopBar.ts`):** Upgrade the `GROWN-UPS` gate to **adult-level multiplication** (e.g., `What is 7 × 6?` with 4 choices) for airtight Google Play Families compliance.
 10. **Android Testing Hardware (Phase 4):** User has a **physical Android phone/tablet + USB cable** to test real finger tracing and drag-and-drop directly from their Linux laptop via ADB/Android Studio.
+11. **English Variant & Pronunciation:** Standardize on **Canadian spelling (`Colours`, `cosy`, `favourite`)** everywhere, set offline TTS locale to **`en-CA`** (graceful fallback to `en-US`), and pronounce **Z as `"zee"`**.
+12. **Phonics Teaching Order (`phonicsData.ts`):** Display the letter grid **A–Z** in familiar alphabetical order, while guiding the glowing **`NEXT`** badge in **Science-of-Reading SATPIN order** (`s, a, t, p, i, n, m, d, g, o, c, k, e, u, r, h, b, f, l, j, v, w, x, y, z, q`) so children unlock decodable CVC words (`sat`, `pat`, `tap`, `nap`, `pin`) after just 6 letters.
+13. **Android Accidental-Exit Guard & Wake Lock:** Require **double-back-to-exit** on Home (ignoring accidental single edge-swipes with a soft chime/hint) and acquire **Screen Wake Lock** during active play (released automatically when backgrounded) so phones don't dim mid-trace.
+14. **Sensory Comfort (`Calm Mode`):** Add a simple **`Calm Mode`** toggle inside `GROWN-UPS` (alongside system `prefers-reduced-motion`) to soften floating animations and spark bursts for sensory-sensitive kids, keeping one simple Reset All button.
+15. **Phonics 74 Vocabulary Flashcards:** Keep crisp native Android emoji (`🍎`, `🐱`, `☀️`) on the 26 Letter Lesson and 48 CVC flashcards for v1 to keep the `.aab` lightweight and fast to ship (custom flashcard art optional in v1.1).
+16. **Play Store Positioning & Submission Kit (Phase 4):** List under **Education (App)**, strictly **Ages 5 & under (Designed for Families)**, and deliver a ready-to-paste **`docs/PLAY_STORE_LISTING.md`** kit (store descriptions, Data Safety answers, Families answers, and screenshot shot list).
+
 

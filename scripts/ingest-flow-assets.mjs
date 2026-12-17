@@ -135,7 +135,7 @@ async function processImage({ inputPath, outputPath, width, height, transparent,
 function flipReadyInSource(source, readyIds) {
   let updated = source;
   for (const id of readyIds) {
-    const entryRe = new RegExp(`('${id}':\\s*\\{[\\s\\S]*?ready:\\s*)false([\\s\\S]*?\\},)`);
+    const entryRe = new RegExp(`('${id}':\\s*\\{[^}]*?ready:\\s*)false([^}]*?\\},)`);
     updated = updated.replace(entryRe, '$1true$2');
   }
   return updated;

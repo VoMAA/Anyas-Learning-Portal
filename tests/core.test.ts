@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ASSETS, getPendingFlowAssets } from '../src/data/assets';
 import { BOFUR_LINES, POSE_ASSET_MAP, type BofurPose } from '../src/data/bofurVoice';
@@ -295,8 +297,13 @@ describe('Asset Registry & Bofur Voice Catalog', () => {
       if ('fallbackId' in spec && spec.fallbackId) {
         expect(ASSETS[spec.fallbackId as keyof typeof ASSETS]).toBeDefined();
       }
+      if (spec.ready) {
+        const diskPath = join(process.cwd(), 'public', spec.path);
+        expect(existsSync(diskPath), `ready asset ${key} missing on disk at ${diskPath}`).toBe(true);
+      }
     }
-    expect(getPendingFlowAssets().length).toBeGreaterThan(0);
+    const pending = getPendingFlowAssets();
+    expect(pending.every((a) => !a.ready)).toBe(true);
   });
 
   it('maps every Bofur pose and voice line cleanly', () => {

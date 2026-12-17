@@ -95,12 +95,18 @@
   justify-content: center;
 }
 
+.mix-bowl-stage.has-cauldron {
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+}
+
 .mix-cauldron-art {
-  position: absolute;
-  bottom: -14%;
-  width: 128%;
-  max-width: 340px;
+  position: relative;
+  width: clamp(168px, 23vh, 224px);
+  max-width: 230px;
   height: auto;
+  margin-top: -54px;
   pointer-events: none;
   z-index: 2;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
@@ -123,6 +129,11 @@
     0 0 44px rgba(255, 201, 60, 0.34),
     0 16px 32px rgba(0, 0, 0, 0.46);
   transition: transform 0.14s ease, background 0.3s ease, box-shadow 0.2s ease;
+}
+
+.mix-bowl-stage.has-cauldron .mix-bowl {
+  width: clamp(150px, 22vh, 212px);
+  height: clamp(150px, 22vh, 212px);
 }
 
 .mix-bowl:hover { transform: scale(1.03); }
@@ -626,12 +637,15 @@
   .mix-slots { gap: 8px; }
   .mix-slot { width: 46px; height: 46px; font-size: 19px; }
   .mix-bowl { width: 112px; height: 112px; }
+  .mix-bowl-stage.has-cauldron .mix-bowl { width: 88px; height: 88px; }
+  .mix-cauldron-art { width: 96px; margin-top: -32px; }
   .mix-tray { order: 2; flex: 1 1 auto; min-height: 0; padding: 8px 10px; gap: 6px; justify-content: space-evenly; }
   .paint-grid { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 244px; }
   .paint-btn { min-width: 0; min-height: 44px; max-width: 48px; max-height: 48px; }
 
   /* Rainbow — full arch + side badge & sing pill + dots with zero scroll */
   .rainbow-layout { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .rainbow-cloud { width: 78px; bottom: 2%; }
   .rainbow-wrap { flex: 1 1 auto; min-height: 0; height: auto; padding: 8px; }
   .rainbow-svg { max-height: 34dvh; }
   .rainbow-side { flex: none; flex-direction: row; align-items: center; justify-content: center; gap: 12px; }

@@ -119,10 +119,20 @@
     0 0 18px rgba(255, 201, 60, 0.78);
 }
 
+.mem-back:has(img) {
+  padding: 0;
+}
+
+.mem-back:has(img)::before {
+  display: none;
+}
+
 .mem-back img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  pointer-events: none;
 }
 
 .mem-front {

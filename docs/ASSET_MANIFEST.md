@@ -398,11 +398,9 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 
 > Added after live review so **Space Hub** has its own dedicated 6 storybook illustrations (matching Phonics, Counting, Colours, Shapes, and Memory 1-to-1) and **Colours** gets custom smiling storybook props inside Mix Paints, Rainbow, and Draw & Colour.
 > - **Quota Maximization Rule (Mandatory):** During every art wave, never stop at a guessed batch cap (e.g. 10). Keep generating queued assets until `generate_image` actually returns `Quota exceeded`, then immediately cut out, ingest, inspect, sync Android, commit, push, and deploy everything produced in that window!
-> - **Remaining Queue (20 assets total, starting at next reset `4:20 PM Central` / `22:20 UTC`):**
->   1. Core sprites & card back (3): `space-moon-half`, `space-moon-crescent`, `memory-card-back`
->   2. Space Hub icons (6): `hub-space-{build,spin,detective,sort,watch,station}`
->   3. Colours props & Draw tools (6): `colours-mix-cauldron`, `colours-rainbow-cloud`, `colours-tool-{fill,brush,crayon,eraser}`
->   4. Google Play Store & Android launch PNGs (5): `play-store-icon`, `android-icon-foreground`, `android-icon-background`, `play-store-feature`, `android-splash`
+> - **Remaining Queue (8 assets total — Final Wave 5 scheduled for `9:22 PM Central` / `2026-12-18T03:22:00Z`):**
+>   1. Colours Draw tool icons (3): `colours-tool-brush`, `colours-tool-crayon`, `colours-tool-eraser`
+>   2. Google Play Store & Android launch PNGs (5): `play-store-icon`, `android-icon-foreground`, `android-icon-background`, `play-store-feature`, `android-splash`
 
 | Asset ID | Final Path | Size | Appears In | Description |
 |---|---|---|---|---|
@@ -415,7 +413,7 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 | `colours-mix-cauldron` | `public/assets/colours/mix-cauldron.webp` | `512×420` | Colours · Mix | Smiling magic purple-and-gold storybook paint cauldron cradling the colour bowl |
 | `colours-rainbow-cloud` | `public/assets/colours/rainbow-cloud.webp` | `512×360` | Colours · Rainbow | Fluffy smiling cream storybook cloud flanking both ends of the rainbow |
 | `colours-tool-fill` | `public/assets/colours/tool-fill.webp` | `256×256` | Colours · Draw | Cute glossy tipping coral paint bucket (replaces `🪣`) |
-| `colours-tool-brush` | `public/assets/colours/tool-brush.webp` | `256×256` | Colours · Draw | Cute storybook wooden paintbrush dipped in mint paint (replaces `🖌️`) |
+| `colours-tool-brush` | `public/assets/colours/tool-brush.webp` | `256×256` | Colours · Draw | Cute storybook wooden paintbrush dipped in sky/aqua paint (replaces `🖌️`) |
 | `colours-tool-crayon` | `public/assets/colours/tool-crayon.webp` | `256×256` | Colours · Draw | Chunky smiling sunny-yellow & coral wax crayon (replaces `🖍️`) |
 | `colours-tool-eraser` | `public/assets/colours/tool-eraser.webp` | `256×256` | Colours · Draw | Adorable smiling pink-and-sky chunky toy eraser (replaces `⌫`) |
 
@@ -425,11 +423,11 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 
 | Group | Count | Target Folder | Ready Now | Remaining |
 |---|---:|---|---:|---:|
-| Home, Planets, Space World & Core UI | 27 | `public/assets/` | 27 | 0 |
+| Home, Planets, Space World & Core UI | 28 | `public/assets/` | 28 | 0 |
 | Batch 1 — Bofur 6 Expressive Poses | 6 | `public/assets/bofur/` | 6 | 0 |
 | Batch 2 — World Hub Icons (Phonics, Counting, Colours, Shapes, Memory) | 25 | `public/assets/hubs/` | 25 | 0 |
-| Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 4 | 3 |
+| Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 7 | 0 |
 | Optional Intro Video | 1 | `public/assets/video/` | 1 | 0 |
 | Part B — Play Store & Android Launch Art | 5 | `store-assets/` | 0 | 5 |
-| Part D — Bonus Polish Wave (6 Space Hub + 6 Colours Props) | 12 | `public/assets/{hubs,colours}/` | 0 | 12 |
-| **Total Remaining Art (Waves 4–5)** | **20** | — | **63 live** | **15 core + 5 Play Store** |
+| Part D — Bonus Polish Wave (6 Space Hub + 6 Colours Props) | 12 | `public/assets/{hubs,colours}/` | 9 | 3 |
+| **Total Remaining Art (Final Wave 5)** | **8** | — | **76 live** | **3 core + 5 Play Store** |

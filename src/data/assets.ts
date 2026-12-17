@@ -283,8 +283,8 @@ export const ASSETS = {
   // ---- Phase 2 Flow Placeholders: Space World Upgrades (4) ----
   'space-house-marker': { id: 'space-house-marker', path: 'assets/space/house-marker.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Cosy Space House', accent: 'sunny' },
   'space-moon-full': { id: 'space-moon-full', path: 'assets/space/moon-phase-full.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Full Moon Phase', accent: 'sunny', fallbackId: 'space-moon' },
-  'space-moon-half': { id: 'space-moon-half', path: 'assets/space/moon-phase-half.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Half Moon Phase', accent: 'sky' },
-  'space-moon-crescent': { id: 'space-moon-crescent', path: 'assets/space/moon-phase-crescent.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Banana Moon Phase', accent: 'sunny', fallbackId: 'home-moon' },
+  'space-moon-half': { id: 'space-moon-half', path: 'assets/space/moon-phase-half.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Half Moon Phase', accent: 'sky' },
+  'space-moon-crescent': { id: 'space-moon-crescent', path: 'assets/space/moon-phase-crescent.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Banana Moon Phase', accent: 'sunny', fallbackId: 'home-moon' },
 
   // ---- Phase 2 Flow Placeholders: Colours Hub (4) ----
   'hub-colours-mix': { id: 'hub-colours-mix', path: 'assets/hubs/colours-mix.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Mix Paints Icon', accent: 'coral' },
@@ -301,22 +301,22 @@ export const ASSETS = {
   'hub-shapes-city': { id: 'hub-shapes-city', path: 'assets/hubs/shapes-city.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'My Shape City Icon', accent: 'sunny' },
 
   // ---- Phase 2 Flow Placeholders: Memory World (5) ----
-  'memory-card-back': { id: 'memory-card-back', path: 'assets/memory/card-back.webp', width: 400, height: 480, aspectRatio: '5 / 6', transparent: false, ready: false, label: 'Star Card Back', accent: 'grape' },
+  'memory-card-back': { id: 'memory-card-back', path: 'assets/memory/card-back.webp', width: 400, height: 480, aspectRatio: '5 / 6', transparent: false, ready: true, label: 'Star Card Back', accent: 'grape' },
   'hub-memory-space': { id: 'hub-memory-space', path: 'assets/hubs/memory-space.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Space Friends Deck', accent: 'sky' },
   'hub-memory-letters': { id: 'hub-memory-letters', path: 'assets/hubs/memory-letters.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Letter Pairs Deck', accent: 'sunny' },
   'hub-memory-numbers': { id: 'hub-memory-numbers', path: 'assets/hubs/memory-numbers.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Numbers & Dots Deck', accent: 'mint' },
   'hub-memory-shapes': { id: 'hub-memory-shapes', path: 'assets/hubs/memory-shapes.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Shapes & Colours Deck', accent: 'coral' },
 
   // ---- Bonus Polish Wave: Custom Space Hub Icons (6) + Colours Storybook Props (6) ----
-  'hub-space-build': { id: 'hub-space-build', path: 'assets/hubs/space-build.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Build Solar System Icon', accent: 'sunny' },
-  'hub-space-spin': { id: 'hub-space-spin', path: 'assets/hubs/space-spin.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Day & Night Icon', accent: 'sky' },
-  'hub-space-detective': { id: 'hub-space-detective', path: 'assets/hubs/space-detective.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Planet Detective Icon', accent: 'grape' },
-  'hub-space-sort': { id: 'hub-space-sort', path: 'assets/hubs/space-sort.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Sort & Line Up Icon', accent: 'mint' },
-  'hub-space-watch': { id: 'hub-space-watch', path: 'assets/hubs/space-watch.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Moon & Comets Icon', accent: 'coral' },
-  'hub-space-station': { id: 'hub-space-station', path: 'assets/hubs/space-station.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'My Space Station Icon', accent: 'sunny' },
-  'colours-mix-cauldron': { id: 'colours-mix-cauldron', path: 'assets/colours/mix-cauldron.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Magic Paint Cauldron', accent: 'grape' },
-  'colours-rainbow-cloud': { id: 'colours-rainbow-cloud', path: 'assets/colours/rainbow-cloud.webp', width: 512, height: 360, aspectRatio: '4 / 3', transparent: true, ready: false, label: 'Smiling Rainbow Cloud', accent: 'sky' },
-  'colours-tool-fill': { id: 'colours-tool-fill', path: 'assets/colours/tool-fill.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Fill Paint Bucket Icon', accent: 'coral' },
+  'hub-space-build': { id: 'hub-space-build', path: 'assets/hubs/space-build.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Build Solar System Icon', accent: 'sunny' },
+  'hub-space-spin': { id: 'hub-space-spin', path: 'assets/hubs/space-spin.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Day & Night Icon', accent: 'sky' },
+  'hub-space-detective': { id: 'hub-space-detective', path: 'assets/hubs/space-detective.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Planet Detective Icon', accent: 'grape' },
+  'hub-space-sort': { id: 'hub-space-sort', path: 'assets/hubs/space-sort.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Sort & Line Up Icon', accent: 'mint' },
+  'hub-space-watch': { id: 'hub-space-watch', path: 'assets/hubs/space-watch.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Moon & Comets Icon', accent: 'coral' },
+  'hub-space-station': { id: 'hub-space-station', path: 'assets/hubs/space-station.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'My Space Station Icon', accent: 'sunny' },
+  'colours-mix-cauldron': { id: 'colours-mix-cauldron', path: 'assets/colours/mix-cauldron.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Magic Paint Cauldron', accent: 'grape' },
+  'colours-rainbow-cloud': { id: 'colours-rainbow-cloud', path: 'assets/colours/rainbow-cloud.webp', width: 512, height: 360, aspectRatio: '4 / 3', transparent: true, ready: true, label: 'Smiling Rainbow Cloud', accent: 'sky' },
+  'colours-tool-fill': { id: 'colours-tool-fill', path: 'assets/colours/tool-fill.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Fill Paint Bucket Icon', accent: 'coral' },
   'colours-tool-brush': { id: 'colours-tool-brush', path: 'assets/colours/tool-brush.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Paintbrush Tool Icon', accent: 'mint' },
   'colours-tool-crayon': { id: 'colours-tool-crayon', path: 'assets/colours/tool-crayon.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Crayon Tool Icon', accent: 'sunny' },
   'colours-tool-eraser': { id: 'colours-tool-eraser', path: 'assets/colours/tool-eraser.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Eraser Tool Icon', accent: 'sky' },

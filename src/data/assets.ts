@@ -277,12 +277,12 @@ export const ASSETS = {
   'hub-counting-hop': { id: 'hub-counting-hop', path: 'assets/hubs/counting-hop.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Number Hop Icon', accent: 'sky' },
   'hub-counting-silly': { id: 'hub-counting-silly', path: 'assets/hubs/counting-silly.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Catch Bofur Icon', accent: 'coral' },
   'hub-counting-up': { id: 'hub-counting-up', path: 'assets/hubs/counting-up.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Count Up Icon', accent: 'sunny' },
-  'counting-star-buddy': { id: 'counting-star-buddy', path: 'assets/counting/star-buddy.webp', width: 320, height: 320, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Star Buddy', accent: 'sunny', fallbackId: 'space-shooting-star' },
-  'counting-ufo-buddy': { id: 'counting-ufo-buddy', path: 'assets/counting/ufo-buddy.webp', width: 320, height: 320, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Friendly UFO', accent: 'mint', fallbackId: 'space-satellite' },
+  'counting-star-buddy': { id: 'counting-star-buddy', path: 'assets/counting/star-buddy.webp', width: 320, height: 320, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Star Buddy', accent: 'sunny', fallbackId: 'space-shooting-star' },
+  'counting-ufo-buddy': { id: 'counting-ufo-buddy', path: 'assets/counting/ufo-buddy.webp', width: 320, height: 320, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Friendly UFO', accent: 'mint', fallbackId: 'space-satellite' },
 
   // ---- Phase 2 Flow Placeholders: Space World Upgrades (4) ----
-  'space-house-marker': { id: 'space-house-marker', path: 'assets/space/house-marker.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Cosy Space House', accent: 'sunny' },
-  'space-moon-full': { id: 'space-moon-full', path: 'assets/space/moon-phase-full.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Full Moon Phase', accent: 'sunny', fallbackId: 'space-moon' },
+  'space-house-marker': { id: 'space-house-marker', path: 'assets/space/house-marker.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Cosy Space House', accent: 'sunny' },
+  'space-moon-full': { id: 'space-moon-full', path: 'assets/space/moon-phase-full.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Full Moon Phase', accent: 'sunny', fallbackId: 'space-moon' },
   'space-moon-half': { id: 'space-moon-half', path: 'assets/space/moon-phase-half.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Half Moon Phase', accent: 'sky' },
   'space-moon-crescent': { id: 'space-moon-crescent', path: 'assets/space/moon-phase-crescent.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Banana Moon Phase', accent: 'sunny', fallbackId: 'home-moon' },
 

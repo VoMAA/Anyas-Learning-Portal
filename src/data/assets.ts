@@ -306,6 +306,20 @@ export const ASSETS = {
   'hub-memory-letters': { id: 'hub-memory-letters', path: 'assets/hubs/memory-letters.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Letter Pairs Deck', accent: 'sunny' },
   'hub-memory-numbers': { id: 'hub-memory-numbers', path: 'assets/hubs/memory-numbers.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Numbers & Dots Deck', accent: 'mint' },
   'hub-memory-shapes': { id: 'hub-memory-shapes', path: 'assets/hubs/memory-shapes.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Shapes & Colours Deck', accent: 'coral' },
+
+  // ---- Bonus Polish Wave: Custom Space Hub Icons (6) + Colours Storybook Props (6) ----
+  'hub-space-build': { id: 'hub-space-build', path: 'assets/hubs/space-build.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Build Solar System Icon', accent: 'sunny' },
+  'hub-space-spin': { id: 'hub-space-spin', path: 'assets/hubs/space-spin.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Day & Night Icon', accent: 'sky' },
+  'hub-space-detective': { id: 'hub-space-detective', path: 'assets/hubs/space-detective.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Planet Detective Icon', accent: 'grape' },
+  'hub-space-sort': { id: 'hub-space-sort', path: 'assets/hubs/space-sort.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Sort & Line Up Icon', accent: 'mint' },
+  'hub-space-watch': { id: 'hub-space-watch', path: 'assets/hubs/space-watch.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Moon & Comets Icon', accent: 'coral' },
+  'hub-space-station': { id: 'hub-space-station', path: 'assets/hubs/space-station.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'My Space Station Icon', accent: 'sunny' },
+  'colours-mix-cauldron': { id: 'colours-mix-cauldron', path: 'assets/colours/mix-cauldron.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Magic Paint Cauldron', accent: 'grape' },
+  'colours-rainbow-cloud': { id: 'colours-rainbow-cloud', path: 'assets/colours/rainbow-cloud.webp', width: 512, height: 360, aspectRatio: '4 / 3', transparent: true, ready: false, label: 'Smiling Rainbow Cloud', accent: 'sky' },
+  'colours-tool-fill': { id: 'colours-tool-fill', path: 'assets/colours/tool-fill.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Fill Paint Bucket Icon', accent: 'coral' },
+  'colours-tool-brush': { id: 'colours-tool-brush', path: 'assets/colours/tool-brush.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Paintbrush Tool Icon', accent: 'mint' },
+  'colours-tool-crayon': { id: 'colours-tool-crayon', path: 'assets/colours/tool-crayon.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Crayon Tool Icon', accent: 'sunny' },
+  'colours-tool-eraser': { id: 'colours-tool-eraser', path: 'assets/colours/tool-eraser.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Eraser Tool Icon', accent: 'sky' },
 } as const satisfies Record<string, AssetSpec>;
 
 export type AssetId = keyof typeof ASSETS;

@@ -24,7 +24,7 @@ import {
   type PaintPigment,
   type RgbTuple,
 } from '../../data/coloursData';
-import type { AssetAccent } from '../../data/assets';
+import { getAsset, type AssetAccent, type AssetId } from '../../data/assets';
 import { createBalloonTitle } from '../../ui/BalloonTitle';
 import { createBofurBuddy } from '../../ui/BofurBuddy';
 import { createWorldHub } from '../../ui/HubLayout';
@@ -118,13 +118,26 @@ function renderMix(stage: HTMLElement, signal: AbortSignal): void {
   bowlWrap.className = 'mix-bowl-wrap';
   const slotsEl = document.createElement('div');
   slotsEl.className = 'mix-slots';
+  const bowlStage = document.createElement('div');
+  bowlStage.className = 'mix-bowl-stage';
+  const cauldronAsset = getAsset('colours-mix-cauldron');
+  if (cauldronAsset.ready) {
+    bowlStage.classList.add('has-cauldron');
+    const cImg = document.createElement('img');
+    cImg.src = cauldronAsset.path;
+    cImg.alt = '';
+    cImg.className = 'mix-cauldron-art';
+    cImg.draggable = false;
+    bowlStage.appendChild(cImg);
+  }
   const bowl = document.createElement('button');
   bowl.type = 'button'; bowl.className = 'mix-bowl'; bowl.setAttribute('aria-label', 'Mixed colour bowl');
   bowl.innerHTML = `<span class="mix-bowl-shine"></span>`;
+  bowlStage.appendChild(bowl);
   const resultPill = document.createElement('div');
   resultPill.className = 'toy-pill toy-pill--sunny toy-pill--banner';
   resultPill.textContent = 'PICK PAINTS!';
-  bowlWrap.append(slotsEl, bowl, resultPill);
+  bowlWrap.append(slotsEl, bowlStage, resultPill);
 
   layout.append(tray, bowlWrap);
   stage.appendChild(layout);
@@ -275,6 +288,20 @@ function renderRainbow(stage: HTMLElement, signal: AbortSignal): void {
   svg.setAttribute('class', 'rainbow-svg');
   svg.setAttribute('viewBox', '0 0 640 360');
   wrap.appendChild(svg);
+  const cloudAsset = getAsset('colours-rainbow-cloud');
+  if (cloudAsset.ready) {
+    const leftCloud = document.createElement('img');
+    leftCloud.src = cloudAsset.path;
+    leftCloud.alt = '';
+    leftCloud.className = 'rainbow-cloud rainbow-cloud--left';
+    leftCloud.draggable = false;
+    const rightCloud = document.createElement('img');
+    rightCloud.src = cloudAsset.path;
+    rightCloud.alt = '';
+    rightCloud.className = 'rainbow-cloud rainbow-cloud--right';
+    rightCloud.draggable = false;
+    wrap.append(leftCloud, rightCloud);
+  }
 
   const side = document.createElement('div');
   side.className = 'rainbow-side';
@@ -520,13 +547,13 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
   showPage();
 
   // Tools
-  const TOOLS: Array<{ id: DrawTool; label: string; icon: string }> = [
-    { id: 'fill', label: 'FILL', icon: '🪣' },
-    { id: 'brush', label: 'BRUSH', icon: '🖌️' },
-    { id: 'crayon', label: 'CRAYON', icon: '🖍️' },
+  const TOOLS: Array<{ id: DrawTool; label: string; icon: string; assetId?: AssetId }> = [
+    { id: 'fill', label: 'FILL', icon: '🪣', assetId: 'colours-tool-fill' },
+    { id: 'brush', label: 'BRUSH', icon: '🖌️', assetId: 'colours-tool-brush' },
+    { id: 'crayon', label: 'CRAYON', icon: '🖍️', assetId: 'colours-tool-crayon' },
     { id: 'stamp-star', label: 'STAR', icon: '★' },
     { id: 'stamp-heart', label: 'HEART', icon: '♥' },
-    { id: 'eraser', label: 'ERASE', icon: '⌫' },
+    { id: 'eraser', label: 'ERASE', icon: '⌫', assetId: 'colours-tool-eraser' },
   ];
   const toolBtns: HTMLButtonElement[] = [];
   const selectTool = (id: DrawTool) => {
@@ -539,7 +566,11 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
     b.type = 'button';
     b.dataset.tool = t.id;
     b.className = `tool-btn${t.id === drawTool ? ' is-active' : ''}`;
-    b.innerHTML = `<span>${t.icon}</span><span>${t.label}</span>`;
+    const toolAsset = t.assetId ? getAsset(t.assetId) : null;
+    const iconHtml = toolAsset?.ready
+      ? `<img class="tool-btn-img" src="${toolAsset.path}" alt="" draggable="false">`
+      : `<span>${t.icon}</span>`;
+    b.innerHTML = `${iconHtml}<span>${t.label}</span>`;
     b.addEventListener('click', () => { popElement(b); selectTool(t.id); audio.colourNote(1); audio.sayText(`${t.label}!`, 'idle'); }, { signal });
     toolGroup.appendChild(b);
     toolBtns.push(b);

@@ -394,14 +394,38 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 
 ---
 
-## Asset Status Tracker (Updated Automatically by `npm run ingest-assets`)
+# PART D — Bonus Polish Wave: Space Hub Icons (6) & Colours Storybook Props (6)
+
+> Added after live review so **Space Hub** has its own dedicated 6 storybook illustrations (matching Phonics, Counting, Colours, Shapes, and Memory 1-to-1) and **Colours** gets custom smiling storybook props inside Mix Paints, Rainbow, and Draw & Colour.
+> - **Wave 5 (10 images):** `play-store-feature`, `android-splash`, all 6 `hub-space-*` icons, `colours-mix-cauldron`, `colours-rainbow-cloud`
+> - **Wave 6 (4 images):** `colours-tool-fill`, `colours-tool-brush`, `colours-tool-crayon`, `colours-tool-eraser`
+
+| Asset ID | Final Path | Size | Appears In | Description |
+|---|---|---|---|---|
+| `hub-space-build` | `public/assets/hubs/space-build.webp` | `512×420` | Space Hub | Smiling golden Sun with glowing orbit rings & tiny cute Saturn/Earth |
+| `hub-space-spin` | `public/assets/hubs/space-spin.webp` | `512×420` | Space Hub | Happy Earth spinning between a glowing golden sun and sleepy crescent moon |
+| `hub-space-detective` | `public/assets/hubs/space-detective.webp` | `512×420` | Space Hub | Cute candy telescope peeking at smiling Saturn & Mars |
+| `hub-space-sort` | `public/assets/hubs/space-sort.webp` | `512×420` | Space Hub | Adorable smiling Mercury, Mars, Earth & big Jupiter lined up small-to-big |
+| `hub-space-watch` | `public/assets/hubs/space-watch.webp` | `512×420` | Space Hub | Smiling crescent moon beside a sparkling shooting comet |
+| `hub-space-station` | `public/assets/hubs/space-station.webp` | `512×420` | Space Hub | Friendly candy toy space station satellite with mini rocket & stars |
+| `colours-mix-cauldron` | `public/assets/colours/mix-cauldron.webp` | `512×420` | Colours · Mix | Smiling magic purple-and-gold storybook paint cauldron cradling the colour bowl |
+| `colours-rainbow-cloud` | `public/assets/colours/rainbow-cloud.webp` | `512×360` | Colours · Rainbow | Fluffy smiling cream storybook cloud flanking both ends of the rainbow |
+| `colours-tool-fill` | `public/assets/colours/tool-fill.webp` | `256×256` | Colours · Draw | Cute glossy tipping coral paint bucket (replaces `🪣`) |
+| `colours-tool-brush` | `public/assets/colours/tool-brush.webp` | `256×256` | Colours · Draw | Cute storybook wooden paintbrush dipped in mint paint (replaces `🖌️`) |
+| `colours-tool-crayon` | `public/assets/colours/tool-crayon.webp` | `256×256` | Colours · Draw | Chunky smiling sunny-yellow & coral wax crayon (replaces `🖍️`) |
+| `colours-tool-eraser` | `public/assets/colours/tool-eraser.webp` | `256×256` | Colours · Draw | Adorable smiling pink-and-sky chunky toy eraser (replaces `⌫`) |
+
+---
+
+## Asset Status Tracker
 
 | Group | Count | Target Folder | Ready Now | Remaining |
 |---|---:|---|---:|---:|
 | Home, Planets, Space World & Core UI | 27 | `public/assets/` | 27 | 0 |
 | Batch 1 — Bofur 6 Expressive Poses | 6 | `public/assets/bofur/` | 6 | 0 |
-| Batch 2 — World Hub Icons | 25 | `public/assets/hubs/` | 15 | 10 |
+| Batch 2 — World Hub Icons (Phonics, Counting, Colours, Shapes, Memory) | 25 | `public/assets/hubs/` | 15 | 10 |
 | Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 0 | 7 |
 | Optional Intro Video | 1 | `public/assets/video/` | 1 | 0 |
 | Part B — Play Store & Android Launch Art | 5 | `store-assets/` | 0 | 5 |
-| **Total Remaining Art** | **22** | — | **49 live** | **17 core + 5 Play Store** |
+| Part D — Bonus Polish Wave (6 Space Hub + 6 Colours Props) | 12 | `public/assets/{hubs,colours}/` | 0 | 12 |
+| **Total Remaining Art (Waves 3–6)** | **34** | — | **49 live** | **29 core + 5 Play Store** |

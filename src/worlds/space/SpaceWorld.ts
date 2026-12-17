@@ -83,44 +83,68 @@ export function mountSpace(
         destinations: [
           {
             id: 'build', label: 'BUILD IT!', accent: 'sunny',
-            customVisual: makeSpaceHubVisual(
-              `<span class="orbit-ring orbit-ring-a"></span><span class="orbit-ring orbit-ring-b"></span><img class="sym-center-sun" src="${sun}" alt=""><span class="orbiter orbiter-a"><img src="${earth}" alt=""></span><span class="orbiter orbiter-b"><img src="${saturn}" alt=""></span>`,
-            ),
+            ...(getAsset('hub-space-build').ready
+              ? { assetId: 'hub-space-build' as const }
+              : {
+                  customVisual: makeSpaceHubVisual(
+                    `<span class="orbit-ring orbit-ring-a"></span><span class="orbit-ring orbit-ring-b"></span><img class="sym-center-sun" src="${sun}" alt=""><span class="orbiter orbiter-a"><img src="${earth}" alt=""></span><span class="orbiter orbiter-b"><img src="${saturn}" alt=""></span>`,
+                  ),
+                }),
             onSelect: () => router.go('space', 'build'),
           },
           {
             id: 'spin', label: 'DAY & NIGHT!', accent: 'sky',
-            customVisual: makeSpaceHubVisual(
-              `<img style="left:2%;top:50%;width:30%;transform:translateY(-50%)" src="${sun}" alt=""><img style="left:50%;top:50%;width:46%;transform:translate(-50%,-50%)" src="${earth}" alt=""><img style="right:2%;top:8%;width:24%" src="${cres}" alt="">`,
-            ),
+            ...(getAsset('hub-space-spin').ready
+              ? { assetId: 'hub-space-spin' as const }
+              : {
+                  customVisual: makeSpaceHubVisual(
+                    `<img style="left:2%;top:50%;width:30%;transform:translateY(-50%)" src="${sun}" alt=""><img style="left:50%;top:50%;width:46%;transform:translate(-50%,-50%)" src="${earth}" alt=""><img style="right:2%;top:8%;width:24%" src="${cres}" alt="">`,
+                  ),
+                }),
             onSelect: () => router.go('space', 'spin'),
           },
           {
             id: 'detective', label: 'WHO AM I?', accent: 'grape',
-            customVisual: makeSpaceHubVisual(
-              `<img style="left:2%;bottom:6%;width:42%" src="${jupiter}" alt=""><img style="left:36%;bottom:14%;width:46%" src="${saturn}" alt=""><img style="right:2%;bottom:4%;width:28%" src="${mars}" alt="">`,
-            ),
+            ...(getAsset('hub-space-detective').ready
+              ? { assetId: 'hub-space-detective' as const }
+              : {
+                  customVisual: makeSpaceHubVisual(
+                    `<img style="left:2%;bottom:6%;width:42%" src="${jupiter}" alt=""><img style="left:36%;bottom:14%;width:46%" src="${saturn}" alt=""><img style="right:2%;bottom:4%;width:28%" src="${mars}" alt="">`,
+                  ),
+                }),
             onSelect: () => router.go('space', 'detective'),
           },
           {
             id: 'sort', label: 'SORT & LINE UP!', accent: 'mint',
-            customVisual: makeSpaceHubVisual(
-              `<img style="left:3%;bottom:8%;width:16%" src="${mercury}" alt=""><img style="left:22%;bottom:8%;width:22%" src="${mars}" alt=""><img style="left:45%;bottom:8%;width:29%" src="${earth}" alt=""><img style="right:2%;bottom:4%;width:38%" src="${jupiter}" alt="">`,
-            ),
+            ...(getAsset('hub-space-sort').ready
+              ? { assetId: 'hub-space-sort' as const }
+              : {
+                  customVisual: makeSpaceHubVisual(
+                    `<img style="left:3%;bottom:8%;width:16%" src="${mercury}" alt=""><img style="left:22%;bottom:8%;width:22%" src="${mars}" alt=""><img style="left:45%;bottom:8%;width:29%" src="${earth}" alt=""><img style="right:2%;bottom:4%;width:38%" src="${jupiter}" alt="">`,
+                  ),
+                }),
             onSelect: () => router.go('space', 'sort'),
           },
           {
             id: 'watch', label: 'MOON & COMETS!', accent: 'coral',
-            customVisual: makeSpaceHubVisual(
-              `<img style="left:4%;top:8%;width:26%" src="${cres}" alt=""><img style="left:34%;bottom:4%;width:40%" src="${moon}" alt=""><img style="right:0;top:4%;width:38%" src="${comet}" alt="">`,
-            ),
+            ...(getAsset('hub-space-watch').ready
+              ? { assetId: 'hub-space-watch' as const }
+              : {
+                  customVisual: makeSpaceHubVisual(
+                    `<img style="left:4%;top:8%;width:26%" src="${cres}" alt=""><img style="left:34%;bottom:4%;width:40%" src="${moon}" alt=""><img style="right:0;top:4%;width:38%" src="${comet}" alt="">`,
+                  ),
+                }),
             onSelect: () => router.go('space', 'watch'),
           },
           {
             id: 'station', label: 'MY STATION', accent: 'sunny',
-            customVisual: makeSpaceHubVisual(
-              `<img style="left:26%;top:16%;width:50%" src="${sat}" alt=""><img style="left:2%;bottom:4%;width:28%" src="${rocket}" alt=""><img style="right:2%;top:0;width:34%" src="${star}" alt="">`,
-            ),
+            ...(getAsset('hub-space-station').ready
+              ? { assetId: 'hub-space-station' as const }
+              : {
+                  customVisual: makeSpaceHubVisual(
+                    `<img style="left:26%;top:16%;width:50%" src="${sat}" alt=""><img style="left:2%;bottom:4%;width:28%" src="${rocket}" alt=""><img style="right:2%;top:0;width:34%" src="${star}" alt="">`,
+                  ),
+                }),
             onSelect: () => router.go('space', 'station'),
           },
         ],

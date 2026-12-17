@@ -1,9 +1,10 @@
 /**
  * Colours World Data & Pure Colour Math.
- * - Painterly RYB mixing (Gossett & Chen trilinear interpolation)
- * - Kid-friendly colour naming
+ * - Perceptual OKLab colour naming (~52 kid-friendly chromatic shades + strict neutral gate)
+ * - Painterly RYB mixing (Gossett & Chen trilinear interpolation) across 16 rich pigments
  * - 7 Rainbow bands
- * - 24 Tap-to-fill colouring templates + 14 drawing palette swatches
+ * - 24 Tap-to-fill colouring templates + 24 Crayola-style drawing swatches
+ * - 16 RGB Light Lab presets + 20 Copy-Me light targets
  */
 
 export type RgbTuple = [number, number, number];
@@ -35,41 +36,172 @@ export function hexToRgb(hex: string): RgbTuple {
 
 export function textOn(rgb: RgbTuple): string {
   const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
-  return lum > 165 ? '#141B3D' : '#FFF6E5';
+  return lum > 160 ? '#141B3D' : '#FFF6E5';
 }
 
-const NAMED_COLOURS: ReadonlyArray<[string, RgbTuple]> = [
-  ['Red', [255, 45, 45]],
+/* ---- Perceptual OKLab Conversion (Björn Ottosson) ---- */
+function srgbToLinear(channel: number): number {
+  const v = clamp255(channel) / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+export function rgbToOklab(rgb: RgbTuple): [number, number, number] {
+  const r = srgbToLinear(rgb[0]);
+  const g = srgbToLinear(rgb[1]);
+  const b = srgbToLinear(rgb[2]);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  ];
+}
+
+/**
+ * Curated kid-friendly chromatic dictionary spanning the full 360° hue wheel
+ * across bright, light/pastel, soft, and deep/dark shades.
+ * Neutrals (Black, Dark Grey, Grey, Light Grey, White) are gated separately
+ * by OKLab chroma so greenish, bluish, or pastel hues NEVER misclassify as Grey or White.
+ */
+const CHROMATIC_PALETTE: ReadonlyArray<[string, RgbTuple]> = [
+  // Reds & Corals
+  ['Red', [238, 36, 40]],
+  ['Bright Red', [255, 45, 45]],
+  ['Dark Red', [140, 20, 26]],
+  ['Maroon', [96, 18, 32]],
+  ['Coral', [255, 107, 94]],
+  ['Salmon', [250, 148, 124]],
+
+  // Oranges, Peaches & Browns
+  ['Red Orange', [255, 82, 24]],
   ['Orange', [255, 138, 0]],
-  ['Yellow', [255, 213, 0]],
+  ['Dark Orange', [200, 92, 0]],
+  ['Light Orange', [255, 176, 86]],
+  ['Peach', [255, 198, 156]],
+  ['Gold', [255, 196, 36]],
+  ['Amber', [230, 152, 16]],
+  ['Tan', [214, 176, 130]],
+  ['Light Brown', [182, 128, 78]],
+  ['Brown', [140, 86, 46]],
+  ['Dark Brown', [84, 50, 28]],
+
+  // Yellows & Olives
+  ['Yellow', [255, 222, 0]],
+  ['Light Yellow', [255, 238, 124]],
+  ['Cream Yellow', [252, 244, 196]],
+  ['Mustard', [204, 164, 24]],
+  ['Olive Green', [122, 144, 42]],
+  ['Dark Olive', [74, 88, 28]],
+
+  // Greens (vivid, yellow-green, lime, light/pastel, sage, sea, forest, dark)
+  ['Yellow Green', [176, 232, 32]],
+  ['Chartreuse Green', [156, 196, 36]],
+  ['Lime Green', [120, 230, 32]],
   ['Green', [46, 204, 64]],
-  ['Blue', [45, 125, 255]],
-  ['Dark Blue', [30, 30, 155]],
-  ['Purple', [155, 93, 229]],
-  ['Pink', [255, 111, 165]],
-  ['Brown', [150, 95, 50]],
-  ['Black', [40, 36, 52]],
-  ['White', [255, 246, 229]],
-  ['Grey', [150, 150, 155]],
-  ['Coral', [255, 107, 107]],
-  ['Mint', [78, 205, 196]],
-  ['Sky Blue', [78, 168, 255]],
+  ['Light Green', [152, 236, 148]],
+  ['Pale Green', [204, 246, 200]],
+  ['Sage Green', [140, 182, 142]],
+  ['Soft Green', [106, 162, 112]],
+  ['Forest Green', [32, 128, 52]],
+  ['Dark Green', [18, 86, 34]],
+  ['Deep Green', [12, 54, 22]],
+  ['Emerald', [16, 172, 106]],
+  ['Sea Green', [54, 176, 136]],
+
+  // Mints, Cyans & Teals
+  ['Mint', [94, 220, 198]],
+  ['Light Mint', [176, 242, 228]],
+  ['Light Teal', [118, 196, 190]],
+  ['Aqua', [64, 232, 240]],
+  ['Cyan', [0, 212, 240]],
+  ['Turquoise', [36, 194, 196]],
+  ['Teal', [16, 136, 140]],
+  ['Dark Teal', [14, 86, 94]],
+
+  // Blues
+  ['Pale Blue', [190, 226, 255]],
+  ['Light Blue', [124, 178, 255]],
+  ['Sky Blue', [72, 168, 255]],
+  ['Blue', [42, 118, 255]],
+  ['Royal Blue', [44, 78, 220]],
+  ['Dark Blue', [24, 52, 156]],
+  ['Navy Blue', [18, 30, 96]],
+  ['Slate Blue', [92, 122, 178]],
+  ['Periwinkle', [152, 142, 248]],
+
+  // Indigos, Purples & Lavenders
+  ['Indigo', [84, 64, 224]],
+  ['Violet', [138, 44, 240]],
+  ['Purple', [155, 86, 228]],
+  ['Soft Purple', [162, 112, 168]],
+  ['Lavender', [202, 164, 252]],
+  ['Light Purple', [186, 138, 244]],
+  ['Dark Purple', [88, 34, 140]],
+  ['Plum', [118, 46, 108]],
+
+  // Magentas, Pinks & Roses
+  ['Magenta', [236, 42, 186]],
+  ['Hot Pink', [255, 62, 152]],
+  ['Pink', [255, 124, 162]],
+  ['Warm Pink', [255, 130, 142]],
+  ['Light Pink', [255, 188, 214]],
+  ['Pale Pink', [255, 218, 232]],
+  ['Rose', [214, 78, 126]],
+  ['Dark Pink', [176, 36, 96]],
 ];
 
-const FANCY_NAMES = new Set(['Coral', 'Mint', 'Sky Blue', 'Dark Blue']);
+const CHROMATIC_OKLAB: ReadonlyArray<{ name: string; lab: [number, number, number] }> =
+  CHROMATIC_PALETTE.map(([name, rgb]) => ({
+    name:
+      name === 'Bright Red'
+        ? 'Red'
+        : name === 'Warm Pink'
+          ? 'Pink'
+          : name === 'Chartreuse Green'
+            ? 'Yellow Green'
+            : name,
+    lab: rgbToOklab(rgb),
+  }));
 
 export function nearestColourName(rgb: RgbTuple): string {
+  const c: RgbTuple = [clamp255(rgb[0]), clamp255(rgb[1]), clamp255(rgb[2])];
+  const maxC = Math.max(c[0], c[1], c[2]);
+  const minC = Math.min(c[0], c[1], c[2]);
+  const spread = maxC - minC;
+  const [L, a, b] = rgbToOklab(c);
+  const chroma = Math.hypot(a, b);
+
+  // Strict achromatic gate: ONLY truly neutral or near-pitch-black/pure-white colours
+  // can be named Black, Dark Grey, Grey, Light Grey, or White.
+  const isNearPitchBlack = maxC <= 22;
+  const isCharcoalBlack = maxC <= 66 && chroma < 0.036 && spread <= 20;
+  const isPureNeutral = chroma < 0.024 && spread <= 26;
+  const isWarmCreamWhite = L >= 0.955 && chroma < 0.028 && spread <= 30;
+
+  if (isNearPitchBlack || isCharcoalBlack) return 'Black';
+  if (isWarmCreamWhite) return 'White';
+  if (isPureNeutral) {
+    if (L < 0.30) return 'Black';
+    if (L < 0.50) return 'Dark Grey';
+    if (L < 0.76) return 'Grey';
+    if (L < 0.935) return 'Light Grey';
+    return 'White';
+  }
+
+  // Perceptual match in OKLab space with extra weight on hue/chroma (a, b)
+  // so light/dark shades always stay true to their hue family.
   let best = 'Colour';
   let bestDist = Infinity;
-  for (const [name, ref] of NAMED_COLOURS) {
-    let d =
-      (rgb[0] - ref[0]) ** 2 +
-      (rgb[1] - ref[1]) ** 2 +
-      (rgb[2] - ref[2]) ** 2;
-    if (FANCY_NAMES.has(name)) d *= 1.7;
+  for (const entry of CHROMATIC_OKLAB) {
+    const dL = L - entry.lab[0];
+    const da = a - entry.lab[1];
+    const db = b - entry.lab[2];
+    const d = dL * dL + 1.55 * (da * da + db * db);
     if (d < bestDist) {
       bestDist = d;
-      best = name;
+      best = entry.name;
     }
   }
   return best;
@@ -77,13 +209,13 @@ export function nearestColourName(rgb: RgbTuple): string {
 
 const RYB_CORNERS: Record<string, RgbTuple> = {
   '000': [255, 246, 229],
-  '100': [255, 45, 45],
-  '010': [255, 213, 0],
-  '001': [45, 110, 255],
+  '100': [255, 42, 54],
+  '010': [255, 218, 0],
+  '001': [42, 114, 255],
   '110': [255, 138, 0],
-  '101': [155, 70, 255],
+  '101': [155, 76, 232],
   '011': [46, 204, 64],
-  '111': [52, 40, 48],
+  '111': [108, 66, 38],
 };
 
 export function rybToRgb(r: number, y: number, b: number): RgbTuple {
@@ -99,40 +231,67 @@ export function rybToRgb(r: number, y: number, b: number): RgbTuple {
   return out;
 }
 
+/** 16 lush painterly pigments (4×4 artist palette) */
 export const PAINTS: readonly PaintPigment[] = [
   { name: 'Red', hex: '#FF2D2D', ryb: [1, 0, 0], white: 0, black: 0 },
+  { name: 'Coral', hex: '#FF6B6B', ryb: [1, 0.25, 0], white: 0.26, black: 0 },
   { name: 'Orange', hex: '#FF8A00', ryb: [1, 1, 0], white: 0, black: 0 },
   { name: 'Yellow', hex: '#FFD500', ryb: [0, 1, 0], white: 0, black: 0 },
+  { name: 'Lime Green', hex: '#78E620', ryb: [0, 1, 0.52], white: 0, black: 0 },
   { name: 'Green', hex: '#2ECC40', ryb: [0, 1, 1], white: 0, black: 0 },
-  { name: 'Blue', hex: '#2D7DFF', ryb: [0, 0, 1], white: 0, black: 0 },
+  { name: 'Teal', hex: '#14B8A6', ryb: [0, 0.56, 1], white: 0.06, black: 0.08 },
+  { name: 'Sky Blue', hex: '#4EA8FF', ryb: [0, 0.14, 1], white: 0.26, black: 0 },
+  { name: 'Blue', hex: '#2D6BFF', ryb: [0, 0, 1], white: 0, black: 0 },
+  { name: 'Indigo', hex: '#4F46E5', ryb: [0.42, 0, 1], white: 0, black: 0.18 },
   { name: 'Purple', hex: '#9B5DE5', ryb: [1, 0, 1], white: 0, black: 0 },
-  { name: 'Pink', hex: '#FF6FA5', ryb: [1, 0, 0.12], white: 0.55, black: 0 },
-  { name: 'Brown', hex: '#965F32', ryb: [0.62, 0.45, 0.3], white: 0, black: 0.28 },
+  { name: 'Magenta', hex: '#EC2ABA', ryb: [1, 0, 0.56], white: 0.08, black: 0 },
+  { name: 'Pink', hex: '#FF80B2', ryb: [1, 0, 0.22], white: 0.45, black: 0 },
+  { name: 'Brown', hex: '#965F32', ryb: [0.72, 0.55, 0.34], white: 0, black: 0.28 },
   { name: 'White', hex: '#FFF6E5', ryb: [0, 0, 0], white: 1, black: 0 },
-  { name: 'Black', hex: '#343040', ryb: [0, 0, 0], white: 0, black: 1 },
+  { name: 'Black', hex: '#2C2938', ryb: [0, 0, 0], white: 0, black: 1 },
 ];
 
 export function mixPaints(list: readonly PaintPigment[]): RgbTuple | null {
   if (!list.length) return null;
+  if (list.length === 1) return hexToRgb(list[0].hex);
+
   let r = 0, y = 0, b = 0, w = 0, k = 0;
   for (const p of list) {
     r += p.ryb[0]; y += p.ryb[1]; b += p.ryb[2]; w += p.white; k += p.black;
   }
   const n = list.length;
   r /= n; y /= n; b /= n; w /= n; k /= n;
+
   const mx = Math.max(r, y, b);
-  if (mx > 0) { r /= mx; y /= mx; b /= mx; }
+  if (mx > 0) {
+    r /= mx; y /= mx; b /= mx;
+  }
+
   let rgb = rybToRgb(r, y, b);
   if (Math.min(r, y, b) > 0.18) {
-    const brown: RgbTuple = [150, 95, 50];
+    const mud = Math.min(1, (Math.min(r, y, b) - 0.12) * 1.15);
+    const brown: RgbTuple = [144, 88, 48];
     rgb = [
-      rgb[0] * 0.55 + brown[0] * 0.45,
-      rgb[1] * 0.55 + brown[1] * 0.45,
-      rgb[2] * 0.55 + brown[2] * 0.45,
+      rgb[0] * (1 - mud * 0.55) + brown[0] * (mud * 0.55),
+      rgb[1] * (1 - mud * 0.55) + brown[1] * (mud * 0.55),
+      rgb[2] * (1 - mud * 0.55) + brown[2] * (mud * 0.55),
     ];
   }
-  if (w > 0) rgb = [rgb[0] + (255 - rgb[0]) * w * 0.85, rgb[1] + (255 - rgb[1]) * w * 0.85, rgb[2] + (255 - rgb[2]) * w * 0.85];
-  if (k > 0) rgb = [rgb[0] * (1 - k * 0.85), rgb[1] * (1 - k * 0.85), rgb[2] * (1 - k * 0.85)];
+
+  // Tint with white (pure white lightens smoothly without washing into grey)
+  if (w > 0) {
+    const t = Math.min(0.82, w * 0.78);
+    rgb = [
+      rgb[0] + (255 - rgb[0]) * t,
+      rgb[1] + (255 - rgb[1]) * t,
+      rgb[2] + (255 - rgb[2]) * t,
+    ];
+  }
+  // Shade with black (deepens richness while keeping hue vivid unless pure neutral)
+  if (k > 0) {
+    const t = Math.min(0.84, k * 0.78);
+    rgb = [rgb[0] * (1 - t), rgb[1] * (1 - t), rgb[2] * (1 - t)];
+  }
   return [clamp255(rgb[0]), clamp255(rgb[1]), clamp255(rgb[2])];
 }
 
@@ -146,31 +305,49 @@ export const RAINBOW_BANDS: ReadonlyArray<{ name: string; hex: string }> = [
   { name: 'Violet', hex: '#8F00FF' },
 ];
 
+/** 24 Crayola-style Draw & Colour swatches (2 clean rows of 12 on tablet, swipe strip on phone) */
 export const DRAW_PALETTE: ReadonlyArray<{ hex: string; name: string }> = [
   { hex: '#FF2D2D', name: 'Red' },
-  { hex: '#FF8A00', name: 'Orange' },
-  { hex: '#FFD500', name: 'Yellow' },
-  { hex: '#2ECC40', name: 'Green' },
-  { hex: '#4ECDC4', name: 'Mint' },
-  { hex: '#2D7DFF', name: 'Blue' },
-  { hex: '#9B5DE5', name: 'Purple' },
-  { hex: '#FF6FA5', name: 'Pink' },
+  { hex: '#8C141A', name: 'Dark Red' },
   { hex: '#FF6B6B', name: 'Coral' },
-  { hex: '#965F32', name: 'Brown' },
+  { hex: '#FF8A00', name: 'Orange' },
+  { hex: '#FFC69C', name: 'Peach' },
+  { hex: '#FFC424', name: 'Gold' },
+  { hex: '#FFDE00', name: 'Yellow' },
+  { hex: '#78E620', name: 'Lime Green' },
+  { hex: '#2ECC40', name: 'Green' },
+  { hex: '#208034', name: 'Forest Green' },
+  { hex: '#5EDCC6', name: 'Mint' },
+  { hex: '#10888C', name: 'Teal' },
+  { hex: '#00D4F0', name: 'Cyan' },
+  { hex: '#48A8FF', name: 'Sky Blue' },
+  { hex: '#2A76FF', name: 'Blue' },
+  { hex: '#121E60', name: 'Navy Blue' },
+  { hex: '#9B56E4', name: 'Purple' },
+  { hex: '#CAA4FC', name: 'Lavender' },
+  { hex: '#EC2ABA', name: 'Magenta' },
+  { hex: '#FF80B2', name: 'Pink' },
+  { hex: '#8C562E', name: 'Brown' },
+  { hex: '#D6B082', name: 'Tan' },
   { hex: '#FFF6E5', name: 'White' },
-  { hex: '#343040', name: 'Black' },
-  { hex: '#4EA8FF', name: 'Sky Blue' },
-  { hex: '#FFC93C', name: 'Sunny Yellow' },
+  { hex: '#2C2938', name: 'Black' },
 ];
 
+/** 16 vibrant RGB Light Lab quick-tap presets (2 clean rows of 8) */
 export const RGB_PRESETS: readonly RgbTuple[] = [
-  [255, 45, 45], [255, 138, 0], [255, 213, 0], [46, 204, 64], [45, 125, 255],
-  [155, 93, 229], [255, 111, 165], [255, 246, 229], [52, 48, 64], [150, 95, 50],
+  [255, 45, 45], [255, 138, 0], [255, 196, 36], [255, 222, 0],
+  [120, 230, 32], [46, 204, 64], [94, 220, 198], [0, 212, 240],
+  [72, 168, 255], [42, 118, 255], [78, 42, 206], [155, 86, 228],
+  [236, 42, 186], [255, 128, 178], [255, 246, 229], [44, 41, 56],
 ];
 
+/** 20 diverse RGB Copy-Me targets covering primaries, secondaries, pastels & jewel tones */
 export const RGB_TARGETS: readonly RgbTuple[] = [
-  [255, 45, 45], [255, 138, 0], [255, 213, 0], [46, 204, 64], [45, 125, 255],
-  [155, 93, 229], [255, 111, 165], [78, 205, 196], [255, 107, 107], [150, 95, 50],
+  [255, 45, 45], [255, 107, 107], [255, 138, 0], [255, 198, 156],
+  [255, 222, 0], [120, 230, 32], [46, 204, 64], [152, 236, 148],
+  [32, 128, 52], [94, 220, 198], [0, 212, 240], [16, 136, 140],
+  [72, 168, 255], [42, 118, 255], [78, 42, 206], [155, 86, 228],
+  [202, 164, 252], [236, 42, 186], [255, 128, 178], [140, 86, 46],
 ];
 
 export interface TemplatePart {

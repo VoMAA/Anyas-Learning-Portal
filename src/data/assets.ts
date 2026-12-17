@@ -293,19 +293,19 @@ export const ASSETS = {
   'hub-colours-rgb': { id: 'hub-colours-rgb', path: 'assets/hubs/colours-rgb.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'RGB Light Lab Icon', accent: 'sky' },
 
   // ---- Phase 2 Flow Placeholders: Shapes Hub (6) ----
-  'hub-shapes-detective': { id: 'hub-shapes-detective', path: 'assets/hubs/shapes-detective.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Sides & Corners Icon', accent: 'sunny' },
-  'hub-shapes-sticks': { id: 'hub-shapes-sticks', path: 'assets/hubs/shapes-sticks.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Build a Shape Icon', accent: 'mint' },
-  'hub-shapes-puzzle': { id: 'hub-shapes-puzzle', path: 'assets/hubs/shapes-puzzle.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Shape Puzzles Icon', accent: 'grape' },
-  'hub-shapes-lab': { id: 'hub-shapes-lab', path: 'assets/hubs/shapes-lab.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Roll or Stack Icon', accent: 'sky' },
-  'hub-shapes-spotter': { id: 'hub-shapes-spotter', path: 'assets/hubs/shapes-spotter.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Find the Shape Icon', accent: 'coral' },
-  'hub-shapes-city': { id: 'hub-shapes-city', path: 'assets/hubs/shapes-city.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'My Shape City Icon', accent: 'sunny' },
+  'hub-shapes-detective': { id: 'hub-shapes-detective', path: 'assets/hubs/shapes-detective.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Sides & Corners Icon', accent: 'sunny' },
+  'hub-shapes-sticks': { id: 'hub-shapes-sticks', path: 'assets/hubs/shapes-sticks.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Build a Shape Icon', accent: 'mint' },
+  'hub-shapes-puzzle': { id: 'hub-shapes-puzzle', path: 'assets/hubs/shapes-puzzle.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Shape Puzzles Icon', accent: 'grape' },
+  'hub-shapes-lab': { id: 'hub-shapes-lab', path: 'assets/hubs/shapes-lab.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Roll or Stack Icon', accent: 'sky' },
+  'hub-shapes-spotter': { id: 'hub-shapes-spotter', path: 'assets/hubs/shapes-spotter.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Find the Shape Icon', accent: 'coral' },
+  'hub-shapes-city': { id: 'hub-shapes-city', path: 'assets/hubs/shapes-city.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'My Shape City Icon', accent: 'sunny' },
 
   // ---- Phase 2 Flow Placeholders: Memory World (5) ----
   'memory-card-back': { id: 'memory-card-back', path: 'assets/memory/card-back.webp', width: 400, height: 480, aspectRatio: '5 / 6', transparent: false, ready: false, label: 'Star Card Back', accent: 'grape' },
-  'hub-memory-space': { id: 'hub-memory-space', path: 'assets/hubs/memory-space.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Space Friends Deck', accent: 'sky' },
-  'hub-memory-letters': { id: 'hub-memory-letters', path: 'assets/hubs/memory-letters.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Letter Pairs Deck', accent: 'sunny' },
-  'hub-memory-numbers': { id: 'hub-memory-numbers', path: 'assets/hubs/memory-numbers.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Numbers & Dots Deck', accent: 'mint' },
-  'hub-memory-shapes': { id: 'hub-memory-shapes', path: 'assets/hubs/memory-shapes.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Shapes & Colours Deck', accent: 'coral' },
+  'hub-memory-space': { id: 'hub-memory-space', path: 'assets/hubs/memory-space.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Space Friends Deck', accent: 'sky' },
+  'hub-memory-letters': { id: 'hub-memory-letters', path: 'assets/hubs/memory-letters.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Letter Pairs Deck', accent: 'sunny' },
+  'hub-memory-numbers': { id: 'hub-memory-numbers', path: 'assets/hubs/memory-numbers.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Numbers & Dots Deck', accent: 'mint' },
+  'hub-memory-shapes': { id: 'hub-memory-shapes', path: 'assets/hubs/memory-shapes.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Shapes & Colours Deck', accent: 'coral' },
 
   // ---- Bonus Polish Wave: Custom Space Hub Icons (6) + Colours Storybook Props (6) ----
   'hub-space-build': { id: 'hub-space-build', path: 'assets/hubs/space-build.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Build Solar System Icon', accent: 'sunny' },

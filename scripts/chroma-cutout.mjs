@@ -40,7 +40,7 @@ function isChromaKey(r, g, b, keyColor, strict = false) {
   return g >= 95 && gDom >= 32;
 }
 
-export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
+export async function chromaCutout(inputPath, outputPath, keyColor = 'green', { stripWhite = false } = {}) {
   const { data, info } = await sharp(inputPath)
     .ensureAlpha()
     .raw()
@@ -49,7 +49,7 @@ export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
   const { width, height } = info;
   const total = width * height;
   const rgba = new Uint8ClampedArray(data);
-  const bg = new Uint8Array(total); // 1 = background transparent
+  const bg = new Uint8Array(total); // 1 = chroma bg, 2 = stripped white sticker border
   const queue = new Int32Array(total);
   let head = 0;
   let tail = 0;
@@ -95,6 +95,50 @@ export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
     if (y < height - 1) trySeed(idx + width);
   }
 
+  // Optional exterior white die-cut border removal (floods ONLY exterior near-white touching bg)
+  if (stripWhite) {
+    const isOuterWhite = (r, g, b, allowChromaEdge) => {
+      const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      if (minC >= 205 && maxC - minC <= 38) return true;
+      // Bridge the 1-2px blended green-white fringe between chroma-green and white die-cut ring
+      if (allowChromaEdge && keyColor === 'green' && r >= 155 && b >= 155 && g >= 210) return true;
+      if (allowChromaEdge && keyColor === 'magenta' && r >= 210 && b >= 210 && g >= 155) return true;
+      return false;
+    };
+
+    let wHead = 0;
+    let wTail = 0;
+    const trySeedWhite = (idx, allowChromaEdge) => {
+      if (bg[idx]) return;
+      const p = idx * 4;
+      if (isOuterWhite(rgba[p], rgba[p + 1], rgba[p + 2], allowChromaEdge)) {
+        bg[idx] = 2;
+        queue[wTail++] = idx;
+      }
+    };
+
+    for (let i = 0; i < total; i++) {
+      if (bg[i] !== 1) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      if (x > 0) trySeedWhite(i - 1, true);
+      if (x < width - 1) trySeedWhite(i + 1, true);
+      if (y > 0) trySeedWhite(i - width, true);
+      if (y < height - 1) trySeedWhite(i + width, true);
+    }
+
+    while (wHead < wTail) {
+      const idx = queue[wHead++];
+      const x = idx % width;
+      const y = (idx - x) / width;
+      if (x > 0) trySeedWhite(idx - 1, false);
+      if (x < width - 1) trySeedWhite(idx + 1, false);
+      if (y > 0) trySeedWhite(idx - width, false);
+      if (y < height - 1) trySeedWhite(idx + width, false);
+    }
+  }
+
   // Zero alpha on background pixels
   for (let i = 0; i < total; i++) {
     if (bg[i]) {
@@ -136,7 +180,7 @@ export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
     if (y < height - 1) visit(idx + width);
   }
 
-  // Edge alpha recovery + chroma despill ONLY within 3px of transparent exterior
+  // Edge alpha recovery + chroma/white despill ONLY within 3px of transparent exterior
   for (let i = 0; i < total; i++) {
     const d = dist[i];
     if (d === 0 || d > 3) continue;
@@ -144,6 +188,32 @@ export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
     const r = rgba[p];
     const g = rgba[p + 1];
     const b = rgba[p + 2];
+
+    if (stripWhite) {
+      const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      const lum = (r + g + b) / 3;
+      // Neutral light gray/white anti-alias pixel bordering the stripped white ring
+      if (maxC - minC <= 34 && lum >= 95) {
+        if (d === 1) {
+          const t = Math.min(1, (lum - 70) / 145);
+          const alpha = Math.round(255 * Math.max(0, 1 - t * 1.15));
+          rgba[p + 3] = alpha;
+          if (alpha > 0) {
+            rgba[p] = 20;
+            rgba[p + 1] = 27;
+            rgba[p + 2] = 61;
+          }
+        } else if (d === 2 && lum >= 135) {
+          const t = Math.min(1, (lum - 120) / 110);
+          rgba[p + 3] = Math.round(255 * Math.max(0.35, 1 - t * 0.7));
+          rgba[p] = 20;
+          rgba[p + 1] = 27;
+          rgba[p + 2] = 61;
+        }
+        continue;
+      }
+    }
 
     if (keyColor === 'magenta') {
       const minRB = r < b ? r : b;
@@ -200,13 +270,14 @@ export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const args = process.argv.slice(2);
   const keyColor = args.includes('--magenta') ? 'magenta' : 'green';
+  const stripWhite = args.includes('--strip-white');
   const positional = args.filter((a) => !a.startsWith('--'));
   const [inp, out] = positional;
   if (!inp || !out) {
-    console.error('Usage: node scripts/chroma-cutout.mjs <input> <output.png> [--magenta]');
+    console.error('Usage: node scripts/chroma-cutout.mjs <input> <output.png> [--magenta] [--strip-white]');
     process.exit(1);
   }
-  chromaCutout(inp, out, keyColor).catch((err) => {
+  chromaCutout(inp, out, keyColor, { stripWhite }).catch((err) => {
     console.error(err);
     process.exit(1);
   });

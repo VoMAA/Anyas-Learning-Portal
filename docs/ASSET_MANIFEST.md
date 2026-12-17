@@ -423,9 +423,9 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 |---|---:|---|---:|---:|
 | Home, Planets, Space World & Core UI | 27 | `public/assets/` | 27 | 0 |
 | Batch 1 — Bofur 6 Expressive Poses | 6 | `public/assets/bofur/` | 6 | 0 |
-| Batch 2 — World Hub Icons (Phonics, Counting, Colours, Shapes, Memory) | 25 | `public/assets/hubs/` | 15 | 10 |
+| Batch 2 — World Hub Icons (Phonics, Counting, Colours, Shapes, Memory) | 25 | `public/assets/hubs/` | 25 | 0 |
 | Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 0 | 7 |
 | Optional Intro Video | 1 | `public/assets/video/` | 1 | 0 |
 | Part B — Play Store & Android Launch Art | 5 | `store-assets/` | 0 | 5 |
 | Part D — Bonus Polish Wave (6 Space Hub + 6 Colours Props) | 12 | `public/assets/{hubs,colours}/` | 0 | 12 |
-| **Total Remaining Art (Waves 3–6)** | **34** | — | **49 live** | **29 core + 5 Play Store** |
+| **Total Remaining Art (Waves 4–6)** | **24** | — | **59 live** | **19 core + 5 Play Store** |

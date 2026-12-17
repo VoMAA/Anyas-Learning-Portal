@@ -250,7 +250,7 @@ function renderMix(stage: HTMLElement, signal: AbortSignal): void {
   clearBtn.addEventListener('click', () => { chosen = []; popElement(clearBtn); updateView(false); audio.sayId('colours.mixClear'); }, { signal });
   surpriseBtn.addEventListener('click', () => {
     popElement(surpriseBtn);
-    const pool = PAINTS.slice(0, 8);
+    const pool = PAINTS.slice(0, 15);
     const want = Math.random() < 0.35 ? 3 : 2;
     const picks: PaintPigment[] = [];
     while (picks.length < want) {
@@ -591,7 +591,7 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
     widthGroup.appendChild(b);
   });
 
-  // 14-colour palette (tap OR drag directly onto any SVG region!)
+  // 24-colour palette (tap OR drag directly onto any SVG region!)
   const colourBtns: HTMLButtonElement[] = [];
   DRAW_PALETTE.forEach((c, i) => {
     const b = document.createElement('button');
@@ -1042,7 +1042,8 @@ function renderRgb(stage: HTMLElement, signal: AbortSignal): void {
       Math.abs(rgb[0] - targetRgb[0]) < 42 &&
       Math.abs(rgb[1] - targetRgb[1]) < 42 &&
       Math.abs(rgb[2] - targetRgb[2]) < 42;
-    if (close && !celebrated) {
+    const justMatched = close && !celebrated;
+    if (justMatched) {
       celebrated = true;
       popElement(bigBlob);
       burstElement(bigBlob, 22);
@@ -1051,7 +1052,7 @@ function renderRgb(stage: HTMLElement, signal: AbortSignal): void {
     } else if (!close) {
       celebrated = false;
     }
-    if (announce) audio.sayText(`${name}!`, 'happy');
+    if (announce && !justMatched) audio.sayText(`${name}!`, 'happy');
   };
 
   [rRow, gRow, bRow].forEach((row) => {
@@ -1079,7 +1080,13 @@ function renderRgb(stage: HTMLElement, signal: AbortSignal): void {
   });
 
   const pickNewTarget = (announce: boolean) => {
-    targetRgb = pick(RGB_TARGETS);
+    const cur = currentRgb();
+    const candidates = RGB_TARGETS.filter(
+      (t) =>
+        t !== targetRgb &&
+        (Math.abs(t[0] - cur[0]) >= 48 || Math.abs(t[1] - cur[1]) >= 48 || Math.abs(t[2] - cur[2]) >= 48),
+    );
+    targetRgb = pick(candidates.length ? candidates : RGB_TARGETS);
     celebrated = false;
     targetBtn.style.background = rgbCss(targetRgb);
     update(false);

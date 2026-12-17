@@ -9,7 +9,15 @@ import {
   PHONICS_LETTERS,
   PHONICS_WORDS,
 } from '../src/data/phonicsData';
-import { mixPaints, nearestColourName, PAINTS } from '../src/data/coloursData';
+import {
+  DRAW_PALETTE,
+  mixPaints,
+  nearestColourName,
+  PAINTS,
+  RGB_PRESETS,
+  RGB_TARGETS,
+  type RgbTuple,
+} from '../src/data/coloursData';
 import { evaluateStrokeStats, guideCells } from '../src/worlds/phonics/Tracer';
 import { parseHash, formatRoute } from '../src/core/router';
 import { hitTestTargets, type DropTarget } from '../src/core/drag';
@@ -103,29 +111,119 @@ describe('Phonics & Tracing Data', () => {
   });
 });
 
-describe('RYB Paint Mixing (Gossett-Chen)', () => {
+describe('RYB Paint Mixing & Perceptual OKLab Colour Naming', () => {
   const byName = (name: string) => {
     const p = PAINTS.find((x) => x.name.toLowerCase() === name.toLowerCase());
     if (!p) throw new Error(`Missing paint ${name}`);
     return p;
   };
 
-  it('mixes primary paints into vivid secondary colours', () => {
-    const orange = mixPaints([byName('Red'), byName('Yellow')]);
-    expect(orange).not.toBeNull();
-    expect(nearestColourName(orange!)).toBe('Orange');
+  it('provides robust expanded palettes for Mix (16), Draw (24), RGB presets (16) and targets (20)', () => {
+    expect(PAINTS).toHaveLength(16);
+    expect(DRAW_PALETTE).toHaveLength(24);
+    expect(RGB_PRESETS).toHaveLength(16);
+    expect(RGB_TARGETS).toHaveLength(20);
+  });
 
-    const green = mixPaints([byName('Blue'), byName('Yellow')]);
-    expect(green).not.toBeNull();
-    expect(nearestColourName(green!)).toBe('Green');
+  it('mixes primary, secondary, tint, shade, and neutral paints accurately', () => {
+    expect(nearestColourName(mixPaints([byName('Red'), byName('Yellow')])!)).toBe('Orange');
+    expect(nearestColourName(mixPaints([byName('Blue'), byName('Yellow')])!)).toBe('Green');
+    expect(nearestColourName(mixPaints([byName('Red'), byName('Blue')])!)).toBe('Purple');
+    expect(nearestColourName(mixPaints([byName('Red'), byName('Yellow'), byName('Blue')])!)).toBe('Brown');
+    expect(nearestColourName(mixPaints([byName('White'), byName('Black')])!)).toMatch(/Grey/);
 
-    const purple = mixPaints([byName('Red'), byName('Blue')]);
-    expect(purple).not.toBeNull();
-    expect(nearestColourName(purple!)).toBe('Purple');
+    const blueGreen = nearestColourName(mixPaints([byName('Blue'), byName('Green')])!);
+    expect(['Teal', 'Turquoise', 'Sea Green', 'Cyan']).toContain(blueGreen);
 
-    const brown = mixPaints([byName('Red'), byName('Yellow'), byName('Blue')]);
-    expect(brown).not.toBeNull();
-    expect(nearestColourName(brown!)).toBe('Brown');
+    const yellowGreen = nearestColourName(mixPaints([byName('Yellow'), byName('Green')])!);
+    expect(['Lime Green', 'Yellow Green', 'Green']).toContain(yellowGreen);
+
+    const greenWhite = nearestColourName(mixPaints([byName('Green'), byName('White')])!);
+    expect(greenWhite).toMatch(/Green|Mint/);
+    expect(greenWhite).not.toMatch(/Grey|White|Black/);
+
+    const greenBlack = nearestColourName(mixPaints([byName('Green'), byName('Black')])!);
+    expect(greenBlack).toMatch(/Green/);
+    expect(greenBlack).not.toMatch(/Grey|White|Black/);
+
+    const redWhite = nearestColourName(mixPaints([byName('Red'), byName('White')])!);
+    expect(['Pink', 'Light Pink', 'Coral', 'Salmon']).toContain(redWhite);
+
+    const purpleWhite = nearestColourName(mixPaints([byName('Purple'), byName('White')])!);
+    expect(['Lavender', 'Light Purple', 'Periwinkle']).toContain(purpleWhite);
+
+    const orangeWhite = nearestColourName(mixPaints([byName('Orange'), byName('White')])!);
+    expect(['Peach', 'Light Orange', 'Salmon']).toContain(orangeWhite);
+  });
+
+  it('never misnames greenish, pastel, or dark chromatic RGB colours as Grey, White, or Black', () => {
+    const greenishCases: RgbTuple[] = [
+      [185, 245, 185], // pastel pale green (previously "White"!)
+      [215, 250, 215], // very pale green
+      [140, 200, 140], // soft sage green (previously "Grey"!)
+      [165, 205, 165], // muted sage green (previously "Grey"!)
+      [120, 165, 125], // dusty soft green
+      [90, 140, 95],   // muted forest/soft green
+      [40, 120, 50],   // forest green (previously "Black"!)
+      [15, 85, 25],    // dark pine green (previously "Black"!)
+      [10, 60, 18],    // deep green
+      [170, 255, 60],  // bright lime green
+      [130, 155, 65],  // olive green
+      [85, 195, 165],  // sea green / mint
+      [155, 235, 220], // light mint
+      [18, 130, 132],  // teal
+    ];
+
+    for (const rgb of greenishCases) {
+      const name = nearestColourName(rgb);
+      expect(name, `RGB(${rgb.join(',')}) was misnamed '${name}'`).not.toMatch(/Grey|White|Black/);
+      expect(name, `RGB(${rgb.join(',')}) got non-green/teal name '${name}'`).toMatch(/Green|Mint|Teal|Turquoise|Emerald|Olive|Aqua|Cyan/);
+    }
+
+    // Tricky non-green pastels & darks must also keep their hue
+    expect(nearestColourName([195, 220, 255])).toMatch(/Blue/);
+    expect(nearestColourName([210, 185, 250])).toMatch(/Lavender|Purple/);
+    expect(nearestColourName([255, 205, 220])).toMatch(/Pink/);
+    expect(nearestColourName([255, 210, 170])).toMatch(/Peach|Orange|Tan/);
+    expect(nearestColourName([18, 30, 96])).toMatch(/Blue/);
+    expect(nearestColourName([95, 18, 28])).toMatch(/Red|Maroon/);
+    expect(nearestColourName([0, 255, 255])).toMatch(/Cyan|Aqua/);
+    expect(nearestColourName([255, 0, 255])).toMatch(/Magenta|Pink/);
+  });
+
+  it('sweeps 729 points across the 3D RGB cube with zero chromatic-as-neutral and zero green misfires', () => {
+    const steps = [0, 32, 64, 96, 128, 160, 192, 224, 255];
+    for (const r of steps) {
+      for (const g of steps) {
+        for (const b of steps) {
+          const name = nearestColourName([r, g, b]);
+          const maxC = Math.max(r, g, b);
+          const spread = maxC - Math.min(r, g, b);
+          if (spread >= 32 && maxC > 22) {
+            expect(name, `RGB(${r},${g},${b}) misnamed neutral '${name}'`).not.toMatch(/Grey|White|Black/);
+          }
+          if (g - Math.max(r, b) >= 32) {
+            expect(name, `Greenish RGB(${r},${g},${b}) misnamed '${name}'`).toMatch(/Green|Mint|Teal|Turquoise|Emerald|Olive|Aqua/);
+          }
+        }
+      }
+    }
+    expect(nearestColourName(mixPaints([byName('Red'), byName('White')])!)).toBe('Pink');
+    expect(nearestColourName(mixPaints([byName('Blue'), byName('White')])!)).toBe('Light Blue');
+    expect(nearestColourName(mixPaints([byName('Yellow'), byName('White')])!)).toBe('Light Yellow');
+    expect(nearestColourName(mixPaints([byName('Green'), byName('White')])!)).toBe('Light Green');
+    expect(nearestColourName(mixPaints([byName('Teal'), byName('White')])!)).toBe('Light Teal');
+    expect(nearestColourName(mixPaints([byName('Blue'), byName('Purple')])!)).toBe('Indigo');
+  });
+
+  it('accurately identifies true neutrals only when genuinely low-chroma', () => {
+    expect(nearestColourName([0, 0, 0])).toBe('Black');
+    expect(nearestColourName([40, 36, 52])).toBe('Black');
+    expect(nearestColourName([80, 80, 84])).toBe('Dark Grey');
+    expect(nearestColourName([135, 135, 140])).toBe('Grey');
+    expect(nearestColourName([205, 205, 210])).toBe('Light Grey');
+    expect(nearestColourName([255, 246, 229])).toBe('White');
+    expect(nearestColourName([255, 255, 255])).toBe('White');
   });
 });
 

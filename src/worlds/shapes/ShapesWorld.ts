@@ -553,6 +553,7 @@ function renderPuzzle(stage: HTMLElement, signal: AbortSignal): void {
       placed: false,
     }));
     let selected: (typeof pieces)[number] | null = null;
+    let activePiecePid: number | null = null;
     nextBtn.hidden = true;
 
     const pieceMarkup = (p: (typeof pieces)[number]) =>
@@ -574,20 +575,20 @@ function renderPuzzle(stage: HTMLElement, signal: AbortSignal): void {
       const dist = Math.hypot(p.x - p.slotX, p.y - p.slotY);
       const sym = p.circle ? 360 : p.id === 'base' || p.id === 'body' ? 90 : p.id === 'door' ? 180 : 360;
       const ad = p.circle ? 0 : angleDiff(p.rot, p.slotRot, sym);
-      // Touch-normalized magnetic snap (generous 36 SVG units & 20 deg)
-      if (dist <= 36 && ad <= 20) {
+      // Generous touch-normalized magnetic snap (44 SVG units & 24 deg)
+      if (dist <= 44 && ad <= 24) {
         p.x = p.slotX; p.y = p.slotY; p.rot = p.slotRot; p.placed = true;
         audio.happyChime();
         audio.sayId('shapes.puzzleFits');
         checkDone();
         return;
       }
-      const nearOther = pieces.some((o) => o !== p && Math.hypot(p.x - o.slotX, p.y - o.slotY) <= 32);
+      const nearOther = pieces.some((o) => o !== p && Math.hypot(p.x - o.slotX, p.y - o.slotY) <= 36);
       if (nearOther) {
         if (!recorded) { storage.recordSkill('compose_shapes', false); recorded = true; }
         audio.tryChime();
         audio.sayId('shapes.puzzleWrongHole');
-      } else if (dist <= 68 && ad > 20) {
+      } else if (dist <= 74 && ad > 24) {
         audio.sayId('shapes.puzzleTurnHint');
       }
     };
@@ -615,10 +616,11 @@ function renderPuzzle(stage: HTMLElement, signal: AbortSignal): void {
       board.querySelectorAll<SVGGElement>('.puzzle-piece').forEach((el) => {
         el.addEventListener('pointerdown', (ev: PointerEvent) => {
           const p = pieces.find((x) => x.id === el.dataset.id);
-          if (!p || p.placed || done) return;
+          if (!p || p.placed || done || activePiecePid !== null) return;
           ev.preventDefault();
           audio.ensureAudio();
           selected = p;
+          activePiecePid = ev.pointerId;
           board.querySelectorAll('.puzzle-piece').forEach((g) => g.classList.toggle('is-selected', g === el));
           board.appendChild(el); // bring dragged piece to front
           const start = toSvg(ev);
@@ -630,23 +632,31 @@ function renderPuzzle(stage: HTMLElement, signal: AbortSignal): void {
 
           const move = (e2: PointerEvent) => {
             if (e2.pointerId !== pid) return;
+            e2.preventDefault();
             moved = true;
             const pt = toSvg(e2);
-            p.x = Math.round(pt.x + offX);
-            p.y = Math.round(pt.y + offY);
+            // Clamp inside SVG board with safe margin so rotated corners never clip off-screen
+            p.x = Math.max(58, Math.min(582, Math.round(pt.x + offX)));
+            p.y = Math.max(58, Math.min(372, Math.round(pt.y + offY)));
             el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.rot})`);
           };
-          const end = (e2: PointerEvent) => {
+          const end = (e2: PointerEvent, cancelled: boolean) => {
             if (e2.pointerId !== pid) return;
+            try { if (el.hasPointerCapture(pid)) el.releasePointerCapture(pid); } catch { /* ignore */ }
+            activePiecePid = null;
             el.removeEventListener('pointermove', move);
-            el.removeEventListener('pointerup', end);
-            el.removeEventListener('pointercancel', end);
-            if (moved) trySnap(p);
+            el.removeEventListener('pointerup', onUp);
+            el.removeEventListener('pointercancel', onCancel);
+            el.removeEventListener('lostpointercapture', onCancel);
+            if (moved && !cancelled) trySnap(p);
             draw();
           };
+          const onUp = (e2: PointerEvent) => end(e2, false);
+          const onCancel = (e2: PointerEvent) => end(e2, true);
           el.addEventListener('pointermove', move, { signal: rSig });
-          el.addEventListener('pointerup', end, { signal: rSig });
-          el.addEventListener('pointercancel', end, { signal: rSig });
+          el.addEventListener('pointerup', onUp, { signal: rSig });
+          el.addEventListener('pointercancel', onCancel, { signal: rSig });
+          el.addEventListener('lostpointercapture', onCancel, { signal: rSig });
         }, { signal: rSig });
       });
     };
@@ -768,7 +778,8 @@ function renderLab(stage: HTMLElement, startStamp: boolean, signal: AbortSignal)
               : `<rect x="-84" y="-48" width="168" height="96" fill="${st.colour}" stroke="#141B3D" stroke-width="7"/>`;
         labBox.innerHTML = `<svg viewBox="0 0 640 360"><g id="stamp-solid" class="lab-moving" style="cursor:grab" transform="translate(150 165)">${solidSVG(st.solid)}</g><rect class="stamp-paper" x="330" y="70" width="250" height="230" rx="18"/>${revealed ? `<g transform="translate(455 185)">${mark}</g>` : ''}</svg>`;
         if (!revealed) {
-          const solidEl = labBox.querySelector<HTMLElement>('#stamp-solid');
+          const solidEl = labBox.querySelector<SVGElement>('#stamp-solid');
+          const paperEl = labBox.querySelector<SVGElement>('.stamp-paper');
           if (solidEl) {
             attachGhostDrag({
               handle: solidEl,
@@ -779,10 +790,10 @@ function renderLab(stage: HTMLElement, startStamp: boolean, signal: AbortSignal)
                 g.innerHTML = `<svg viewBox="-95 -95 190 190">${solidSVG(st.solid)}</svg>`;
                 return g;
               },
-              getDropTargets: () => [{ el: labBox, pad: 0 }],
-              onDrop: (x) => {
+              getDropTargets: () => (paperEl ? [{ el: paperEl, pad: 24 }] : [{ el: labBox, pad: 0 }]),
+              onDrop: (x, _y, hit) => {
                 const r = labBox.getBoundingClientRect();
-                if (x > r.left + r.width * 0.45) doStamp();
+                if (hit || x > r.left + r.width * 0.42) doStamp();
               },
               signal: sSig,
             });
@@ -943,8 +954,9 @@ function renderCity(stage: HTMLElement, signal: AbortSignal): void {
 
     const placeAt = (kind: string, cx: number, cy: number) => {
       if (stockOf(kind) <= 0) {
+        const pieceName = CITY_PIECES.find((c) => c.id === kind)?.name ?? kind;
         picked = null;
-        audio.gentleTry(`No more ${kind} pieces left! Tap one on the city to put it back!`);
+        audio.gentleTry(`No more ${pieceName} pieces left! Tap one on the city to put it back!`);
         drawAll();
         return;
       }
@@ -989,7 +1001,8 @@ function renderCity(stage: HTMLElement, signal: AbortSignal): void {
 
       d.addEventListener('pointermove', (ev: PointerEvent) => {
         if (ev.pointerId !== pid) return;
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) moved = true;
+        ev.preventDefault();
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 12) moved = true;
         if (!moved) return;
         const r = canvas.getBoundingClientRect();
         st.x = Math.round(Math.max(0, Math.min(88, ((ev.clientX - r.left) / r.width) * 100 - 4)) * 10) / 10;
@@ -1000,10 +1013,15 @@ function renderCity(stage: HTMLElement, signal: AbortSignal): void {
         tray.classList.toggle('is-over', ev.clientX >= tr.left && ev.clientX <= tr.right && ev.clientY >= tr.top - 16 && ev.clientY <= tr.bottom + 16);
       }, { signal: dSig });
 
-      const end = (ev: PointerEvent) => {
+      const end = (ev: PointerEvent, cancelled: boolean) => {
         if (ev.pointerId !== pid) return;
+        try { if (d.hasPointerCapture(ev.pointerId)) d.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
         pid = null;
         tray.classList.remove('is-over');
+        if (cancelled) {
+          storage.setShapeCity(placed);
+          return;
+        }
         const tr = tray.getBoundingClientRect();
         const overTray = ev.clientX >= tr.left && ev.clientX <= tr.right && ev.clientY >= tr.top - 16 && ev.clientY <= tr.bottom + 16;
         if (!moved || overTray) {
@@ -1016,8 +1034,9 @@ function renderCity(stage: HTMLElement, signal: AbortSignal): void {
           storage.setShapeCity(placed);
         }
       };
-      d.addEventListener('pointerup', end, { signal: dSig });
-      d.addEventListener('pointercancel', () => { pid = null; tray.classList.remove('is-over'); }, { signal: dSig });
+      d.addEventListener('pointerup', (ev) => end(ev, false), { signal: dSig });
+      d.addEventListener('pointercancel', (ev) => end(ev, true), { signal: dSig });
+      d.addEventListener('lostpointercapture', (ev) => end(ev, true), { signal: dSig });
       canvas.appendChild(d);
     });
 

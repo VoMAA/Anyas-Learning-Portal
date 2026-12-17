@@ -129,10 +129,11 @@
   padding: 8px;
 }
 
-.lab-stage svg { width: min(94%, 720px); height: auto; max-height: 42dvh; overflow: visible; }
+.lab-stage svg { width: min(94%, 720px); height: auto; max-height: 42dvh; overflow: visible; touch-action: none; }
 .solid-face { stroke: var(--space); stroke-width: 6; stroke-linejoin: round; }
-.stamp-paper { fill: var(--starlight); stroke: var(--space); stroke-width: 6; }
-.lab-moving { transition: transform 1.05s ease; }
+.stamp-paper { fill: var(--starlight); stroke: var(--space); stroke-width: 6; transition: stroke 0.15s ease, stroke-width 0.15s ease; }
+.stamp-paper.is-over { stroke: var(--sunny); stroke-width: 10; }
+.lab-moving { transition: transform 1.05s ease; touch-action: none; }
 .lab-stage.is-over { outline: 6px solid var(--sunny); outline-offset: -6px; }
 
 /* Spotter Scene */

@@ -431,7 +431,7 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
     if (regions.length && filled === regions.length) {
       burstElement(paperWrap, 22);
       audio.celebrateChime();
-      audio.sayText(`Wow! You coloured the whole ${COLOUR_TEMPLATES[curTemplate].name}!`, 'happy');
+      audio.sayText(`Wow! You coloured the whole ${COLOUR_TEMPLATES[curTemplate].name.toLowerCase()}!`, 'happy');
     }
   };
 
@@ -496,7 +496,7 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
       popElement(b);
       audio.colourNote(2);
       if (idx < 0) audio.sayId('colours.drawBlank');
-      else audio.sayText(`Colour the ${label}!`, 'waving');
+      else audio.sayText(`Colour the ${label.toLowerCase()}!`, 'waving');
     }, { signal });
     picsGrid.appendChild(b);
     picBtns.push(b);
@@ -592,13 +592,17 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
         // Temporarily ensure canvas doesn't mask SVG region hit-test
         const prevPe = paperCanvas.style.pointerEvents;
         paperCanvas.style.pointerEvents = 'none';
-        const target = document.elementFromPoint(x, y);
-        const region = target?.closest?.('.region');
+        let region: Element | null = null;
+        try {
+          const target = document.elementFromPoint(x, y);
+          region = target?.closest?.('.region') ?? null;
+        } finally {
+          if (!region) paperCanvas.style.pointerEvents = prevPe;
+        }
         if (region) {
           selectTool('fill');
           fillRegion(region);
         } else {
-          paperCanvas.style.pointerEvents = prevPe;
           audio.sayText(`${c.name}!`, 'happy');
         }
       },
@@ -695,11 +699,13 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
 
   const endDraw = (ev: PointerEvent) => {
     if (ev.pointerId !== activePid) return;
+    try { if (paperCanvas.hasPointerCapture(ev.pointerId)) paperCanvas.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
     activePid = null;
     lastPt = null;
   };
   paperCanvas.addEventListener('pointerup', endDraw, { signal });
   paperCanvas.addEventListener('pointercancel', endDraw, { signal });
+  paperCanvas.addEventListener('lostpointercapture', endDraw, { signal });
 
   undoBtn.addEventListener('click', () => {
     popElement(undoBtn);
@@ -901,7 +907,7 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
         syncShelfLabel();
         audio.celebrateChime();
         burstElement(paperWrap, 16);
-        audio.sayText('Woof-hoo! Saved right onto your Art Shelf!', 'happy');
+        audio.sayId('colours.drawSaved');
       },
       () => audio.sayId('colours.drawSaveFail'),
     );

@@ -24,6 +24,18 @@ type MuteListener = (muted: boolean) => void;
 const CHIME_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 const COLOUR_SCALE = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 1046.5];
 
+/**
+ * Normalize text for offline Canadian/US TTS:
+ * - Pronounce standalone letter Z/z as "zee" (never "zed" under en-CA)
+ * - Pronounce "+1", "+10", "+100" as "plus 1", "plus 10", "plus 100"
+ */
+export function normalizeSpokenText(text: string): string {
+  return text
+    .replace(/\bLetter\s+z\b/gi, 'Letter zee')
+    .replace(/(^|[\s,!.?'"’])z(?=[\s,!.?'"’]|$)/gi, '$1zee')
+    .replace(/\+(\d+)/g, 'plus $1');
+}
+
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private noteIdx = 0;
@@ -259,17 +271,12 @@ class AudioEngine {
     });
   }
 
-  private normalizeSpoken(text: string): string {
-    // Under en-CA voices, standalone letter "Z" is often read as "zed"; normalize to "zee" per user decision
-    return text.replace(/\bLetter\s+Z\b/gi, 'Letter zee').replace(/(^|[\s,!.?])Z(?=[\s,!.?]|$)/g, '$1zee');
-  }
-
   private getSpeechRate(): number {
     return storage.getVoiceSpeed() === 'normal' ? 1.0 : 0.9;
   }
 
   private speakTTS(rawText: string): void {
-    const text = this.normalizeSpoken(rawText);
+    const text = normalizeSpokenText(rawText);
     const rate = this.getSpeechRate();
 
     if (Capacitor.isNativePlatform()) {

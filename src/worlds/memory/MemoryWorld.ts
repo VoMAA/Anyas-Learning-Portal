@@ -37,7 +37,7 @@ function buildDeck(deck: DeckId, pairCount: number): CardFace[] {
     picks.forEach((p) => {
       const card: CardFace = {
         pairId: p.id,
-        spoken: p.name,
+        spoken: `${p.name}!`,
         caption: p.name,
         renderFront: () => `<img src="${getAsset(p.assetId).path}" alt="${p.name}"><span class="mem-caption">${p.name}</span>`,
       };
@@ -55,13 +55,13 @@ function buildDeck(deck: DeckId, pairCount: number): CardFace[] {
         {
           pairId: ch,
           spoken: `Big ${ch.toUpperCase()}, ${L.sound}!`,
-          caption: ch.toUpperCase(),
+          caption: `letter ${ch.toUpperCase()}`,
           renderFront: () => `<span class="mem-big-text">${ch.toUpperCase()}</span><span class="mem-caption">${L.word}</span>`,
         },
         {
           pairId: ch,
           spoken: `Little ${ch}, ${L.sound}!`,
-          caption: ch,
+          caption: `letter ${ch.toUpperCase()}`,
           renderFront: () => `<span class="mem-big-text">${ch}</span><span class="mem-caption">${L.word}</span>`,
         },
       );
@@ -73,6 +73,7 @@ function buildDeck(deck: DeckId, pairCount: number): CardFace[] {
     const nums = shuffle([1, 2, 3, 4, 5, 6]).slice(0, pairCount);
     const out: CardFace[] = [];
     nums.forEach((n) => {
+      const dotWord = n === 1 ? '1 dot' : `${n} dots`;
       out.push(
         {
           pairId: String(n),
@@ -82,8 +83,8 @@ function buildDeck(deck: DeckId, pairCount: number): CardFace[] {
         },
         {
           pairId: String(n),
-          spoken: `${n} dots!`,
-          caption: `${n} dots`,
+          spoken: `${dotWord}!`,
+          caption: dotWord,
           renderFront: () => `<span class="mem-dots">${'<i></i>'.repeat(n)}</span>`,
         },
       );
@@ -105,7 +106,7 @@ function buildDeck(deck: DeckId, pairCount: number): CardFace[] {
   picks.forEach((item) => {
     const card: CardFace = {
       pairId: item.kind,
-      spoken: item.name,
+      spoken: `${item.name}!`,
       caption: item.name,
       renderFront: () => `${shapeSVG(item.kind, item.fill, { face: true })}<span class="mem-caption">${item.name}</span>`,
     };

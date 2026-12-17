@@ -439,13 +439,13 @@ function renderBlend(stage: HTMLElement, signal: AbortSignal): void {
       track.classList.remove('is-sweeping', 'is-ready');
       audio.celebrateChime();
       burstElement(boxesRow, 20);
-      audio.sayText(`Woof-hoo! You read it: ${w.word}!`, 'happy');
+      audio.sayText(`Woof-hoo! You read it: ${w.word}! ${w.hint}`, 'happy');
       window.setTimeout(() => {
         if (!signal.aborted) {
           currentWord = pick(getWordPool());
           drawRound();
         }
-      }, prefersReducedMotion() ? 550 : 1550);
+      }, prefersReducedMotion() ? 650 : 1950);
     };
 
     w.sounds.forEach((s, i) => {
@@ -508,20 +508,25 @@ function renderBlend(stage: HTMLElement, signal: AbortSignal): void {
       { signal },
     );
 
-    const endSweep = (ev: PointerEvent) => {
+    const endSweep = (ev: PointerEvent, cancelled: boolean) => {
       if (ev.pointerId !== activePointerId) return;
       try { if (track.hasPointerCapture(ev.pointerId)) track.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
       activePointerId = null;
       track.classList.remove('is-sweeping');
-      if (sweepPos >= 0.88) complete();
+      if (cancelled) {
+        if (!done) resetSweep();
+        return;
+      }
+      if (sweepPos >= 0.82) complete();
       else if (!done) {
         resetSweep();
         audio.tryChime();
         audio.sayId('phonics.blendFinishDrag');
       }
     };
-    track.addEventListener('pointerup', endSweep, { signal });
-    track.addEventListener('pointercancel', endSweep, { signal });
+    track.addEventListener('pointerup', (ev) => endSweep(ev, false), { signal });
+    track.addEventListener('pointercancel', (ev) => endSweep(ev, true), { signal });
+    track.addEventListener('lostpointercapture', (ev) => endSweep(ev, true), { signal });
 
     track.addEventListener(
       'keydown',
@@ -557,7 +562,7 @@ function renderBlend(stage: HTMLElement, signal: AbortSignal): void {
 
     main.append(hero, boxesRow, track, actions);
     resetSweep();
-    audio.sayText(`Blend it! ${w.hint} Tap each sound!`, 'listening');
+    audio.sayId('phonics.blend');
   };
 
   drawRound();
@@ -813,9 +818,14 @@ function renderTrace(stage: HTMLElement, signal: AbortSignal): void {
       if (mode === 'word') {
         wordIdx++;
         if (wordIdx < curWord.length) {
+          const nextCh = curWord[wordIdx];
+          const nextLesson = PHONICS_LETTERS[nextCh.toLowerCase()];
           wordLine.textContent = `${curWord}  ·  letter ${wordIdx + 1} of ${curWord.length}`;
-          tracer.setLetter(curWord[wordIdx]);
-          audio.sayText(`${PHONICS_LETTERS[curWord[wordIdx].toLowerCase()]?.say ?? curWord[wordIdx]}!`, 'happy');
+          tracer.setLetter(nextCh);
+          audio.sayText(
+            nextLesson ? `Next is ${nextCh.toUpperCase()}! ${nextLesson.say}!` : `Next is ${nextCh}!`,
+            'happy',
+          );
           return;
         }
         audio.celebrateChime();

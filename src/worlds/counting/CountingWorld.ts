@@ -379,6 +379,8 @@ function renderCountMode(stage: HTMLElement, startGive: boolean, signal: AbortSi
         tray.appendChild(el);
       }
 
+      const targetLabel = target === 1 ? type.singular : type.plural;
+
       doneBtn.addEventListener('click', () => {
         if (done) return;
         popElement(doneBtn);
@@ -390,12 +392,12 @@ function renderCountMode(stage: HTMLElement, startGive: boolean, signal: AbortSi
           burstElement(basket, 20);
           doneBtn.hidden = true;
           nextBtn.hidden = false;
-          audio.sayText(`Yum! Exactly ${target} ${type.plural}! Thank you!`, 'happy');
+          audio.sayText(`Yum! Exactly ${target} ${targetLabel}! Thank you!`, 'happy');
         } else {
           if (!recorded) { storage.recordSkill(skill, false); recorded = true; }
           audio.tryChime();
           if (!placedEls.length) {
-            audio.sayText(`My basket is empty! Give me ${target} ${type.plural}!`, 'try-again');
+            audio.sayText(`My basket is empty! Give me ${target} ${targetLabel}!`, 'try-again');
             return;
           }
           const diff = target - given;
@@ -411,7 +413,7 @@ function renderCountMode(stage: HTMLElement, startGive: boolean, signal: AbortSi
       }, { signal: sSig });
 
       nextBtn.addEventListener('click', () => { popElement(nextBtn); runSub(); }, { signal: sSig });
-      audio.sayText(`I want ${target} ${type.plural}! Drag or tap them into my basket, then tap Done!`, 'waving');
+      audio.sayText(`I want ${target} ${targetLabel}! Drag or tap them into my basket, then tap Done!`, 'waving');
     }
   };
 
@@ -873,11 +875,51 @@ function renderHopMode(stage: HTMLElement, startCompare: boolean, signal: AbortS
 
       // Pointer-captured Bofur drag across stepping stones
       let dragPid: number | null = null;
+      let dragPointerType = 'mouse';
+
+      const findNearestStone = (
+        clientX: number,
+        clientY: number,
+        extraPad: number,
+      ): { el: HTMLButtonElement; num: number } | null => {
+        const pad = 22 + extraPad;
+        let bestStrict: { el: HTMLButtonElement; num: number } | null = null;
+        let bestStrictDist2 = Infinity;
+        let bestPadded: { el: HTMLButtonElement; num: number } | null = null;
+        let bestPaddedDist2 = Infinity;
+
+        for (let idx = 0; idx < stones.length; idx++) {
+          const st = stones[idx];
+          const r = st.getBoundingClientRect();
+          const cx = (r.left + r.right) / 2;
+          const cy = (r.top + r.bottom) / 2;
+          const d2 = (clientX - cx) * (clientX - cx) + (clientY - cy) * (clientY - cy);
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            if (d2 < bestStrictDist2) {
+              bestStrictDist2 = d2;
+              bestStrict = { el: st, num: idx + 1 };
+            }
+          } else if (
+            clientX >= r.left - pad &&
+            clientX <= r.right + pad &&
+            clientY >= r.top - pad &&
+            clientY <= r.bottom + pad
+          ) {
+            if (d2 < bestPaddedDist2) {
+              bestPaddedDist2 = d2;
+              bestPadded = { el: st, num: idx + 1 };
+            }
+          }
+        }
+        return bestStrict ?? bestPadded;
+      };
+
       bofur.addEventListener('pointerdown', (ev: PointerEvent) => {
         if (done || dragPid !== null) return;
         ev.preventDefault();
         audio.ensureAudio();
         dragPid = ev.pointerId;
+        dragPointerType = ev.pointerType;
         bofur.classList.add('is-dragging');
         try { bofur.setPointerCapture(ev.pointerId); } catch { /* ignore */ }
       }, { signal: sSig });
@@ -885,13 +927,13 @@ function renderHopMode(stage: HTMLElement, startCompare: boolean, signal: AbortS
       bofur.addEventListener('pointermove', (ev: PointerEvent) => {
         if (ev.pointerId !== dragPid) return;
         ev.preventDefault();
+        const isTouch = dragPointerType === 'touch';
+        const liftY = isTouch ? 18 : 0;
         const pr = path.getBoundingClientRect();
         bofur.style.left = `${ev.clientX - pr.left - bofur.offsetWidth / 2}px`;
-        bofur.style.top = `${ev.clientY - pr.top - bofur.offsetHeight / 2}px`;
-        stones.forEach((st) => {
-          const r = st.getBoundingClientRect();
-          st.classList.toggle('is-over', ev.clientX >= r.left - 14 && ev.clientX <= r.right + 14 && ev.clientY >= r.top - 14 && ev.clientY <= r.bottom + 14);
-        });
+        bofur.style.top = `${ev.clientY - liftY - pr.top - bofur.offsetHeight / 2}px`;
+        const hit = findNearestStone(ev.clientX, ev.clientY - (isTouch ? 10 : 0), isTouch ? 6 : 0);
+        stones.forEach((st) => st.classList.toggle('is-over', hit?.el === st));
       }, { signal: sSig });
 
       const finishBofurDrag = (ev: PointerEvent, cancelled: boolean) => {
@@ -899,30 +941,27 @@ function renderHopMode(stage: HTMLElement, startCompare: boolean, signal: AbortS
         try { if (bofur.hasPointerCapture(ev.pointerId)) bofur.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
         dragPid = null;
         bofur.classList.remove('is-dragging');
-        let hit: { el: HTMLButtonElement; num: number } | null = null;
-        stones.forEach((st, idx) => {
-          st.classList.remove('is-over');
-          const r = st.getBoundingClientRect();
-          if (!cancelled && ev.clientX >= r.left - 14 && ev.clientX <= r.right + 14 && ev.clientY >= r.top - 14 && ev.clientY <= r.bottom + 14) {
-            hit = { el: st, num: idx + 1 };
-          }
-        });
-        if (hit && (hit as { el: HTMLButtonElement; num: number }).num !== at) {
-          onStonePick((hit as { el: HTMLButtonElement; num: number }).el, (hit as { el: HTMLButtonElement; num: number }).num);
+        stones.forEach((st) => st.classList.remove('is-over'));
+        const isTouch = dragPointerType === 'touch';
+        const hit = cancelled ? null : findNearestStone(ev.clientX, ev.clientY - (isTouch ? 10 : 0), isTouch ? 6 : 0);
+        if (hit && hit.num !== at) {
+          onStonePick(hit.el, hit.num);
         } else {
           moveBofurTo(at);
         }
       };
       bofur.addEventListener('pointerup', (ev) => finishBofurDrag(ev, false), { signal: sSig });
       bofur.addEventListener('pointercancel', (ev) => finishBofurDrag(ev, true), { signal: sSig });
+      bofur.addEventListener('lostpointercapture', (ev) => finishBofurDrag(ev, true), { signal: sSig });
       window.addEventListener('resize', () => moveBofurTo(at), { signal: sSig });
 
       body.append(path, nextRow);
       requestAnimationFrame(() => moveBofurTo(start));
+      const stoneWord = hops === 1 ? 'stone' : 'stones';
       audio.sayText(
         backward
-          ? `Start on ${start} and hop backward ${hops}! Where do we land?`
-          : `Start on ${start} and hop ${hops} more! Where do we land?`,
+          ? `Start on ${start} and hop back ${hops} ${stoneWord}! Where do we land?`
+          : `Start on ${start} and hop forward ${hops} ${stoneWord}! Where do we land?`,
         'listening',
       );
     } else {

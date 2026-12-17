@@ -262,6 +262,7 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
     tray.innerHTML = '';
 
     const NS = 'http://www.w3.org/2000/svg';
+    const orbitCircles: Record<string, SVGCircleElement> = {};
     buildSet.forEach((id) => {
       const p = planetById(id)!;
       const c = document.createElementNS(NS, 'circle');
@@ -273,6 +274,7 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
       c.setAttribute('stroke-width', '3');
       c.setAttribute('stroke-dasharray', '10 12');
       svg.appendChild(c);
+      orbitCircles[id] = c;
 
       if (storage.guidesOn('planet_order_8')) {
         const g = document.createElement('div');
@@ -284,6 +286,50 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
         ghostLayer.appendChild(g);
       }
     });
+
+    const clearOrbitHover = () => {
+      for (const c of Object.values(orbitCircles)) {
+        c.setAttribute('stroke', 'rgba(255,246,229,0.5)');
+        c.setAttribute('stroke-width', '3');
+        c.setAttribute('stroke-dasharray', '10 12');
+      }
+      placedLayer.querySelector<HTMLElement>('.moon-ring-hint')?.classList.remove('is-over');
+    };
+
+    const previewHover = (id: string, clientX: number, clientY: number) => {
+      clearOrbitHover();
+      const r = orrery.getBoundingClientRect();
+      if (clientX < r.left - 34 || clientX > r.right + 34 || clientY < r.top - 34 || clientY > r.bottom + 34) return;
+      const dx = ((clientX - r.left) * BOX) / Math.max(1, r.width);
+      const dy = ((clientY - r.top) * BOX) / Math.max(1, r.height);
+
+      if (id === 'moon') {
+        if (!placedMap.earth) return;
+        const ep = earthPos ?? orbitPos(planetById('earth')!);
+        if (Math.hypot(dx - ep.x, dy - ep.y) < 115) {
+          placedLayer.querySelector<HTMLElement>('.moon-ring-hint')?.classList.add('is-over');
+        }
+        return;
+      }
+
+      const dist = Math.hypot(dx - C, dy - C);
+      let nearestId: string | null = null;
+      let nearestDiff = Infinity;
+      for (const oid of buildSet) {
+        if (placedMap[oid]) continue;
+        const op = planetById(oid)!;
+        const diff = Math.abs(dist - op.orbitR);
+        if (diff < nearestDiff) { nearestDiff = diff; nearestId = oid; }
+      }
+      if (nearestId && nearestDiff <= 54) {
+        const ring = orbitCircles[nearestId];
+        if (ring) {
+          ring.setAttribute('stroke', '#FFC93C');
+          ring.setAttribute('stroke-width', '6');
+          ring.removeAttribute('stroke-dasharray');
+        }
+      }
+    };
 
     const checkDone = () => {
       if (Object.keys(placedMap).length < buildSet.length) return;
@@ -356,7 +402,7 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
       if (id === 'moon') {
         if (!placedMap.earth) { moonMistakes++; audio.tryChime(); audio.sayId('space.buildMoonFirst'); return; }
         const ep = earthPos ?? orbitPos(planetById('earth')!);
-        if (Math.hypot(dx - ep.x, dy - ep.y) < 105) placeMoon();
+        if (Math.hypot(dx - ep.x, dy - ep.y) < 115) placeMoon();
         else { moonMistakes++; audio.tryChime(); audio.sayId('space.buildMoonClose'); }
         return;
       }
@@ -372,8 +418,8 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
         const diff = Math.abs(dist - op.orbitR);
         if (diff < nearestDiff) { nearestDiff = diff; nearestId = oid; }
       }
-      // Generous normalized snap tolerance
-      if (nearestId === id && Math.abs(dist - p.orbitR) <= 50) {
+      // Generous normalized snap tolerance (54 design units on nearest unplaced ring)
+      if (nearestId === id && Math.abs(dist - p.orbitR) <= 54) {
         placePlanet(p);
         return;
       }
@@ -400,7 +446,7 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
         tray.querySelectorAll('.tray-planet').forEach((x) => x.classList.toggle('is-selected', x === b && selected === id));
         popElement(b);
         audio.happyChime();
-        audio.sayText(isMoon ? 'The Moon! It orbits Earth!' : `${name}! ${p!.fact}`, 'listening');
+        audio.sayText(isMoon ? 'The Moon! It orbits Earth!' : p!.fact, 'listening');
       }, { signal: rSig });
 
       attachGhostDrag({
@@ -411,7 +457,9 @@ function renderBuild(stage: HTMLElement, signal: AbortSignal): void {
           g.innerHTML = `<img src="${src}" alt="">`;
           return g;
         },
-        onDrop: (x, y) => attemptPlace(id, x, y),
+        onMove: (x, y) => previewHover(id, x, y),
+        onCancel: clearOrbitHover,
+        onDrop: (x, y) => { clearOrbitHover(); attemptPlace(id, x, y); },
         signal: rSig,
       });
 
@@ -565,24 +613,38 @@ function renderSpin(stage: HTMLElement, signal: AbortSignal): void {
     updateVisual(false);
   }, { signal });
 
-  const endEarthDrag = (ev: PointerEvent) => {
+  const endEarthDrag = (ev: PointerEvent, cancelled: boolean) => {
     if (ev.pointerId !== dragPid) return;
+    try { if (earthWrap.hasPointerCapture(ev.pointerId)) earthWrap.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
     dragPid = null;
-    releaseCheck();
+    if (!cancelled) releaseCheck();
   };
-  earthWrap.addEventListener('pointerup', endEarthDrag, { signal });
-  earthWrap.addEventListener('pointercancel', endEarthDrag, { signal });
+  earthWrap.addEventListener('pointerup', (ev) => endEarthDrag(ev, false), { signal });
+  earthWrap.addEventListener('pointercancel', (ev) => endEarthDrag(ev, true), { signal });
+  earthWrap.addEventListener('lostpointercapture', (ev) => endEarthDrag(ev, true), { signal });
 
+  let holdPid: number | null = null;
   holdBtn.addEventListener('pointerdown', (ev: PointerEvent) => {
+    if (holdPid !== null) return;
     audio.ensureAudio();
     ev.preventDefault();
+    holdPid = ev.pointerId;
     holding = true;
     popElement(holdBtn);
     try { holdBtn.setPointerCapture(ev.pointerId); } catch { /* ignore */ }
   }, { signal });
-  const endHold = () => { if (holding) { holding = false; releaseCheck(); } };
-  holdBtn.addEventListener('pointerup', endHold, { signal });
-  holdBtn.addEventListener('pointercancel', endHold, { signal });
+  const endHold = (ev: PointerEvent, cancelled: boolean) => {
+    if (ev.pointerId !== holdPid) return;
+    try { if (holdBtn.hasPointerCapture(ev.pointerId)) holdBtn.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
+    holdPid = null;
+    if (holding) {
+      holding = false;
+      if (!cancelled) releaseCheck();
+    }
+  };
+  holdBtn.addEventListener('pointerup', (ev) => endHold(ev, false), { signal });
+  holdBtn.addEventListener('pointercancel', (ev) => endHold(ev, true), { signal });
+  holdBtn.addEventListener('lostpointercapture', (ev) => endHold(ev, true), { signal });
 
   const frame = (ts: number) => {
     if (signal.aborted) return;
@@ -768,7 +830,7 @@ function renderSort(stage: HTMLElement, startSize: boolean, signal: AbortSignal)
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'big-planet'; b.setAttribute('aria-label', p.name);
         b.innerHTML = `<img src="${getAsset(p.assetId).path}" alt="${p.name}">`;
-        b.addEventListener('click', () => { if (!isClickSuppressed()) { popElement(b); audio.sayText(`${p.name}! ${p.fact}`, 'listening'); } }, { signal: sSig });
+        b.addEventListener('click', () => { if (!isClickSuppressed()) { popElement(b); audio.sayText(p.fact, 'listening'); } }, { signal: sSig });
         attachGhostDrag({
           handle: b,
           createGhost: () => {
@@ -856,7 +918,7 @@ function renderSort(stage: HTMLElement, startSize: boolean, signal: AbortSignal)
                 winWithTreasure(
                   orderMode
                     ? `You lined them up: ${sorted[0].name}, ${sorted[1].name}, and big ${sorted[2].name}!`
-                    : `Yes! ${p.name}! ${p.fact}`,
+                    : `Yes! ${p.fact}`,
                 ),
                 'happy',
               );
@@ -1020,7 +1082,13 @@ function renderWatch(stage: HTMLElement, startSpotter: boolean, signal: AbortSig
             } else {
               mistakes++;
               wobbleElement(b);
-              audio.gentleTry(`That’s a ${kind.name.toLowerCase()}! ${target.clue}`);
+              const label =
+                kind.id === 'planet-earth'
+                  ? 'Earth'
+                  : kind.id === 'asteroid'
+                    ? 'an asteroid'
+                    : `a ${kind.name.toLowerCase()}`;
+              audio.gentleTry(`That’s ${label}! ${target.clue}`);
             }
           }, { signal: sSig });
           field.appendChild(b);
@@ -1169,7 +1237,8 @@ function renderStation(stage: HTMLElement, signal: AbortSignal): void {
 
       el.addEventListener('pointermove', (ev: PointerEvent) => {
         if (ev.pointerId !== pid) return;
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) moved = true;
+        ev.preventDefault();
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 12) moved = true;
         if (!moved) return;
         const r = scene.getBoundingClientRect();
         p.x = Math.min(95, Math.max(5, ((ev.clientX - r.left) / r.width) * 100));
@@ -1178,9 +1247,14 @@ function renderStation(stage: HTMLElement, signal: AbortSignal): void {
         el.style.top = `${p.y}%`;
       }, { signal: rSig });
 
-      const finish = (ev: PointerEvent) => {
+      const finish = (ev: PointerEvent, cancelled: boolean) => {
         if (ev.pointerId !== pid) return;
+        try { if (el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId); } catch { /* ignore */ }
         pid = null;
+        if (cancelled) {
+          storage.save();
+          return;
+        }
         if (!moved) {
           st.placed.splice(idx, 1);
           storage.save();
@@ -1191,8 +1265,9 @@ function renderStation(stage: HTMLElement, signal: AbortSignal): void {
           storage.save();
         }
       };
-      el.addEventListener('pointerup', finish, { signal: rSig });
-      el.addEventListener('pointercancel', () => { pid = null; }, { signal: rSig });
+      el.addEventListener('pointerup', (ev) => finish(ev, false), { signal: rSig });
+      el.addEventListener('pointercancel', (ev) => finish(ev, true), { signal: rSig });
+      el.addEventListener('lostpointercapture', (ev) => finish(ev, true), { signal: rSig });
       scene.appendChild(el);
     });
 

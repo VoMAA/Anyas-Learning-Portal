@@ -9,14 +9,14 @@
  */
 
 export interface DropTarget {
-  el: HTMLElement;
+  el: Element;
   pad?: number;
   id?: string;
 }
 
 export interface GhostDragOptions {
   /** Element the user presses to begin dragging */
-  handle: HTMLElement;
+  handle: HTMLElement | SVGElement;
   /** Optional guard returning false to disallow dragging right now */
   canDrag?: () => boolean;
   /** Build the floating ghost element once drag threshold is exceeded */
@@ -27,10 +27,12 @@ export interface GhostDragOptions {
   threshold?: number;
   /** CSS class toggled on hovered drop targets (default 'is-over') */
   overClass?: string;
-  /** Called during active drag */
+  /** Called during active drag (clientY already accounts for gentle touch lift) */
   onMove?: (clientX: number, clientY: number, hit: DropTarget | null) => void;
   /** Called on drop (pointerup after drag started) */
   onDrop: (clientX: number, clientY: number, hit: DropTarget | null) => void;
+  /** Called when an active drag is cancelled or interrupted by the OS */
+  onCancel?: () => void;
   /** Optional AbortSignal to detach listeners cleanly when a screen unmounts */
   signal?: AbortSignal;
 }
@@ -45,24 +47,51 @@ export function suppressClicksFor(ms = 260): void {
   globalSuppressClickUntil = Math.max(globalSuppressClickUntil, Date.now() + ms);
 }
 
+/**
+ * Nearest-center hit-test across padded drop targets.
+ * Strict inside-rect hits always beat padded edge hits so adjacent slots never steal drops.
+ */
 export function hitTestTargets(
   clientX: number,
   clientY: number,
   targets: DropTarget[],
+  extraPad = 0,
 ): DropTarget | null {
+  let bestStrict: DropTarget | null = null;
+  let bestStrictDist2 = Infinity;
+  let bestPadded: DropTarget | null = null;
+  let bestPaddedDist2 = Infinity;
+
   for (const t of targets) {
-    const pad = t.pad ?? 16;
+    const pad = (t.pad ?? 16) + extraPad;
     const r = t.el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+
+    const cx = (r.left + r.right) / 2;
+    const cy = (r.top + r.bottom) / 2;
+    const d2 = (clientX - cx) * (clientX - cx) + (clientY - cy) * (clientY - cy);
+
+    if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+      if (d2 < bestStrictDist2) {
+        bestStrictDist2 = d2;
+        bestStrict = t;
+      }
+      continue;
+    }
+
     if (
       clientX >= r.left - pad &&
       clientX <= r.right + pad &&
       clientY >= r.top - pad &&
       clientY <= r.bottom + pad
     ) {
-      return t;
+      if (d2 < bestPaddedDist2) {
+        bestPaddedDist2 = d2;
+        bestPadded = t;
+      }
     }
   }
-  return null;
+  return bestStrict ?? bestPadded;
 }
 
 export function attachGhostDrag(opts: GhostDragOptions): () => void {
@@ -74,6 +103,7 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
     : controller.signal;
 
   let activePointerId: number | null = null;
+  let activePointerType = 'mouse';
   let startX = 0;
   let startY = 0;
   let ghost: HTMLElement | null = null;
@@ -96,18 +126,31 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
 
   signal.addEventListener('abort', cleanup);
 
+  const liftedPoint = (ev: PointerEvent) => {
+    const isTouch = activePointerType === 'touch';
+    return {
+      visualX: ev.clientX,
+      visualY: Math.max(0, ev.clientY - (isTouch ? 24 : 0)),
+      hitX: ev.clientX,
+      hitY: Math.max(0, ev.clientY - (isTouch ? 12 : 0)),
+      extraPad: isTouch ? 8 : 0,
+    };
+  };
+
   opts.handle.addEventListener(
     'pointerdown',
-    (ev: PointerEvent) => {
-      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    (ev: Event) => {
+      const pe = ev as PointerEvent;
+      if (pe.button !== 0 && pe.pointerType === 'mouse') return;
       if (activePointerId !== null) return;
       if (opts.canDrag && !opts.canDrag()) return;
 
-      activePointerId = ev.pointerId;
-      startX = ev.clientX;
-      startY = ev.clientY;
+      activePointerId = pe.pointerId;
+      activePointerType = pe.pointerType;
+      startX = pe.clientX;
+      startY = pe.clientY;
       try {
-        opts.handle.setPointerCapture(ev.pointerId);
+        opts.handle.setPointerCapture(pe.pointerId);
       } catch {
         // ignore synthetic events
       }
@@ -117,9 +160,10 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
 
   opts.handle.addEventListener(
     'pointermove',
-    (ev: PointerEvent) => {
-      if (ev.pointerId !== activePointerId) return;
-      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+    (ev: Event) => {
+      const pe = ev as PointerEvent;
+      if (pe.pointerId !== activePointerId) return;
+      const dist = Math.hypot(pe.clientX - startX, pe.clientY - startY);
       if (!ghost && dist > threshold) {
         ghost = opts.createGhost();
         ghost.classList.add('drag-ghost');
@@ -127,49 +171,58 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
         opts.handle.style.opacity = '0.35';
       }
       if (!ghost) return;
-      ev.preventDefault();
-      ghost.style.left = `${ev.clientX}px`;
-      ghost.style.top = `${ev.clientY}px`;
+      pe.preventDefault();
+      const pt = liftedPoint(pe);
+      ghost.style.left = `${pt.visualX}px`;
+      ghost.style.top = `${pt.visualY}px`;
 
       clearHighlights();
       const targets = opts.getDropTargets ? opts.getDropTargets() : [];
       lastTargets = targets;
-      const hit = hitTestTargets(ev.clientX, ev.clientY, targets);
+      const hit = hitTestTargets(pt.hitX, pt.hitY, targets, pt.extraPad);
       if (hit) hit.el.classList.add(overClass);
-      opts.onMove?.(ev.clientX, ev.clientY, hit);
+      opts.onMove?.(pt.hitX, pt.hitY, hit);
     },
     { signal },
   );
 
-  const finish = (ev: PointerEvent, cancelled: boolean) => {
-    if (ev.pointerId !== activePointerId) return;
+  const finish = (pe: PointerEvent, cancelled: boolean) => {
+    if (pe.pointerId !== activePointerId) return;
     try {
-      if (opts.handle.hasPointerCapture(ev.pointerId)) {
-        opts.handle.releasePointerCapture(ev.pointerId);
+      if (opts.handle.hasPointerCapture(pe.pointerId)) {
+        opts.handle.releasePointerCapture(pe.pointerId);
       }
     } catch {
       // ignore
     }
     const wasDragging = ghost !== null;
+    const pt = liftedPoint(pe);
     const targets = opts.getDropTargets ? opts.getDropTargets() : [];
-    const hit = wasDragging && !cancelled ? hitTestTargets(ev.clientX, ev.clientY, targets) : null;
+    const hit = wasDragging && !cancelled ? hitTestTargets(pt.hitX, pt.hitY, targets, pt.extraPad) : null;
     cleanup();
 
     if (wasDragging) {
       suppressClicksFor(280);
-      if (!cancelled) {
-        opts.onDrop(ev.clientX, ev.clientY, hit);
+      if (cancelled) {
+        opts.onCancel?.();
+      } else {
+        opts.onDrop(pt.hitX, pt.hitY, hit);
       }
     }
   };
 
-  opts.handle.addEventListener('pointerup', (ev) => finish(ev, false), { signal });
-  opts.handle.addEventListener('pointercancel', (ev) => finish(ev, true), { signal });
+  opts.handle.addEventListener('pointerup', (ev) => finish(ev as PointerEvent, false), { signal });
+  opts.handle.addEventListener('pointercancel', (ev) => finish(ev as PointerEvent, true), { signal });
   opts.handle.addEventListener(
     'lostpointercapture',
     (ev) => {
-      if (ev.pointerId === activePointerId && ghost !== null) {
-        cleanup();
+      const pe = ev as PointerEvent;
+      if (pe.pointerId !== activePointerId) return;
+      const wasDragging = ghost !== null;
+      cleanup();
+      if (wasDragging) {
+        suppressClicksFor(220);
+        opts.onCancel?.();
       }
     },
     { signal },

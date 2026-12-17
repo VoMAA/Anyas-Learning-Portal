@@ -47,8 +47,8 @@ export const BOFUR_LINES = {
   'home.rocketTap': line('home.rocketTap', 'Zoom! Blast off into the Learniverse!', 'happy'),
   'home.moonTap': line('home.moonTap', 'Twinkle, twinkle! The smiling moon says hello!', 'waving'),
   'audio.on': line('audio.on', 'Sound is on! Now you can hear me!', 'happy'),
-  'audio.off': line('audio.off', 'Quiet mode! Tap Sound Off whenever you want my voice back.', 'idle'),
-  'grownups.enter': line('grownups.enter', 'Grown-ups corner! Check progress or change settings.', 'idle'),
+  'audio.off': line('audio.off', 'Quiet mode! Tap the speaker button whenever you want my voice back.', 'idle'),
+  'grownups.enter': line('grownups.enter', 'Grown-ups corner! Adjust comfort settings or check progress.', 'idle'),
   'grownups.copied': line('grownups.copied', 'Progress copied! Ready to share with a teacher or parent.', 'happy'),
   'grownups.resetDone': line('grownups.resetDone', 'All fresh! Ready for a brand-new space adventure!', 'waving'),
 
@@ -123,7 +123,7 @@ export const BOFUR_LINES = {
   'colours.drawUndoEmpty': line('colours.drawUndoEmpty', 'Nothing to undo yet!', 'idle'),
   'colours.drawUndo': line('colours.drawUndo', 'Undone!', 'idle'),
   'colours.drawClear': line('colours.drawClear', 'All clean! Ready to colour again!', 'waving'),
-  'colours.drawSaved': line('colours.drawSaved', 'Picture saved! Show a grown-up your artwork!', 'happy'),
+  'colours.drawSaved': line('colours.drawSaved', 'Woof-hoo! Saved right onto your Art Shelf!', 'happy'),
   'colours.drawSaveFail': line('colours.drawSaveFail', 'Your picture is still right here on screen!', 'try-again'),
   'colours.rgb': line('colours.rgb', 'Slide Red, Green, and Blue to mix glowing light!', 'listening'),
 
@@ -152,7 +152,7 @@ export const BOFUR_LINES = {
   // ---- Memory (New Playable World) ----
   'memory.hub': line('memory.hub', 'Woof! Flip the star cards and find matching pairs!', 'waving'),
   'memory.bofurTap': line('memory.bofurTap', 'I’m Bofur! Pick a card deck and test your space memory!', 'happy'),
-  'memory.start': line('memory.start', 'Tap two star cards to look for a match!', 'listening'),
+  'memory.start': line('memory.start', 'Tap two star cards to find a match!', 'listening'),
   'memory.firstFlip': line('memory.firstFlip', 'Ooh! Now flip another card to find its twin!', 'thinking'),
   'memory.match': line('memory.match', 'Woof-hoo! You found a matching pair!', 'happy'),
   'memory.mismatch': line('memory.mismatch', 'Good look! Remember where those hide and try again!', 'try-again'),

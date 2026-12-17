@@ -12,6 +12,8 @@ import {
 import { mixPaints, nearestColourName, PAINTS } from '../src/data/coloursData';
 import { evaluateStrokeStats, guideCells } from '../src/worlds/phonics/Tracer';
 import { parseHash, formatRoute } from '../src/core/router';
+import { hitTestTargets, type DropTarget } from '../src/core/drag';
+import { normalizeSpokenText } from '../src/core/audio';
 import { sanitizeTraceName, storage } from '../src/core/storage';
 import { numberToWords } from '../src/core/utils';
 import { makeMultiplicationGate } from '../src/ui/TopBar';
@@ -197,6 +199,67 @@ describe('Asset Registry & Bofur Voice Catalog', () => {
       expect(line.id).toBe(id);
       expect(line.text.trim().length).toBeGreaterThan(0);
       expect(line.audioPath).toMatch(/^assets\/audio\/bofur\/.+\.ogg$/);
+    }
+  });
+});
+
+describe('Touch-First Drag Hit-Testing (Pass 1)', () => {
+  const mockTarget = (id: string, left: number, top: number, right: number, bottom: number, pad = 16): DropTarget => ({
+    id,
+    pad,
+    el: {
+      getBoundingClientRect: () => ({
+        left,
+        top,
+        right,
+        bottom,
+        width: right - left,
+        height: bottom - top,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }),
+    } as unknown as Element,
+  });
+
+  it('prefers strict inside-rect hits over padded neighbours', () => {
+    const leftBin = mockTarget('left', 0, 0, 100, 100, 24);
+    const rightBin = mockTarget('right', 108, 0, 208, 100, 24);
+    // Point at x=112 is strictly inside rightBin (108..208) AND inside leftBin's padded edge (<=124)
+    expect(hitTestTargets(112, 50, [leftBin, rightBin])?.id).toBe('right');
+  });
+
+  it('picks nearest center when overlapping padded edges', () => {
+    const binA = mockTarget('a', 0, 0, 100, 100, 24);
+    const binB = mockTarget('b', 120, 0, 220, 100, 24);
+    // Point at x=114 is in the 20px gap, padded by both, closer to binB (center 170 vs 50)
+    expect(hitTestTargets(114, 50, [binA, binB])?.id).toBe('b');
+    // Point at x=106 is closer to binA
+    expect(hitTestTargets(106, 50, [binA, binB])?.id).toBe('a');
+  });
+
+  it('ignores hidden zero-size targets and honours touch extraPad', () => {
+    const hidden = mockTarget('hidden', 50, 50, 50, 50, 30);
+    const visible = mockTarget('visible', 100, 100, 180, 180, 10);
+    expect(hitTestTargets(50, 50, [hidden, visible])).toBeNull();
+    // 15px outside visible rect misses mouse (pad=10) but hits touch (pad=10 + extraPad=8)
+    expect(hitTestTargets(85, 140, [visible], 0)).toBeNull();
+    expect(hitTestTargets(85, 140, [visible], 8)?.id).toBe('visible');
+  });
+});
+
+describe('Bofur Voice & Clarity (Pass 2)', () => {
+  it('normalizes standalone Z/z to zee and +N to plus N without altering normal words', () => {
+    expect(normalizeSpokenText('Big Z and little z!')).toBe('Big zee and little zee!');
+    expect(normalizeSpokenText('This is the letter Z!')).toBe('This is the Letter zee!');
+    expect(normalizeSpokenText('zzz, as in zebra!')).toBe('zzz, as in zebra!');
+    expect(normalizeSpokenText('Tap +1, +10, or +100!')).toBe('Tap plus 1, plus 10, or plus 100!');
+  });
+
+  it('keeps every BOFUR_LINES entry warm, non-punitive, legacy-free, and Canadian-spelled', () => {
+    const banned = /\b(anya|wrong|incorrect|fail|failed|bad|error|todo|coming soon|color|colors|favorite|cozy|gray)\b/i;
+    for (const [id, entry] of Object.entries(BOFUR_LINES)) {
+      expect(banned.test(entry.text), `banned/legacy word in ${id}: "${entry.text}"`).toBe(false);
     }
   });
 });

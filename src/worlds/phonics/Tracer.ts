@@ -373,6 +373,7 @@ export function createTracer(
   const guide = document.createElement('canvas');
   const draw = document.createElement('canvas');
   const demoC = document.createElement('canvas');
+  guide.style.pointerEvents = 'none';
   demoC.style.pointerEvents = 'none';
   mount.append(guide, draw, demoC);
 
@@ -478,7 +479,7 @@ export function createTracer(
   /**
    * Forgiving touch corridor scaled dynamically to rendered CSS width so tracing
    * feels smooth on both 390px Android phones and 1280px tablets without cross-triggering
-   * neighbouring strokes, while strictly enforcing 85% coverage with no large gaps.
+   * neighbouring strokes, while enforcing 80% coverage (60% per zone) with no large gaps.
    */
   const computeHitRadius = (pointerType: string): number => {
     const rectW = Math.max(180, draw.getBoundingClientRect().width || 360);

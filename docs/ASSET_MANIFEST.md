@@ -397,8 +397,12 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 # PART D — Bonus Polish Wave: Space Hub Icons (6) & Colours Storybook Props (6)
 
 > Added after live review so **Space Hub** has its own dedicated 6 storybook illustrations (matching Phonics, Counting, Colours, Shapes, and Memory 1-to-1) and **Colours** gets custom smiling storybook props inside Mix Paints, Rainbow, and Draw & Colour.
-> - **Wave 5 (10 images):** `play-store-feature`, `android-splash`, all 6 `hub-space-*` icons, `colours-mix-cauldron`, `colours-rainbow-cloud`
-> - **Wave 6 (4 images):** `colours-tool-fill`, `colours-tool-brush`, `colours-tool-crayon`, `colours-tool-eraser`
+> - **Quota Maximization Rule (Mandatory):** During every art wave, never stop at a guessed batch cap (e.g. 10). Keep generating queued assets until `generate_image` actually returns `Quota exceeded`, then immediately cut out, ingest, inspect, sync Android, commit, push, and deploy everything produced in that window!
+> - **Remaining Queue (20 assets total, starting at next reset `4:20 PM Central` / `22:20 UTC`):**
+>   1. Core sprites & card back (3): `space-moon-half`, `space-moon-crescent`, `memory-card-back`
+>   2. Space Hub icons (6): `hub-space-{build,spin,detective,sort,watch,station}`
+>   3. Colours props & Draw tools (6): `colours-mix-cauldron`, `colours-rainbow-cloud`, `colours-tool-{fill,brush,crayon,eraser}`
+>   4. Google Play Store & Android launch PNGs (5): `play-store-icon`, `android-icon-foreground`, `android-icon-background`, `play-store-feature`, `android-splash`
 
 | Asset ID | Final Path | Size | Appears In | Description |
 |---|---|---|---|---|

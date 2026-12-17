@@ -21,11 +21,20 @@ export interface CvcWord {
   hint: string;
 }
 
-export const LESSON_ORDER: readonly string[] = [
+/** Familiar A–Z display order for visual letter grids & Grown-Ups board */
+export const ALPHABET_ORDER: readonly string[] = [
   'a', 'b', 'c', 'd', 'e', 'f',
   'g', 'h', 'i', 'j', 'k', 'l',
   'm', 'n', 'o', 'p', 'q', 'r', 's',
   't', 'u', 'v', 'w', 'x', 'y', 'z',
+];
+
+/** Science-of-Reading SATPIN teaching progression (unlocks sat/pat/tap/nap/pin after first 6 letters) */
+export const LESSON_ORDER: readonly string[] = [
+  's', 'a', 't', 'p', 'i', 'n',
+  'm', 'd', 'g', 'o', 'c', 'k',
+  'e', 'u', 'r', 'h', 'b', 'f',
+  'l', 'j', 'v', 'w', 'x', 'y', 'z', 'q',
 ];
 
 export const PHONICS_LETTERS: Record<string, LetterLesson> = {

@@ -136,7 +136,7 @@ export const BOFUR_LINES = {
   'shapes.detCircleWin': line('shapes.detCircleWin', 'Zero straight sides and zero corners — it’s a circle!', 'happy'),
   'shapes.sortCorners': line('shapes.sortCorners', 'Sort the shapes! 3 corners or 4 corners? Drag or tap!', 'listening'),
   'shapes.sortCurvy': line('shapes.sortCurvy', 'Sort the shapes! Straight sides or curvy side? Drag or tap!', 'listening'),
-  'shapes.sortWin': line('shapes.sortWin', 'Woof-hoo! Every shape is in its cozy home!', 'happy'),
+  'shapes.sortWin': line('shapes.sortWin', 'Woof-hoo! Every shape is in its cosy home!', 'happy'),
   'shapes.puzzleFits': line('shapes.puzzleFits', 'Click! That piece fits right in!', 'happy'),
   'shapes.puzzleWrongHole': line('shapes.puzzleWrongHole', 'That spot is a different shape. Look at the corners!', 'try-again'),
   'shapes.puzzleTurnHint': line('shapes.puzzleTurnHint', 'So close! Tap Turn It to spin the piece!', 'thinking'),

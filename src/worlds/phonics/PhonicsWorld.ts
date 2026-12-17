@@ -9,6 +9,7 @@ import { router } from '../../core/router';
 import { storage } from '../../core/storage';
 import { pick, sample, shuffle } from '../../core/utils';
 import {
+  ALPHABET_ORDER,
   DEFAULT_TRACE_WORDS,
   LESSON_ORDER,
   PHONICS_LETTERS,
@@ -82,7 +83,7 @@ export function mountPhonics(
       renderSounds(stage, signal);
       break;
     case 'letter':
-      renderLesson(stage, param && PHONICS_LETTERS[param.toLowerCase()] ? param.toLowerCase() : 'a', signal);
+      renderLesson(stage, param && PHONICS_LETTERS[param.toLowerCase()] ? param.toLowerCase() : 's', signal);
       break;
     case 'blend':
       renderBlend(stage, signal);
@@ -129,7 +130,7 @@ function renderSounds(stage: HTMLElement, signal: AbortSignal): void {
   grid.className = 'letter-grid';
   grid.setAttribute('aria-label', 'All letters');
 
-  LESSON_ORDER.forEach((ch, i) => {
+  ALPHABET_ORDER.forEach((ch, i) => {
     const L = PHONICS_LETTERS[ch];
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -171,7 +172,7 @@ function renderLesson(stage: HTMLElement, ch: string, signal: AbortSignal): void
   const planet = document.createElement('button');
   planet.type = 'button';
   planet.className = 'letter-planet';
-  planet.style.background = TILE_COLOURS[LESSON_ORDER.indexOf(ch) % TILE_COLOURS.length];
+  planet.style.background = TILE_COLOURS[ALPHABET_ORDER.indexOf(ch) % TILE_COLOURS.length];
   planet.textContent = `${ch.toUpperCase()}${ch}`;
   planet.setAttribute('aria-label', `Hear letter ${ch.toUpperCase()}`);
 
@@ -267,7 +268,7 @@ function renderLesson(stage: HTMLElement, ch: string, signal: AbortSignal): void
 
   const tracedMap: Record<string, boolean> = {};
   const tracer = createTracer(mount, meterFill, {
-    ratio: 0.7,
+    ratio: 0.85,
     crayon: '#FF6B6B',
     signal,
     onGlyphPass(glyph) {
@@ -792,7 +793,7 @@ function renderTrace(stage: HTMLElement, signal: AbortSignal): void {
   const tracedMap: Record<string, boolean> = {};
 
   const tracer = createTracer(mount, meterFill, {
-    ratio: 0.7,
+    ratio: 0.85,
     crayon: '#4ECDC4',
     signal,
     onGlyphPass(glyph) {
@@ -831,7 +832,7 @@ function renderTrace(stage: HTMLElement, signal: AbortSignal): void {
 
   const taught = storage.getPhonics().taught;
   const letterBtns: HTMLButtonElement[] = [];
-  LESSON_ORDER.forEach((ch) => {
+  ALPHABET_ORDER.forEach((ch) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `trace-letter-btn${ch === curLetter ? ' is-active' : ''}${taught.includes(ch) ? ' is-learned' : ''}`;

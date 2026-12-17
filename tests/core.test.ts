@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ASSETS, getPendingFlowAssets } from '../src/data/assets';
 import { BOFUR_LINES, POSE_ASSET_MAP, type BofurPose } from '../src/data/bofurVoice';
 import {
+  ALPHABET_ORDER,
   DEFAULT_TRACE_WORDS,
   LETTER_STROKES,
   LESSON_ORDER,
@@ -11,14 +12,17 @@ import {
 import { mixPaints, nearestColourName, PAINTS } from '../src/data/coloursData';
 import { evaluateStrokeStats, guideCells } from '../src/worlds/phonics/Tracer';
 import { parseHash, formatRoute } from '../src/core/router';
-import { sanitizeTraceName } from '../src/core/storage';
+import { sanitizeTraceName, storage } from '../src/core/storage';
 import { numberToWords } from '../src/core/utils';
+import { makeMultiplicationGate } from '../src/ui/TopBar';
 
 describe('Phonics & Tracing Data', () => {
-  it('defines all 26 phonics lessons in LESSON_ORDER', () => {
+  it('defines all 26 phonics lessons in SATPIN LESSON_ORDER and A–Z ALPHABET_ORDER', () => {
+    expect(ALPHABET_ORDER).toHaveLength(26);
+    expect(ALPHABET_ORDER.slice(0, 6)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
     expect(LESSON_ORDER).toHaveLength(26);
-    const unique = new Set(LESSON_ORDER);
-    expect(unique.size).toBe(26);
+    expect(LESSON_ORDER.slice(0, 6)).toEqual(['s', 'a', 't', 'p', 'i', 'n']);
+    expect(new Set(LESSON_ORDER).size).toBe(26);
     for (const ch of LESSON_ORDER) {
       expect(PHONICS_LETTERS[ch]).toBeDefined();
       expect(PHONICS_LETTERS[ch].word.length).toBeGreaterThan(0);
@@ -55,7 +59,7 @@ describe('Phonics & Tracing Data', () => {
     expect(PHONICS_WORDS.length).toBeGreaterThanOrEqual(40);
   });
 
-  it('evaluates full stroke coverage as complete and rejects partial traces', () => {
+  it('enforces 85% stroke coverage and rejects partial or gapped traces', () => {
     const strokes = guideCells('A');
     const first = strokes[0];
     const span = { start: 0, count: first.length, gi: 0 };
@@ -67,12 +71,14 @@ describe('Phonics & Tracing Data', () => {
     expect(fullStats.maxGap).toBe(0);
     expect(fullStats.done).toBe(true);
 
-    // Tracing only the top third fails coverage & done
-    const partialCovered = new Uint8Array(first.length);
-    for (let i = 0; i < Math.floor(first.length / 3); i++) partialCovered[i] = 1;
-    const partialStats = evaluateStrokeStats(span, first, partialCovered);
-    expect(partialStats.cov).toBeLessThan(0.5);
-    expect(partialStats.done).toBe(false);
+    // Tracing ~75% fails the bumped 85% requirement
+    const threeQuarters = new Uint8Array(first.length);
+    for (let i = 0; i < first.length; i++) {
+      if (i % 4 !== 3) threeQuarters[i] = 1;
+    }
+    const qStats = evaluateStrokeStats(span, first, threeQuarters);
+    expect(qStats.cov).toBeLessThan(0.85);
+    expect(qStats.done).toBe(false);
 
     // Leaving a >3-point gap in the middle rejects completion even with high overall coverage
     const gappedCovered = new Uint8Array(first.length).fill(1);
@@ -110,7 +116,7 @@ describe('RYB Paint Mixing (Gossett-Chen)', () => {
   });
 });
 
-describe('Router, Storage & Utilities', () => {
+describe('Router, Parental Gate, Storage & Utilities', () => {
   it('parses and formats SPA hash routes cleanly', () => {
     expect(parseHash('')).toEqual({ world: 'home', view: 'hub' });
     expect(parseHash('#home')).toEqual({ world: 'home', view: 'hub' });
@@ -120,8 +126,42 @@ describe('Router, Storage & Utilities', () => {
     expect(formatRoute({ world: 'counting', view: 'hop', param: 'compare' })).toBe('#counting/hop/compare');
   });
 
+  it('generates adult-level multiplication parental gate with 4 unique choices', () => {
+    for (let i = 0; i < 20; i++) {
+      const g = makeMultiplicationGate();
+      expect(g.a).toBeGreaterThanOrEqual(4);
+      expect(g.b).toBeGreaterThanOrEqual(4);
+      expect(g.answer).toBe(g.a * g.b);
+      expect(g.choices).toHaveLength(4);
+      expect(new Set(g.choices).size).toBe(4);
+      expect(g.choices).toContain(g.answer);
+    }
+  });
+
+  it('stores voice speed, calm mode, and caps offline My Art Shelf at 6 items', () => {
+    storage.setVoiceSpeed('normal');
+    expect(storage.getVoiceSpeed()).toBe('normal');
+    storage.setVoiceSpeed('slow');
+    expect(storage.getVoiceSpeed()).toBe('slow');
+
+    storage.setCalmMode(true);
+    expect(storage.getCalmMode()).toBe(true);
+    storage.setCalmMode(false);
+    expect(storage.getCalmMode()).toBe(false);
+
+    for (let i = 1; i <= 8; i++) {
+      storage.saveArtwork(`data:image/jpeg;base64,test${i}`, `Drawing ${i}`);
+    }
+    const shelf = storage.getArtShelf();
+    expect(shelf).toHaveLength(6);
+    expect(shelf[0].title).toBe('Drawing 8');
+    storage.deleteArtwork(shelf[0].id);
+    expect(storage.getArtShelf()).toHaveLength(5);
+    storage.resetAllProgress();
+  });
+
   it('sanitizes optional custom trace names safely', () => {
-    expect(sanitizeTraceName('  anya! 123 ')).toBe('Anya');
+    expect(sanitizeTraceName('  sam! 123 ')).toBe('Sam');
     expect(sanitizeTraceName('bofur-the-super-pup')).toBe('Bofurthesu');
     expect(sanitizeTraceName('12345')).toBe('');
   });

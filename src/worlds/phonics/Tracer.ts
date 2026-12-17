@@ -115,8 +115,8 @@ export function evaluateStrokeStats(
   sp: StrokeSpan,
   points: StrokePoint[],
   covered: Uint8Array,
-  ratio = 0.7,
-  zoneNeed = 0.5,
+  ratio = 0.85,
+  zoneNeed = 0.55,
 ): StrokeStats {
   if (sp.count === 1) {
     const hit = covered[sp.start] ? 1 : 0;
@@ -367,7 +367,7 @@ export function createTracer(
   meterEl: HTMLElement | null,
   opts: TracerOptions,
 ): TracerController {
-  const ratio = opts.ratio ?? 0.7;
+  const ratio = opts.ratio ?? 0.85;
   mount.innerHTML = '';
 
   const guide = document.createElement('canvas');
@@ -475,24 +475,56 @@ export function createTracer(
     }
   };
 
-  const markCovered = (x1: number, y1: number, x2: number, y2: number) => {
-    // Slightly more generous tolerance on touchscreens for 4-5 year old motor control
-    const R = 30;
+  /**
+   * Forgiving touch corridor scaled dynamically to rendered CSS width so tracing
+   * feels smooth on both 390px Android phones and 1280px tablets without cross-triggering
+   * neighbouring strokes, while strictly enforcing 85% coverage with no large gaps.
+   */
+  const computeHitRadius = (pointerType: string): number => {
+    const rectW = Math.max(180, draw.getBoundingClientRect().width || 360);
+    const canvasPerCssPx = W / rectW;
+    if (pointerType === 'touch') {
+      return Math.max(40, Math.min(62, Math.round(23 * canvasPerCssPx)));
+    }
+    return Math.max(34, Math.min(52, Math.round(17 * canvasPerCssPx)));
+  };
+
+  const markCovered = (x1: number, y1: number, x2: number, y2: number, pointerType: string) => {
+    const R = computeHitRadius(pointerType);
+    const R2 = R * R;
     const minX = Math.min(x1, x2) - R;
     const maxX = Math.max(x1, x2) + R;
     const minY = Math.min(y1, y2) - R;
     const maxY = Math.max(y1, y2) + R;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len2 = dx * dx + dy * dy || 1;
+
     for (let i = 0; i < points.length; i++) {
       if (covered[i]) continue;
       const [px, py] = points[i];
       if (px < minX || px > maxX || py < minY || py > maxY) continue;
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const len2 = dx * dx + dy * dy || 1;
       const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
       const ex = x1 + t * dx - px;
       const ey = y1 + t * dy - py;
-      if (ex * ex + ey * ey < R * R) covered[i] = 1;
+      if (ex * ex + ey * ey < R2) covered[i] = 1;
+    }
+
+    // Gentle endpoint snap forgiveness: when a finger finishes right near the start or end
+    // of a stroke, snap the outermost terminal dot so kids don't stall at 84%.
+    const endSnapR2 = (R * 1.18) * (R * 1.18);
+    for (const sp of spans) {
+      if (sp.count < 3) continue;
+      const sIdx = sp.start;
+      const eIdx = sp.start + sp.count - 1;
+      if (!covered[sIdx]) {
+        const [sx, sy] = points[sIdx];
+        if ((x2 - sx) * (x2 - sx) + (y2 - sy) * (y2 - sy) < endSnapR2) covered[sIdx] = 1;
+      }
+      if (!covered[eIdx]) {
+        const [ex, ey] = points[eIdx];
+        if ((x2 - ex) * (x2 - ex) + (y2 - ey) * (y2 - ey) < endSnapR2) covered[eIdx] = 1;
+      }
     }
   };
 
@@ -532,7 +564,7 @@ export function createTracer(
       dctx.moveTo(lastPt.x, lastPt.y);
       dctx.lineTo(lastPt.x + 0.1, lastPt.y + 0.1);
       dctx.stroke();
-      markCovered(lastPt.x, lastPt.y, lastPt.x, lastPt.y);
+      markCovered(lastPt.x, lastPt.y, lastPt.x, lastPt.y, ev.pointerType);
       updateMeter();
     },
     { signal: opts.signal },
@@ -554,7 +586,7 @@ export function createTracer(
       for (const e2 of list) {
         const p = toCanvasPt(e2.clientX, e2.clientY);
         dctx.lineTo(p.x, p.y);
-        markCovered(lastPt.x, lastPt.y, p.x, p.y);
+        markCovered(lastPt.x, lastPt.y, p.x, p.y, ev.pointerType);
         lastPt = p;
       }
       dctx.stroke();

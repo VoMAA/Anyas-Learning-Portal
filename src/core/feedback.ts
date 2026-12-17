@@ -6,12 +6,17 @@
  * - Reduced motion detection
  */
 
+import { storage } from './storage';
+
 const BURST_COLORS = ['#FFC93C', '#FF6B6B', '#4ECDC4', '#9B5DE5', '#4EA8FF', '#FFF6E5'] as const;
 
 let colorCycle = 0;
 
 export function prefersReducedMotion(): boolean {
-  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  return (
+    storage.getCalmMode() ||
+    Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
 }
 
 export function popElement(el: Element | null): void {

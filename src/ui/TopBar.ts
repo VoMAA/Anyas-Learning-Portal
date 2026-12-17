@@ -19,16 +19,39 @@ export interface TopBarOptions {
   signal: AbortSignal;
 }
 
+export interface GateChallenge {
+  a: number;
+  b: number;
+  answer: number;
+  choices: number[];
+}
+
+export function makeMultiplicationGate(): GateChallenge {
+  const a = randInt(4, 9);
+  const b = randInt(4, 9);
+  const answer = a * b;
+  const candidates = shuffle([
+    answer + a,
+    answer - a,
+    answer + b,
+    answer - b,
+    answer + 2,
+    answer - 2,
+    answer + 6,
+    answer - 6,
+  ]).filter((n) => n > 4 && n !== answer);
+  const wrong: number[] = [];
+  for (const c of candidates) {
+    if (!wrong.includes(c) && wrong.length < 3) wrong.push(c);
+  }
+  return { a, b, answer, choices: shuffle([answer, ...wrong]) };
+}
+
 export function openParentalGate(onPass: () => void): void {
   const existing = document.getElementById('parental-gate');
   if (existing) existing.remove();
 
-  const a = randInt(3, 9);
-  const b = randInt(3, 8);
-  const answer = a + b;
-  const wrong1 = answer + randInt(1, 3);
-  const wrong2 = Math.max(2, answer - randInt(1, 3));
-  const choices = shuffle([answer, wrong1, wrong2]);
+  const { a, b, answer, choices } = makeMultiplicationGate();
 
   const backdrop = document.createElement('div');
   backdrop.id = 'parental-gate';
@@ -46,7 +69,7 @@ export function openParentalGate(onPass: () => void): void {
 
   const prompt = document.createElement('p');
   prompt.className = 'gate-prompt';
-  prompt.textContent = `What is ${a} + ${b}?`;
+  prompt.textContent = `What is ${a} × ${b}?`;
 
   const row = document.createElement('div');
   row.className = 'gate-choices';

@@ -28,6 +28,15 @@ export interface PlacedItem {
   y: number;
 }
 
+export type VoiceSpeed = 'slow' | 'normal';
+
+export interface SavedArtwork {
+  id: string;
+  title: string;
+  createdAt: string;
+  dataUrl: string;
+}
+
 export const ALL_SKILLS = {
   // Counting
   correspondence_10: { world: 'counting', label: 'Counting objects (1–10)' },
@@ -61,6 +70,8 @@ export interface LearniverseData {
   v: 3;
   introSeen: boolean;
   muted: boolean;
+  voiceSpeed: VoiceSpeed;
+  calmMode: boolean;
   customTraceName: string;
   phonics: {
     taught: string[];
@@ -74,6 +85,7 @@ export interface LearniverseData {
     nextItem: number;
   };
   shapeCity: PlacedItem[];
+  artShelf: SavedArtwork[];
 }
 
 const STORAGE_KEY = 'bofur-learniverse-v3';
@@ -112,11 +124,14 @@ function createFreshData(): LearniverseData {
     v: 3,
     introSeen: false,
     muted: false,
+    voiceSpeed: 'slow',
+    calmMode: false,
     customTraceName: '',
     phonics: { taught: [], skills: {}, lastLetter: null },
     skills,
     spaceStation: { unlocked: {}, placed: [], nextItem: 0 },
     shapeCity: [],
+    artShelf: [],
   };
 }
 
@@ -161,7 +176,23 @@ class StorageStore {
         if (d && typeof d === 'object') {
           fresh.introSeen = Boolean(d.introSeen);
           fresh.muted = Boolean(d.muted);
+          fresh.voiceSpeed = d.voiceSpeed === 'normal' ? 'normal' : 'slow';
+          fresh.calmMode = Boolean(d.calmMode);
           fresh.customTraceName = typeof d.customTraceName === 'string' ? sanitizeTraceName(d.customTraceName) : '';
+          if (Array.isArray(d.artShelf)) {
+            fresh.artShelf = d.artShelf
+              .filter(
+                (a): a is SavedArtwork =>
+                  Boolean(a && typeof a.id === 'string' && typeof a.dataUrl === 'string' && a.dataUrl.startsWith('data:image/')),
+              )
+              .slice(0, 6)
+              .map((a) => ({
+                id: a.id,
+                title: typeof a.title === 'string' ? a.title.slice(0, 40) : 'My Drawing',
+                createdAt: typeof a.createdAt === 'string' ? a.createdAt : new Date().toISOString(),
+                dataUrl: a.dataUrl,
+              }));
+          }
           if (d.phonics && typeof d.phonics === 'object') {
             if (Array.isArray(d.phonics.taught)) {
               fresh.phonics.taught = d.phonics.taught.filter(
@@ -279,8 +310,10 @@ class StorageStore {
     } catch {
       this.saveFailed = true;
     }
-    const warn = document.getElementById('save-warning');
-    if (warn) warn.hidden = !this.saveFailed;
+    if (typeof document !== 'undefined') {
+      const warn = document.getElementById('save-warning');
+      if (warn) warn.hidden = !this.saveFailed;
+    }
   }
 
   public getSnapshot(): LearniverseData {
@@ -445,14 +478,61 @@ class StorageStore {
     this.save();
   }
 
+  public getVoiceSpeed(): VoiceSpeed {
+    return this.data.voiceSpeed;
+  }
+
+  public setVoiceSpeed(speed: VoiceSpeed): void {
+    this.data.voiceSpeed = speed === 'normal' ? 'normal' : 'slow';
+    this.save();
+  }
+
+  public getCalmMode(): boolean {
+    return this.data.calmMode;
+  }
+
+  public setCalmMode(calm: boolean): void {
+    this.data.calmMode = Boolean(calm);
+    this.save();
+    if (typeof document !== 'undefined') {
+      document.body?.classList.toggle('is-calm', this.data.calmMode);
+    }
+  }
+
+  // ---- Offline My Art Shelf (max 6 masterpieces, zero storage permissions) ----
+  public getArtShelf(): SavedArtwork[] {
+    return this.data.artShelf.slice();
+  }
+
+  public saveArtwork(dataUrl: string, title: string): SavedArtwork {
+    const entry: SavedArtwork = {
+      id: `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: title.slice(0, 40) || 'My Drawing',
+      createdAt: new Date().toISOString(),
+      dataUrl,
+    };
+    this.data.artShelf = [entry, ...this.data.artShelf].slice(0, 6);
+    this.save();
+    return entry;
+  }
+
+  public deleteArtwork(id: string): void {
+    this.data.artShelf = this.data.artShelf.filter((a) => a.id !== id);
+    this.save();
+  }
+
   public resetAllProgress(): void {
     const keepMuted = this.data.muted;
     const keepIntro = this.data.introSeen;
     const keepName = this.data.customTraceName;
+    const keepSpeed = this.data.voiceSpeed;
+    const keepCalm = this.data.calmMode;
     this.data = createFreshData();
     this.data.muted = keepMuted;
     this.data.introSeen = keepIntro;
     this.data.customTraceName = keepName;
+    this.data.voiceSpeed = keepSpeed;
+    this.data.calmMode = keepCalm;
     this.save();
   }
 }

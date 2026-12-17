@@ -2,10 +2,12 @@
  * Colours World — Painterly RYB Mixing, Musical Rainbow, 24-Picture Draw &
  * Colour Studio (with drag-swatch-to-fill & parental-gated save), and RGB Lab.
  */
+import { Capacitor } from '@capacitor/core';
 import { audio } from '../../core/audio';
 import { attachGhostDrag, isClickSuppressed } from '../../core/drag';
 import { burstElement, popElement, prefersReducedMotion, spawnBurst } from '../../core/feedback';
 import { router } from '../../core/router';
+import { storage } from '../../core/storage';
 import { pick } from '../../core/utils';
 import {
   COLOUR_TEMPLATES,
@@ -364,8 +366,15 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
   const drawActions = document.createElement('div'); drawActions.className = 'draw-actions';
   const undoBtn = document.createElement('button'); undoBtn.type = 'button'; undoBtn.className = 'toy-pill toy-pill--sunny toy-pill--sm'; undoBtn.textContent = '↩ UNDO';
   const clearBtn = document.createElement('button'); clearBtn.type = 'button'; clearBtn.className = 'toy-pill toy-pill--coral toy-pill--sm'; clearBtn.textContent = '↻ CLEAR';
-  const saveBtn = document.createElement('button'); saveBtn.type = 'button'; saveBtn.className = 'toy-pill toy-pill--sky toy-pill--sm'; saveBtn.textContent = '⬇ SAVE';
-  drawActions.append(undoBtn, clearBtn, saveBtn);
+  const saveBtn = document.createElement('button'); saveBtn.type = 'button'; saveBtn.className = 'toy-pill toy-pill--mint toy-pill--sm'; saveBtn.textContent = '★ SAVE';
+  const shelfBtn = document.createElement('button'); shelfBtn.type = 'button'; shelfBtn.className = 'toy-pill toy-pill--sky toy-pill--sm';
+  const syncShelfLabel = () => {
+    const n = storage.getArtShelf().length;
+    shelfBtn.textContent = n > 0 ? `🖼 ${n}/6` : '🖼 ART';
+    shelfBtn.setAttribute('aria-label', n > 0 ? `My Art Shelf (${n} of 6 saved)` : 'Open My Art Shelf');
+  };
+  syncShelfLabel();
+  drawActions.append(undoBtn, clearBtn, saveBtn, shelfBtn);
   toolsPanel.append(toolGroup, widthGroup, drawActions);
 
   const mainCol = document.createElement('div');
@@ -444,6 +453,9 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
       for (const [k, v] of Object.entries(part.attrs)) el.setAttribute(k, String(v));
       el.setAttribute('class', 'region');
       el.setAttribute('fill', '#FFFDF6');
+      el.setAttribute('stroke', '#141B3D');
+      el.setAttribute('stroke-width', '7');
+      el.setAttribute('stroke-linejoin', 'round');
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         if (drawTool === 'fill' || drawTool === 'brush') fillRegion(el);
@@ -711,33 +723,194 @@ function renderDraw(stage: HTMLElement, signal: AbortSignal): void {
     audio.sayId('colours.drawClear');
   }, { signal });
 
+  const renderDrawingDataUrl = (
+    w: number,
+    h: number,
+    mime: 'image/jpeg' | 'image/png',
+    quality: number,
+    onReady: (url: string) => void,
+    onFail: () => void,
+  ) => {
+    try {
+      const out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      const octx = out.getContext('2d')!;
+      octx.fillStyle = '#FFF6E5';
+      octx.fillRect(0, 0, w, h);
+      const svgText = new XMLSerializer().serializeToString(paperSvg);
+      const img = new Image();
+      img.onload = () => {
+        octx.drawImage(img, 0, 0, w, h);
+        octx.drawImage(paperCanvas, 0, 0, w, h);
+        onReady(out.toDataURL(mime, quality));
+      };
+      img.onerror = onFail;
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+    } catch {
+      onFail();
+    }
+  };
+
+  const openArtShelf = () => {
+    document.getElementById('art-shelf-modal')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'art-shelf-modal';
+    backdrop.className = 'gate-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'My Art Shelf');
+
+    const dialog = document.createElement('div');
+    dialog.className = 'space-panel shelf-dialog';
+
+    const closeModal = () => backdrop.remove();
+    signal.addEventListener('abort', closeModal, { once: true });
+
+    const renderShelfGrid = () => {
+      dialog.innerHTML = '';
+      const items = storage.getArtShelf();
+
+      const header = document.createElement('div');
+      header.className = 'shelf-head';
+      const title = document.createElement('h2');
+      title.className = 'gate-title';
+      title.textContent = `MY ART SHELF (${items.length}/6)`;
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'toy-pill toy-pill--coral toy-pill--sm';
+      closeBtn.textContent = '✕ CLOSE';
+      closeBtn.addEventListener('click', () => { popElement(closeBtn); audio.happyChime(); closeModal(); });
+      header.append(title, closeBtn);
+      dialog.appendChild(header);
+
+      if (!items.length) {
+        const empty = document.createElement('p');
+        empty.className = 'shelf-empty';
+        empty.textContent = 'No drawings saved yet! Tap ★ SAVE after you colour a picture to put it on your shelf!';
+        dialog.appendChild(empty);
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'shelf-grid';
+      items.forEach((art) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'shelf-card';
+        card.setAttribute('aria-label', `Open ${art.title}`);
+        card.innerHTML = `<img src="${art.dataUrl}" alt="${art.title}"><span>${art.title}</span>`;
+        card.addEventListener('click', () => {
+          popElement(card);
+          audio.happyChime();
+          renderArtworkZoom(art);
+        });
+        grid.appendChild(card);
+      });
+      dialog.appendChild(grid);
+    };
+
+    const renderArtworkZoom = (art: { id: string; title: string; dataUrl: string }) => {
+      dialog.innerHTML = '';
+      const header = document.createElement('div');
+      header.className = 'shelf-head';
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'toy-pill toy-pill--sunny toy-pill--sm';
+      backBtn.textContent = '← SHELF';
+      backBtn.addEventListener('click', () => { popElement(backBtn); audio.happyChime(); renderShelfGrid(); });
+
+      const title = document.createElement('h2');
+      title.className = 'gate-title';
+      title.textContent = art.title;
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'toy-pill toy-pill--coral toy-pill--sm';
+      closeBtn.textContent = '✕';
+      closeBtn.setAttribute('aria-label', 'Close Art Shelf');
+      closeBtn.addEventListener('click', () => { popElement(closeBtn); audio.happyChime(); closeModal(); });
+      header.append(backBtn, title, closeBtn);
+
+      const preview = document.createElement('img');
+      preview.className = 'shelf-zoom-img';
+      preview.src = art.dataUrl;
+      preview.alt = art.title;
+
+      const row = document.createElement('div');
+      row.className = 'action-row';
+
+      if (!Capacitor.isNativePlatform()) {
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'toy-pill toy-pill--sky toy-pill--sm';
+        dlBtn.textContent = '⬇ DOWNLOAD';
+        dlBtn.addEventListener('click', () => {
+          popElement(dlBtn);
+          openParentalGate(() => {
+            const a = document.createElement('a');
+            a.download = `bofur-${art.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`;
+            a.href = art.dataUrl;
+            a.click();
+            audio.happyChime();
+          });
+        });
+        row.appendChild(dlBtn);
+      }
+
+      let armed = 0;
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'toy-pill toy-pill--coral toy-pill--sm';
+      delBtn.textContent = '🗑 REMOVE';
+      delBtn.addEventListener('click', () => {
+        popElement(delBtn);
+        if (Date.now() - armed < 3500) {
+          storage.deleteArtwork(art.id);
+          syncShelfLabel();
+          audio.happyChime();
+          renderShelfGrid();
+        } else {
+          armed = Date.now();
+          delBtn.textContent = 'TAP AGAIN TO REMOVE';
+        }
+      });
+      row.appendChild(delBtn);
+
+      dialog.append(header, preview, row);
+    };
+
+    renderShelfGrid();
+    backdrop.appendChild(dialog);
+    backdrop.addEventListener('click', (ev) => {
+      if (ev.target === backdrop) closeModal();
+    });
+    document.body.appendChild(backdrop);
+  };
+
   saveBtn.addEventListener('click', () => {
     popElement(saveBtn);
-    openParentalGate(() => {
-      try {
-        const out = document.createElement('canvas');
-        out.width = 1200; out.height = 800;
-        const octx = out.getContext('2d')!;
-        octx.fillStyle = '#FFF6E5';
-        octx.fillRect(0, 0, 1200, 800);
-        const svgText = new XMLSerializer().serializeToString(paperSvg);
-        const img = new Image();
-        img.onload = () => {
-          octx.drawImage(img, 0, 0, 1200, 800);
-          octx.drawImage(paperCanvas, 0, 0);
-          const a = document.createElement('a');
-          a.download = 'bofur-colouring.png';
-          a.href = out.toDataURL('image/png');
-          a.click();
-          audio.sayId('colours.drawSaved');
-          burstElement(paperWrap, 16);
-        };
-        img.onerror = () => audio.sayId('colours.drawSaveFail');
-        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
-      } catch {
-        audio.sayId('colours.drawSaveFail');
-      }
-    });
+    const label = curTemplate >= 0 ? COLOUR_TEMPLATES[curTemplate].name : 'Free Drawing';
+    renderDrawingDataUrl(
+      600,
+      400,
+      'image/jpeg',
+      0.84,
+      (url) => {
+        storage.saveArtwork(url, label);
+        syncShelfLabel();
+        audio.celebrateChime();
+        burstElement(paperWrap, 16);
+        audio.sayText('Woof-hoo! Saved right onto your Art Shelf!', 'happy');
+      },
+      () => audio.sayId('colours.drawSaveFail'),
+    );
+  }, { signal });
+
+  shelfBtn.addEventListener('click', () => {
+    popElement(shelfBtn);
+    audio.happyChime();
+    openArtShelf();
   }, { signal });
 
   buildTemplate(0);

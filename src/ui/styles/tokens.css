@@ -225,7 +225,27 @@ body.space-screen {
   pointer-events: none;
 }
 
-/* ---- Reduced Motion ---- */
+/* ---- Calm Mode & Reduced Motion ---- */
+body.is-calm .twinkle-dot,
+body.is-calm .learniverse-title,
+body.is-calm .learniverse-title .ltr,
+body.is-calm .learniverse-title .star-apos,
+body.is-calm .learniverse-title .star-dot,
+body.is-calm .rocket-btn,
+body.is-calm .bofur-btn,
+body.is-calm .moon-btn,
+body.is-calm .planet-bob,
+body.is-calm .bofur-avatar-btn,
+body.is-calm .hub-planet-btn {
+  animation: none !important;
+}
+
+body.is-calm .is-popped {
+  animation: none !important;
+  transform: scale(0.95);
+  filter: brightness(1.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .twinkle-dot,
   .learniverse-title,

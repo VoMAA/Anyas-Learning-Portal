@@ -90,12 +90,42 @@ class Router {
     }
   }
 
-  /** Step up one hierarchy level: Activity -> World Hub -> Home */
+  private lastHomeBackAt = 0;
+  private exitToastTimer = 0;
+
+  private showExitToast(): void {
+    let toast = document.getElementById('exit-guard-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'exit-guard-toast';
+      toast.className = 'exit-guard-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = "Press back again to leave Bofur's Learniverse";
+    toast.hidden = false;
+    window.clearTimeout(this.exitToastTimer);
+    this.exitToastTimer = window.setTimeout(() => {
+      if (toast) toast.hidden = true;
+    }, 2400);
+  }
+
+  /** Step up one hierarchy level: Activity -> World Hub -> Home (double-back to exit) */
   public goUp(): void {
     const r = this.current;
     if (r.world === 'home') {
       if (Capacitor.isNativePlatform()) {
-        void CapApp.minimizeApp().catch(() => {});
+        const now = Date.now();
+        if (now - this.lastHomeBackAt < 2400) {
+          this.lastHomeBackAt = 0;
+          const toast = document.getElementById('exit-guard-toast');
+          if (toast) toast.hidden = true;
+          void CapApp.minimizeApp().catch(() => {});
+        } else {
+          this.lastHomeBackAt = now;
+          this.showExitToast();
+        }
       }
       return;
     }

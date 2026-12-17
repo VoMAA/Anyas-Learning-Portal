@@ -9,7 +9,7 @@ import { audio } from '../core/audio';
 import { popElement } from '../core/feedback';
 import { router } from '../core/router';
 import { ALL_SKILLS, storage, type SkillId } from '../core/storage';
-import { LESSON_ORDER } from '../data/phonicsData';
+import { ALPHABET_ORDER } from '../data/phonicsData';
 import { createBofurBuddy } from './BofurBuddy';
 import { createTopBar } from './TopBar';
 
@@ -32,7 +32,7 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
   banner.className = 'toy-pill toy-pill--grape toy-pill--banner view-banner';
   banner.textContent = 'GROWN-UPS';
   const bofur = createBofurBuddy({
-    initialText: 'Grown-ups corner! Check progress or add a tracing name.',
+    initialText: 'Grown-ups corner! Adjust comfort settings or check progress.',
     initialPose: 'idle',
     compact: true,
     signal,
@@ -47,7 +47,72 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
     panel.innerHTML = '';
     const snap = storage.getSnapshot();
 
-    // 1. Local-only custom tracing name
+    // 1. Voice Speed & Calm Mode Comfort Settings
+    const comfortSec = document.createElement('div');
+    comfortSec.innerHTML = `<h2 class="gu-section-title">Voice &amp; Sensory Comfort</h2>`;
+    const comfortRow = document.createElement('div');
+    comfortRow.className = 'gu-toggle-row';
+
+    const speedGroup = document.createElement('div');
+    speedGroup.className = 'gu-setting-card';
+    const speedLbl = document.createElement('span');
+    speedLbl.className = 'gu-setting-label';
+    speedLbl.textContent = "Bofur's Voice Speed";
+    const speedBtns = document.createElement('div');
+    speedBtns.className = 'gu-btn-pair';
+    const slowBtn = document.createElement('button');
+    slowBtn.type = 'button';
+    slowBtn.className = `toy-pill toy-pill--sm ${snap.voiceSpeed === 'slow' ? 'toy-pill--mint is-selected' : 'toy-pill--navy'}`;
+    slowBtn.textContent = 'SLOW-FRIENDLY';
+    slowBtn.setAttribute('aria-pressed', String(snap.voiceSpeed === 'slow'));
+    const normBtn = document.createElement('button');
+    normBtn.type = 'button';
+    normBtn.className = `toy-pill toy-pill--sm ${snap.voiceSpeed === 'normal' ? 'toy-pill--mint is-selected' : 'toy-pill--navy'}`;
+    normBtn.textContent = 'NORMAL';
+    normBtn.setAttribute('aria-pressed', String(snap.voiceSpeed === 'normal'));
+
+    slowBtn.addEventListener('click', () => {
+      popElement(slowBtn);
+      storage.setVoiceSpeed('slow');
+      audio.happyChime();
+      audio.sayText('Slow and clear voice is on!', 'happy');
+      renderContent();
+    });
+    normBtn.addEventListener('click', () => {
+      popElement(normBtn);
+      storage.setVoiceSpeed('normal');
+      audio.happyChime();
+      audio.sayText('Normal voice speed is on!', 'happy');
+      renderContent();
+    });
+    speedBtns.append(slowBtn, normBtn);
+    speedGroup.append(speedLbl, speedBtns);
+
+    const calmGroup = document.createElement('div');
+    calmGroup.className = 'gu-setting-card';
+    const calmLbl = document.createElement('span');
+    calmLbl.className = 'gu-setting-label';
+    calmLbl.textContent = 'Calm Mode (Gentle Motion)';
+    const calmBtn = document.createElement('button');
+    calmBtn.type = 'button';
+    calmBtn.className = `toy-pill toy-pill--sm ${snap.calmMode ? 'toy-pill--mint is-selected' : 'toy-pill--navy'}`;
+    calmBtn.textContent = snap.calmMode ? 'CALM MODE: ON' : 'CALM MODE: OFF';
+    calmBtn.setAttribute('aria-pressed', String(snap.calmMode));
+    calmBtn.addEventListener('click', () => {
+      popElement(calmBtn);
+      const next = !storage.getCalmMode();
+      storage.setCalmMode(next);
+      audio.happyChime();
+      audio.sayText(next ? 'Calm mode is on! Everything floats nice and still.' : 'Playful floating animations are back on!', 'happy');
+      renderContent();
+    });
+    calmGroup.append(calmLbl, calmBtn);
+
+    comfortRow.append(speedGroup, calmGroup);
+    comfortSec.appendChild(comfortRow);
+    panel.appendChild(comfortSec);
+
+    // 2. Local-only custom tracing name
     const nameSec = document.createElement('div');
     nameSec.innerHTML = `<h2 class="gu-section-title">Custom Name for Phonics Tracing (Stored Only on This Device)</h2>`;
     const form = document.createElement('div');
@@ -55,7 +120,7 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
     const input = document.createElement('input');
     input.type = 'text';
     input.maxLength = 10;
-    input.placeholder = 'Optional (e.g. Anya)';
+    input.placeholder = 'Optional (e.g. Sam)';
     input.value = snap.customTraceName;
     input.className = 'gu-name-input';
     input.setAttribute('aria-label', 'Optional custom name for tracing');
@@ -89,12 +154,12 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
     nameSec.appendChild(form);
     panel.appendChild(nameSec);
 
-    // 2. Phonics Letters A–Z
+    // 3. Phonics Letters A–Z (guided by SATPIN order inside Letter Sounds)
     const phSec = document.createElement('div');
-    phSec.innerHTML = `<h2 class="gu-section-title">Phonics Letters (${snap.phonics.taught.length} / 26 Learned — Tap any letter to practice)</h2>`;
+    phSec.innerHTML = `<h2 class="gu-section-title">Phonics Letters (${snap.phonics.taught.length} / 26 Learned · SATPIN Guided Order)</h2>`;
     const letterGrid = document.createElement('div');
     letterGrid.className = 'gu-letters-grid';
-    LESSON_ORDER.forEach((ch) => {
+    ALPHABET_ORDER.forEach((ch) => {
       const chip = document.createElement('button');
       chip.type = 'button';
       const taught = snap.phonics.taught.includes(ch);
@@ -102,7 +167,7 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
       const started = Boolean(sk && (sk.heard || sk.word || sk.traced));
       chip.className = `gu-letter-chip${taught ? ' is-taught' : started ? ' is-started' : ''}`;
       chip.textContent = ch.toUpperCase();
-      chip.setAttribute('aria-label', `Practice letter ${ch.toUpperCase()}`);
+      chip.setAttribute('aria-label', `Practise letter ${ch.toUpperCase()}`);
       chip.addEventListener('click', () => {
         popElement(chip);
         audio.happyChime();
@@ -113,7 +178,7 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
     phSec.appendChild(letterGrid);
     panel.appendChild(phSec);
 
-    // 3. Adaptive Readiness Skills across Counting, Space, Shapes, Memory
+    // 4. Adaptive Readiness Skills across Counting, Space, Shapes, Memory
     const skillSec = document.createElement('div');
     skillSec.innerHTML = `<h2 class="gu-section-title">Kindergarten Readiness Skills (Auto-adapts Levels 1–3)</h2>`;
     const headRow = document.createElement('div');
@@ -140,7 +205,7 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
     });
     panel.appendChild(skillSec);
 
-    // 4. Privacy & Actions
+    // 5. Actions
     const actions = document.createElement('div');
     actions.className = 'action-row';
     const copyBtn = document.createElement('button');
@@ -187,9 +252,13 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
     actions.append(copyBtn, resetBtn);
     panel.appendChild(actions);
 
-    const privacy = document.createElement('p');
-    privacy.style.cssText = 'margin:0;font-size:20px;opacity:0.85;text-align:center;';
-    privacy.textContent = '100% Free, Ad-Free & Offline — All progress stays strictly on this device. Zero ads, zero tracking.';
+    // 6. Offline Privacy Pledge (Zero Ads, Zero Tracking, Zero External Links)
+    const privacy = document.createElement('div');
+    privacy.className = 'gu-privacy-card';
+    privacy.innerHTML = `
+      <strong>Privacy Pledge · Free, Ad-Free &amp; 100% Offline</strong>
+      <p>Bofur's Learniverse collects zero personal data, shows zero ads, includes zero third-party analytics or tracking SDKs, and requests zero camera, microphone, location, or photo-gallery permissions. All progress, custom names, and saved drawings (${snap.artShelf.length}/6 on My Art Shelf) remain strictly on this device.</p>
+    `;
     panel.appendChild(privacy);
   };
 

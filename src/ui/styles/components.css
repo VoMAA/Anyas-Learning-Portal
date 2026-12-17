@@ -616,8 +616,62 @@
   color: var(--space);
 }
 
-/* ---- Save Warning Toast ---- */
-#save-warning {
+.gu-toggle-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.gu-setting-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: rgba(255, 246, 229, 0.08);
+  border: 3px solid var(--space);
+}
+
+.gu-setting-label {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--starlight);
+}
+
+.gu-btn-pair {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gu-setting-card .is-selected {
+  outline: 4px solid var(--starlight);
+  outline-offset: 2px;
+}
+
+.gu-privacy-card {
+  padding: 16px 20px;
+  border-radius: 24px;
+  background: rgba(78, 205, 196, 0.14);
+  border: 3px solid var(--mint);
+  color: var(--starlight);
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.gu-privacy-card strong {
+  display: block;
+  color: var(--mint);
+  margin-bottom: 6px;
+}
+
+.gu-privacy-card p {
+  margin: 0;
+}
+
+/* ---- Save Warning & Android Double-Back Exit Toast ---- */
+#save-warning,
+.exit-guard-toast {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
@@ -630,8 +684,15 @@
   padding: 12px 24px;
   border-radius: 999px;
   border: var(--border-chunky);
+  box-shadow: var(--shadow-toy);
   max-width: 92vw;
   text-align: center;
+}
+
+.exit-guard-toast {
+  background: var(--space-2);
+  color: var(--sunny);
+  border-color: var(--sunny);
 }
 
 /* ---- Responsive Phone & Portrait Tablet Tuning ---- */

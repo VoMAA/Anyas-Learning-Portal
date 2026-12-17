@@ -259,19 +259,40 @@ class AudioEngine {
     });
   }
 
-  private speakTTS(text: string): void {
+  private normalizeSpoken(text: string): string {
+    // Under en-CA voices, standalone letter "Z" is often read as "zed"; normalize to "zee" per user decision
+    return text.replace(/\bLetter\s+Z\b/gi, 'Letter zee').replace(/(^|[\s,!.?])Z(?=[\s,!.?]|$)/g, '$1zee');
+  }
+
+  private getSpeechRate(): number {
+    return storage.getVoiceSpeed() === 'normal' ? 1.0 : 0.9;
+  }
+
+  private speakTTS(rawText: string): void {
+    const text = this.normalizeSpoken(rawText);
+    const rate = this.getSpeechRate();
+
     if (Capacitor.isNativePlatform()) {
       void TextToSpeech.stop()
         .catch(() => {})
         .finally(() => {
           void TextToSpeech.speak({
             text,
-            lang: 'en-US',
-            rate: 0.94,
+            lang: 'en-CA',
+            rate,
             pitch: 1.12,
             volume: 1.0,
             category: 'ambient',
-          }).catch(() => {});
+          }).catch(() => {
+            void TextToSpeech.speak({
+              text,
+              lang: 'en-US',
+              rate,
+              pitch: 1.12,
+              volume: 1.0,
+              category: 'ambient',
+            }).catch(() => {});
+          });
         });
       return;
     }
@@ -280,9 +301,20 @@ class AudioEngine {
       if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.rate = 0.95;
-      u.pitch = 1.14;
+      const voices = window.speechSynthesis.getVoices?.() ?? [];
+      const caVoice = voices.find((v) => v.lang.toLowerCase().startsWith('en-ca'));
+      const usVoice = voices.find((v) => v.lang.toLowerCase().startsWith('en-us'));
+      if (caVoice) {
+        u.voice = caVoice;
+        u.lang = caVoice.lang;
+      } else if (usVoice) {
+        u.voice = usVoice;
+        u.lang = usVoice.lang;
+      } else {
+        u.lang = 'en-CA';
+      }
+      u.rate = rate;
+      u.pitch = 1.12;
       window.speechSynthesis.speak(u);
     } catch {
       // Speech synthesis unavailable; speech bubble remains visible

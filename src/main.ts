@@ -108,9 +108,39 @@ function unlockAudioOnFirstGesture(): void {
   window.addEventListener('keydown', unlock, { passive: true });
 }
 
+function installWakeLock(): void {
+  const nav = navigator as Navigator & {
+    wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+  };
+  if (!nav.wakeLock) return;
+  let sentinel: { release: () => Promise<void> } | null = null;
+
+  const acquire = () => {
+    if (document.visibilityState !== 'visible' || sentinel) return;
+    nav.wakeLock!.request('screen').then((s) => {
+      sentinel = s;
+    }).catch(() => {});
+  };
+
+  const release = () => {
+    if (!sentinel) return;
+    const s = sentinel;
+    sentinel = null;
+    void s.release().catch(() => {});
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') acquire();
+    else release();
+  });
+  window.addEventListener('pointerdown', acquire, { passive: true });
+}
+
 function bootstrap(): void {
   const root = document.getElementById('app-root');
   if (!root) return;
+
+  document.body.classList.toggle('is-calm', storage.getCalmMode());
 
   const twinkleLayer = document.getElementById('twinkle-layer');
   if (twinkleLayer) {
@@ -119,6 +149,7 @@ function bootstrap(): void {
 
   configureNativeShell();
   unlockAudioOnFirstGesture();
+  installWakeLock();
 
   window.BofurLearniverse = {
     getProgress: () => storage.getSnapshot(),

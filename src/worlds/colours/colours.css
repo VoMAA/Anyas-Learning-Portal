@@ -229,7 +229,79 @@
 .width-btn.is-active { background: var(--mint); }
 
 .draw-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
-.draw-actions > :first-child { grid-column: 1 / -1; }
+.draw-actions .toy-pill--sm { min-width: 0; padding: 6px 8px; font-size: 15px; min-height: 46px; }
+
+/* ---- Offline My Art Shelf Modal ---- */
+.shelf-dialog {
+  width: min(760px, 94vw);
+  max-height: 88dvh;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shelf-empty {
+  margin: 18px 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--starlight);
+}
+
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shelf-card {
+  border: var(--border-chunky);
+  border-radius: 22px;
+  background: var(--starlight);
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--space);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28);
+}
+
+.shelf-card img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 3px solid var(--space);
+  display: block;
+}
+
+.shelf-zoom-img {
+  width: 100%;
+  max-height: 54dvh;
+  object-fit: contain;
+  border-radius: 24px;
+  border: 5px solid var(--space);
+  background: #FFF6E5;
+}
+
+@media (max-width: 680px) {
+  .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .draw-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .paper-wrap {

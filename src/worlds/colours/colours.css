@@ -433,6 +433,67 @@
 .rgb-target { width: 88px; height: 88px; border-radius: 50%; border: 4px solid var(--starlight); cursor: pointer; }
 
 @media (max-width: 900px) {
-  .mix-layout, .rainbow-layout, .rgb-layout { grid-template-columns: 1fr; overflow-y: auto; }
-  .draw-layout { grid-template-columns: 132px minmax(0, 1fr) 144px; }
+  /* Mix Paints — hero bowl & slots on top, 2x5 paint grid + buttons cleanly below */
+  .mix-layout { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .mix-bowl-wrap { order: 1; flex: none; gap: 8px; }
+  .mix-slots { gap: 10px; }
+  .mix-slot { width: 58px; height: 58px; font-size: 22px; }
+  .mix-bowl { width: 148px; height: 148px; }
+  .mix-tray { order: 2; flex: 1 1 auto; min-height: 0; padding: 10px; gap: 10px; justify-content: center; }
+  .paint-grid { flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .paint-btn { min-width: 0; min-height: 52px; }
+
+  /* Rainbow — full arch + side badge & sing pill + dots with zero scroll */
+  .rainbow-layout { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .rainbow-wrap { flex: 1 1 auto; min-height: 0; height: auto; padding: 8px; }
+  .rainbow-svg { max-height: 34dvh; }
+  .rainbow-side { flex: none; flex-direction: row; align-items: center; justify-content: center; gap: 12px; }
+  .rainbow-big { width: 104px; font-size: 20px; }
+  .rainbow-dots { gap: 6px; }
+  .rainbow-dot { width: 48px; height: 48px; padding-bottom: 0; align-items: center; }
+  .rainbow-dot span { display: none; }
+
+  /* Draw & Colour — full-width hero canvas + horizontal swatches + tidy bottom strips */
+  .draw-layout { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .draw-main { order: 1; flex: 1 1 auto; min-height: 200px; gap: 6px; }
+  .paper-wrap { flex: 1 1 auto; min-height: 150px; border-radius: 24px; }
+  .draw-palette { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding: 4px 2px; scrollbar-width: none; }
+  .draw-palette::-webkit-scrollbar { display: none; }
+  .draw-colour { flex: 0 0 auto; width: 42px; height: 42px; }
+
+  .draw-tools { order: 2; flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 8px; gap: 6px; }
+  .tool-group { flex: 1 1 100%; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+  .tool-group::-webkit-scrollbar { display: none; }
+  .tool-btn { flex: 0 0 auto; flex-direction: row; gap: 4px; min-height: 44px; padding: 4px 10px; border-radius: 16px; font-size: 16px; }
+  .width-group { gap: 5px; }
+  .width-btn { width: 40px; height: 40px; border-radius: 14px; }
+  .draw-actions { display: flex; flex-wrap: nowrap; gap: 5px; margin-top: 0; }
+  .draw-actions .toy-pill--sm { padding: 4px 8px; min-height: 40px; font-size: 14px; }
+
+  .draw-pics { order: 3; flex: none; flex-direction: row; align-items: center; padding: 6px 8px; gap: 6px; }
+  .pics-grid { flex: 1 1 auto; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+  .pics-grid::-webkit-scrollbar { display: none; }
+  .pic-btn { flex: 0 0 68px; height: 58px; border-radius: 16px; padding: 3px; font-size: 12px; }
+  .pic-btn svg { width: 38px; height: 28px; }
+  .pics-pager { flex: none; flex-direction: column; gap: 4px; }
+  .pics-pager .toy-pill--sm { min-width: 40px; min-height: 28px; padding: 2px 8px; font-size: 14px; }
+
+  /* RGB Light Lab — orb + label on row 1, COPY ME target + NEW COLOUR on row 2, full-width sliders below */
+  .rgb-layout { display: flex; flex-direction: column; gap: 8px; overflow: hidden; align-items: stretch; }
+  .rgb-preview-wrap { order: 1; flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+  .rgb-big-blob { width: 104px; height: 104px; flex: none; }
+  .rgb-preview-wrap > .toy-pill--banner { min-width: 0; min-height: 48px; padding: 6px 18px; font-size: 20px; }
+  .rgb-game { flex: 1 1 100%; flex-direction: row; justify-content: center; align-items: center; gap: 10px; }
+  .rgb-target-wrap { flex-direction: row; align-items: center; gap: 8px; }
+  .rgb-target { width: 54px; height: 54px; }
+  .rgb-game .toy-pill--action { min-width: 0; min-height: 48px; padding: 6px 14px; font-size: 20px; }
+  .rgb-sliders { order: 2; flex: 1 1 auto; min-height: 0; padding: 10px 12px; gap: 8px; justify-content: center; }
+  .rgb-row { grid-template-columns: 48px minmax(0, 1fr) 62px; gap: 8px; }
+  .rgb-letter { width: 48px; height: 48px; font-size: 24px; }
+  .rgb-value { font-size: 20px; padding: 4px 2px; }
+  .rgb-slider { height: 46px; }
+  .rgb-slider::-webkit-slider-runnable-track { height: 28px; }
+  .rgb-slider::-webkit-slider-thumb { width: 46px; height: 46px; margin-top: -12px; }
+  .rgb-presets { gap: 6px; }
+  .rgb-preset { width: 34px; height: 34px; }
 }

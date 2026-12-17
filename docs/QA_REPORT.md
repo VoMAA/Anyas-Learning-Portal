@@ -13,8 +13,8 @@
 | **Pass 1** | Tracing & Drag-and-Drop Perfection | **PASS** | 13 touch, pointer-capture, hit-testing, finger-occlusion, magnetic-snap, and mobile drag-scroll defects fixed and verified via unit tests + live desktop (`1280×800`) and mobile (`390×844`) browser gestures. |
 | **Pass 2** | Bofur's Voice & Clarity | **PASS** | 10 voice, TTS pronunciation (`Z/z → zee`, `+N → plus N`), pluralization, article grammar, double-name stutter, and phonics decoding pedagogy fixes applied and verified across all 6 worlds + Grown-Ups. |
 | **Pass 3** | Assets & References Integrity | **PENDING** | Runs after Phase 2 Waves 2–4 finish generating the remaining 32 images and purging unused legacy raw art. |
-| **Pass 4** | Unified Design Consistency | **PENDING** | Runs after Pass 3 with all final illustrated art live across every screen. |
-| **Pass 5** | Final Excellence & Play Store Readiness | **PENDING** | Full end-to-end playthrough, offline stability, permissions/privacy audit, and Android release prep after Pass 4. |
+| **Pass 4** | Unified Design Consistency | **IN PROGRESS (Early Sweep Done)** | Audited all completed screens on tablet (`1280×800`) and phone (`390×844`): confirmed zero grey/white chrome or thin borders, verified all 15 Wave 1 & 2 hub icons live, and rebuilt mobile portrait layouts for **Draw & Colour**, **Mix**, **Rainbow**, and **RGB Light Lab** (eliminating canvas collapse, button overlap, and scrollbars). Final check runs after Wave 5 art finishes. |
+| **Pass 5** | Final Excellence & Play Store Readiness | **IN PROGRESS (Android Hardened)** | Scaffolded & hardened `android/` (`com.bofurslearniverse.app`, `AD_ID` stripped, Android 11+ `TTS_SERVICE` query added, `allowBackup="false"`, `usesCleartextTraffic="false"`, deep-space navy `#141B3D` launch theme, safe optional `keystore.properties` signing) + created `docs/PLAY_STORE_LISTING.md` and `docs/privacy.html`. Final end-to-end check runs after Wave 5. |
 
 ---
 

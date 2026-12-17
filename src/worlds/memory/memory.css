@@ -143,7 +143,7 @@
 }
 
 .mem-caption {
-  font-size: clamp(16px, 1.5vw, 20px);
+  font-size: clamp(18px, 1.8vw, 20px);
   font-weight: 800;
   color: var(--space);
   text-transform: uppercase;

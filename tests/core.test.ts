@@ -51,6 +51,17 @@ describe('Phonics & Tracing Data', () => {
     }
   });
 
+  it('traces capital T vertical stem first, then horizontal top bar', () => {
+    const strokes = LETTER_STROKES.T;
+    expect(strokes).toHaveLength(2);
+    // Stroke 1: vertical top-to-bottom stem
+    expect(strokes[0][0][0]).toBe(strokes[0][1][0]);
+    expect(strokes[0][1][1]).toBeGreaterThan(strokes[0][0][1]);
+    // Stroke 2: horizontal left-to-right top bar
+    expect(strokes[1][0][1]).toBe(strokes[1][1][1]);
+    expect(strokes[1][1][0]).toBeGreaterThan(strokes[1][0][0]);
+  });
+
   it('keeps privacy-safe default trace words with valid glyphs', () => {
     expect(DEFAULT_TRACE_WORDS).toEqual(['Bofur', 'Mom', 'Dad', 'Star']);
     for (const word of DEFAULT_TRACE_WORDS) {

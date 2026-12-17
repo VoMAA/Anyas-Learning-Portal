@@ -431,24 +431,74 @@
   box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.6), 0 5px 0 rgba(0, 0, 0, 0.24);
 }
 
-.rgb-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 60px; background: transparent; cursor: pointer; touch-action: none; }
-.rgb-slider::-webkit-slider-runnable-track { height: 40px; border-radius: 999px; border: var(--border-chunky); box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.32); }
-.rgb-slider-r::-webkit-slider-runnable-track { background: linear-gradient(90deg, #141B3D, #FF2D2D); }
-.rgb-slider-g::-webkit-slider-runnable-track { background: linear-gradient(90deg, #141B3D, #2ECC40); }
-.rgb-slider-b::-webkit-slider-runnable-track { background: linear-gradient(90deg, #141B3D, #2D7DFF); }
+.rgb-slider {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 64px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.rgb-slider::-webkit-slider-runnable-track {
+  height: 40px;
+  border-radius: 999px;
+  border: 4px solid var(--starlight);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.4),
+    0 5px 0 rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(255, 246, 229, 0.22);
+}
+.rgb-slider-r::-webkit-slider-runnable-track { background: linear-gradient(90deg, #5B1928 0%, #D92332 46%, #FF3B3B 100%); }
+.rgb-slider-g::-webkit-slider-runnable-track { background: linear-gradient(90deg, #134B32 0%, #24B848 46%, #39E85A 100%); }
+.rgb-slider-b::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1A3A7A 0%, #2874F0 46%, #4EA8FF 100%); }
+
+.rgb-slider::-moz-range-track {
+  height: 36px;
+  border-radius: 999px;
+  border: 4px solid var(--starlight);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.4),
+    0 5px 0 rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(255, 246, 229, 0.22);
+}
+.rgb-slider-r::-moz-range-track { background: linear-gradient(90deg, #5B1928 0%, #D92332 46%, #FF3B3B 100%); }
+.rgb-slider-g::-moz-range-track { background: linear-gradient(90deg, #134B32 0%, #24B848 46%, #39E85A 100%); }
+.rgb-slider-b::-moz-range-track { background: linear-gradient(90deg, #1A3A7A 0%, #2874F0 46%, #4EA8FF 100%); }
+
 .rgb-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
-  margin-top: -16px;
-  border: 5px solid var(--space);
+  margin-top: -15px;
+  border: 5px solid var(--starlight);
   background: var(--starlight);
-  box-shadow: inset 0 7px 0 rgba(255, 246, 229, 0.55), 0 6px 0 rgba(0, 0, 0, 0.34);
+  box-shadow:
+    inset 0 7px 0 rgba(255, 255, 255, 0.52),
+    0 0 0 4px var(--space),
+    0 8px 14px rgba(0, 0, 0, 0.45);
 }
 .rgb-slider-r::-webkit-slider-thumb { background: #FF2D2D; }
 .rgb-slider-g::-webkit-slider-thumb { background: #2ECC40; }
 .rgb-slider-b::-webkit-slider-thumb { background: #2D7DFF; }
+
+.rgb-slider::-moz-range-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 5px solid var(--starlight);
+  background: var(--starlight);
+  box-shadow:
+    inset 0 7px 0 rgba(255, 255, 255, 0.52),
+    0 0 0 4px var(--space),
+    0 8px 14px rgba(0, 0, 0, 0.45);
+}
+.rgb-slider-r::-moz-range-thumb { background: #FF2D2D; }
+.rgb-slider-g::-moz-range-thumb { background: #2ECC40; }
+.rgb-slider-b::-moz-range-thumb { background: #2D7DFF; }
 
 .rgb-presets { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .rgb-preset {
@@ -550,9 +600,11 @@
   .rgb-row { grid-template-columns: 48px minmax(0, 1fr) 62px; gap: 8px; }
   .rgb-letter { width: 48px; height: 48px; font-size: 24px; }
   .rgb-value { font-size: 20px; padding: 4px 2px; }
-  .rgb-slider { height: 46px; }
-  .rgb-slider::-webkit-slider-runnable-track { height: 28px; }
-  .rgb-slider::-webkit-slider-thumb { width: 46px; height: 46px; margin-top: -12px; }
+  .rgb-slider { height: 48px; }
+  .rgb-slider::-webkit-slider-runnable-track { height: 28px; border-width: 3px; }
+  .rgb-slider::-moz-range-track { height: 26px; border-width: 3px; }
+  .rgb-slider::-webkit-slider-thumb { width: 46px; height: 46px; margin-top: -12px; border-width: 4px; }
+  .rgb-slider::-moz-range-thumb { width: 40px; height: 40px; border-width: 4px; }
   .rgb-presets { gap: 6px; }
   .rgb-preset { width: 34px; height: 34px; }
 }

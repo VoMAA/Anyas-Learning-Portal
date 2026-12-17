@@ -292,7 +292,7 @@ To keep **every** illustration feeling like one cohesive, hand-crafted space-adv
   > In the exact children's picture-book space-toy style of the reference image, illustrate a charming tiny cosy storybook cottage house with a plump coral-red (#FF6B6B) pitched roof, warm starlight-cream (#FFF6E5) walls, a cute rounded sky-blue door, and a warmly glowing sunny-yellow (#FFC93C) round window. Chunky smooth dark navy (#141B3D) outer outline, centered with generous padding on a plain solid pure white background, no ground patch, no floor shadow, no text.
 
 ### 35. `space-moon-full`
-- **Final Path:** `public/assets/space/moon-phase-full.webp` (`flow-inbox/space-moon-phase-full.png`)
+- **Final Path:** `public/assets/space/moon-phase-full.webp` (`flow-inbox/space-moon-full.png`)
 - **Where it appears:** Space World → Moon Shapes quiz (`FULL MOON`).
 - **Specs:** `420×420` px · Aspect `1:1` · Format: **WebP** · **Transparent: Yes**
 - **Flow References:** `references/home-screen-target.webp` + `public/assets/space/moon.webp`
@@ -300,7 +300,7 @@ To keep **every** illustration feeling like one cohesive, hand-crafted space-adv
   > In the exact children's picture-book space-toy style of the reference image, illustrate a bright glowing round Full Moon completely lit in luminous warm starlight-cream and butter-yellow (#FFF6E5 & #FFC93C), with soft playful circular craters and a peaceful happy smiling face. Chunky smooth dark navy (#141B3D) outer outline, centered with generous padding on a plain solid sky-blue background (so the cream moon edge stays crisp), no floor shadow, no text.
 
 ### 36. `space-moon-half`
-- **Final Path:** `public/assets/space/moon-phase-half.webp` (`flow-inbox/space-moon-phase-half.png`)
+- **Final Path:** `public/assets/space/moon-phase-half.webp` (`flow-inbox/space-moon-half.png`)
 - **Where it appears:** Space World → Moon Shapes quiz (`HALF MOON`).
 - **Specs:** `420×420` px · Aspect `1:1` · Format: **WebP** · **Transparent: Yes**
 - **Flow References:** `references/home-screen-target.webp` + `public/assets/space/moon.webp`
@@ -308,7 +308,7 @@ To keep **every** illustration feeling like one cohesive, hand-crafted space-adv
   > In the exact children's picture-book space-toy style of the reference image, illustrate a charming Half Moon circle cleanly split vertically down the exact center: the right half glowing bright warm butter-yellow & starlight-cream (#FFC93C & #FFF6E5) with soft craters, and the left half shaded cosy twilight navy-indigo (#1F2A5C), with a sweet gentle smiling face. Chunky smooth dark navy (#141B3D) outer outline, centered with generous padding on a plain solid pure white background, no floor shadow, no text.
 
 ### 37. `space-moon-crescent`
-- **Final Path:** `public/assets/space/moon-phase-crescent.webp` (`flow-inbox/space-moon-phase-crescent.png`)
+- **Final Path:** `public/assets/space/moon-phase-crescent.webp` (`flow-inbox/space-moon-crescent.png`)
 - **Where it appears:** Space World → Moon Shapes quiz (`BANANA MOON`).
 - **Specs:** `420×420` px · Aspect `1:1` · Format: **WebP** · **Transparent: Yes**
 - **Flow References:** `references/home-screen-target.webp` + `public/assets/home/moon-smiling.webp`
@@ -396,12 +396,12 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 
 ## Asset Status Tracker (Updated Automatically by `npm run ingest-assets`)
 
-| Group | Count | Target Folder | Ready Now | Pending Flow |
+| Group | Count | Target Folder | Ready Now | Remaining |
 |---|---:|---|---:|---:|
 | Home, Planets, Space World & Core UI | 27 | `public/assets/` | 27 | 0 |
-| Batch 1 — Bofur 6 Expressive Poses | 6 | `public/assets/bofur/` | 0 | 6 |
-| Batch 2 — World Hub Icons | 25 | `public/assets/hubs/` | 0 | 25 |
+| Batch 1 — Bofur 6 Expressive Poses | 6 | `public/assets/bofur/` | 6 | 0 |
+| Batch 2 — World Hub Icons | 25 | `public/assets/hubs/` | 5 | 20 |
 | Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 0 | 7 |
 | Optional Intro Video | 1 | `public/assets/video/` | 0 | 1 (optional) |
 | Part B — Play Store & Android Launch Art | 5 | `store-assets/` | 0 | 5 |
-| **Total Pending Flow Assets** | **44** | — | — | **38 core + 1 opt video + 5 Play Store** |
+| **Total Remaining Art** | **33** | — | **38 live** | **27 core + 1 opt video + 5 Play Store** |

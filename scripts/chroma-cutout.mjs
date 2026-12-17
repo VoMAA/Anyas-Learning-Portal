@@ -23,17 +23,24 @@ import sharp from 'sharp';
  * Safe against mint-teal (#4ECDC4 -> R:78, G:205, B:196 -> G-B = 9) because
  * chroma-key green has huge G dominance over BOTH R and B.
  */
-function isChromaGreen(r, g, b, strict = false) {
+function isChromaKey(r, g, b, keyColor, strict = false) {
+  if (keyColor === 'magenta') {
+    const minRB = r < b ? r : b;
+    const mDom = minRB - g;
+    if (strict) {
+      return minRB >= 185 && mDom >= 115 && g <= 65;
+    }
+    return minRB >= 115 && mDom >= 48 && g <= 115;
+  }
   const maxRB = r > b ? r : b;
   const gDom = g - maxRB;
   if (strict) {
-    return g >= 165 && gDom >= 75 && r <= 140 && b <= 140;
+    return g >= 175 && gDom >= 85 && r <= 120 && b <= 120;
   }
-  // Slightly looser for flood-filled connected exterior & anti-aliased fringes
   return g >= 95 && gDom >= 32;
 }
 
-export async function chromaCutout(inputPath, outputPath) {
+export async function chromaCutout(inputPath, outputPath, keyColor = 'green') {
   const { data, info } = await sharp(inputPath)
     .ensureAlpha()
     .raw()
@@ -50,7 +57,7 @@ export async function chromaCutout(inputPath, outputPath) {
   const trySeed = (idx) => {
     if (bg[idx]) return;
     const p = idx * 4;
-    if (isChromaGreen(rgba[p], rgba[p + 1], rgba[p + 2], false)) {
+    if (isChromaKey(rgba[p], rgba[p + 1], rgba[p + 2], keyColor, false)) {
       bg[idx] = 1;
       queue[tail++] = idx;
     }
@@ -66,17 +73,17 @@ export async function chromaCutout(inputPath, outputPath) {
     trySeed(y * width + (width - 1));
   }
 
-  // Also seed interior enclosed pure-green holes (e.g., gap between arm & torso or inside letter 'O'/'A')
+  // Also seed interior enclosed pure-chroma holes (e.g., arm gaps or inside letters/loops)
   for (let i = 0; i < total; i++) {
     if (bg[i]) continue;
     const p = i * 4;
-    if (isChromaGreen(rgba[p], rgba[p + 1], rgba[p + 2], true)) {
+    if (isChromaKey(rgba[p], rgba[p + 1], rgba[p + 2], keyColor, true)) {
       bg[i] = 1;
       queue[tail++] = i;
     }
   }
 
-  // Flood-fill connected green regions
+  // Flood-fill connected background regions
   while (head < tail) {
     const idx = queue[head++];
     const x = idx % width;
@@ -129,7 +136,7 @@ export async function chromaCutout(inputPath, outputPath) {
     if (y < height - 1) visit(idx + width);
   }
 
-  // Edge alpha recovery + green despill ONLY within 3px of transparent exterior
+  // Edge alpha recovery + chroma despill ONLY within 3px of transparent exterior
   for (let i = 0; i < total; i++) {
     const d = dist[i];
     if (d === 0 || d > 3) continue;
@@ -137,19 +144,40 @@ export async function chromaCutout(inputPath, outputPath) {
     const r = rgba[p];
     const g = rgba[p + 1];
     const b = rgba[p + 2];
+
+    if (keyColor === 'magenta') {
+      const minRB = r < b ? r : b;
+      const excessM = minRB - g;
+      if (excessM > 6) {
+        if (d === 1) {
+          const t = Math.min(1, excessM / 78);
+          const alpha = Math.round(255 * Math.max(0, 1 - t * 1.15));
+          rgba[p + 3] = alpha;
+          if (g < 85 && alpha > 0) {
+            rgba[p] = Math.min(r, 28);
+            rgba[p + 1] = Math.min(g, 34);
+            rgba[p + 2] = Math.min(b, 68);
+          }
+        } else if (d === 2 && excessM > 18) {
+          const t = Math.min(1, (excessM - 12) / 95);
+          rgba[p + 3] = Math.round(255 * Math.max(0.25, 1 - t * 0.75));
+          rgba[p] = Math.max(0, r - Math.round(excessM * 0.45));
+          rgba[p + 2] = Math.max(0, b - Math.round(excessM * 0.35));
+        }
+      }
+      continue;
+    }
+
     const maxRB = r > b ? r : b;
     const excessG = g - maxRB;
 
     if (excessG > 4) {
-      // Despill green back to clean neutral/dark-navy contour tone
       rgba[p + 1] = Math.min(g, maxRB);
 
-      // Soften alpha on 1-2px outer anti-aliased fringe where JPEG blended green & navy
       if (d === 1) {
         const t = Math.min(1, excessG / 68);
         const alpha = Math.round(255 * Math.max(0, 1 - t * 1.15));
         rgba[p + 3] = alpha;
-        // Nudge dark fringe pixel cleanly toward #141B3D navy outline
         if (maxRB < 90 && alpha > 0) {
           rgba[p] = Math.min(r, 24);
           rgba[p + 1] = Math.min(rgba[p + 1], 32);
@@ -170,12 +198,15 @@ export async function chromaCutout(inputPath, outputPath) {
 
 // CLI entrypoint
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  const [, , inp, out] = process.argv;
+  const args = process.argv.slice(2);
+  const keyColor = args.includes('--magenta') ? 'magenta' : 'green';
+  const positional = args.filter((a) => !a.startsWith('--'));
+  const [inp, out] = positional;
   if (!inp || !out) {
-    console.error('Usage: node scripts/chroma-cutout.mjs <input> <output.png>');
+    console.error('Usage: node scripts/chroma-cutout.mjs <input> <output.png> [--magenta]');
     process.exit(1);
   }
-  chromaCutout(inp, out).catch((err) => {
+  chromaCutout(inp, out, keyColor).catch((err) => {
     console.error(err);
     process.exit(1);
   });

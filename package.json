@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "optimize-assets": "node scripts/optimize-assets.mjs",
+    "ingest-assets": "node scripts/ingest-flow-assets.mjs",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android"
   },

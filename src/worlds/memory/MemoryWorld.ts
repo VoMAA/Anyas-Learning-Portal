@@ -12,10 +12,11 @@ import { burstElement, popElement, prefersReducedMotion, wobbleElement } from '.
 import { router } from '../../core/router';
 import { storage } from '../../core/storage';
 import { shuffle } from '../../core/utils';
-import { getAsset } from '../../data/assets';
+import { getAsset, type AssetAccent } from '../../data/assets';
 import { PHONICS_LETTERS } from '../../data/phonicsData';
 import { SHAPE_FILLS, shapeSVG, type ShapeKind } from '../../data/shapesData';
 import { SPACE_PLANETS } from '../../data/spaceData';
+import { createBalloonTitle } from '../../ui/BalloonTitle';
 import { createBofurBuddy } from '../../ui/BofurBuddy';
 import { createWorldHub } from '../../ui/HubLayout';
 import { createTopBar } from '../../ui/TopBar';
@@ -142,7 +143,7 @@ export function mountMemory(
         bofurTapId: 'memory.bofurTap',
         gridVariant: '4',
         destinations: [
-          { id: 'space', label: 'SPACE FRIENDS', accent: 'sky', assetId: 'hub-memory-space', previewSymbol: '🪐', onSelect: () => router.go('memory', 'space') },
+          { id: 'space', label: 'SPACE FRIENDS', accent: 'sky', assetId: 'hub-memory-space', previewSymbol: '✦', onSelect: () => router.go('memory', 'space') },
           { id: 'letters', label: 'LETTER PAIRS', accent: 'sunny', assetId: 'hub-memory-letters', previewSymbol: 'A·a', onSelect: () => router.go('memory', 'letters') },
           { id: 'numbers', label: 'NUMBERS & DOTS', accent: 'mint', assetId: 'hub-memory-numbers', previewSymbol: '3·•••', onSelect: () => router.go('memory', 'numbers') },
           { id: 'shapes', label: 'SHAPES & COLOURS', accent: 'coral', assetId: 'hub-memory-shapes', previewSymbol: '△ □', onSelect: () => router.go('memory', 'shapes') },
@@ -160,9 +161,13 @@ export function mountMemory(
 
   const head = document.createElement('div');
   head.className = 'view-head';
-  const h = document.createElement('h2');
-  h.className = 'toy-pill toy-pill--grape toy-pill--banner view-banner';
-  h.textContent = deck === 'space' ? 'SPACE FRIENDS' : deck === 'letters' ? 'LETTER PAIRS' : deck === 'numbers' ? 'NUMBERS & DOTS' : 'SHAPES & COLOURS';
+  const deckTitle = deck === 'space' ? 'SPACE FRIENDS' : deck === 'letters' ? 'LETTER PAIRS' : deck === 'numbers' ? 'NUMBERS & DOTS' : 'SHAPES & COLOURS';
+  const deckAccent: AssetAccent = deck === 'space' ? 'sky' : deck === 'letters' ? 'sunny' : deck === 'numbers' ? 'mint' : 'coral';
+  const h = createBalloonTitle(deckTitle, {
+    size: 'activity',
+    accent: deckAccent,
+    className: 'view-balloon-title',
+  });
   head.append(h, createBofurBuddy({ initialText: 'Tap two star cards to find a match!', initialPose: 'listening', compact: true, signal }));
 
   // Adaptive default pair count (L1 -> 2 pairs/4 cards, L2 -> 3 pairs/6 cards, L3 -> 6 pairs/12 cards)

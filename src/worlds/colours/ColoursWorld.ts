@@ -24,6 +24,8 @@ import {
   type PaintPigment,
   type RgbTuple,
 } from '../../data/coloursData';
+import type { AssetAccent } from '../../data/assets';
+import { createBalloonTitle } from '../../ui/BalloonTitle';
 import { createBofurBuddy } from '../../ui/BofurBuddy';
 import { createWorldHub } from '../../ui/HubLayout';
 import { createTopBar, openParentalGate } from '../../ui/TopBar';
@@ -83,9 +85,11 @@ export function mountColours(
 function makeHead(title: string, color: string, text: string, signal: AbortSignal): HTMLElement {
   const head = document.createElement('div');
   head.className = 'view-head';
-  const h = document.createElement('h2');
-  h.className = `toy-pill toy-pill--${color} toy-pill--banner view-banner`;
-  h.textContent = title;
+  const h = createBalloonTitle(title, {
+    size: 'activity',
+    accent: color as AssetAccent,
+    className: 'view-balloon-title',
+  });
   head.append(h, createBofurBuddy({ initialText: text, initialPose: 'listening', compact: true, signal }));
   return head;
 }

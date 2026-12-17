@@ -9,7 +9,7 @@ import { burstElement, popElement, prefersReducedMotion, wobbleElement } from '.
 import { router } from '../../core/router';
 import { storage } from '../../core/storage';
 import { pick, sample, shuffle } from '../../core/utils';
-import { getAsset } from '../../data/assets';
+import { getAsset, type AssetAccent } from '../../data/assets';
 import {
   MOON_PHASES,
   SPACE_PLANETS,
@@ -18,6 +18,7 @@ import {
   planetById,
   type PlanetInfo,
 } from '../../data/spaceData';
+import { createBalloonTitle } from '../../ui/BalloonTitle';
 import { createBofurBuddy } from '../../ui/BofurBuddy';
 import { createWorldHub } from '../../ui/HubLayout';
 import { createTopBar } from '../../ui/TopBar';
@@ -147,9 +148,11 @@ export function mountSpace(
 function makeHead(title: string, color: string, initialText: string, signal: AbortSignal): HTMLElement {
   const head = document.createElement('div');
   head.className = 'view-head';
-  const h = document.createElement('h2');
-  h.className = `toy-pill toy-pill--${color} toy-pill--banner view-banner`;
-  h.textContent = title;
+  const h = createBalloonTitle(title, {
+    size: 'activity',
+    accent: color as AssetAccent,
+    className: 'view-balloon-title',
+  });
   head.append(h, createBofurBuddy({ initialText, initialPose: 'listening', compact: true, signal }));
   return head;
 }

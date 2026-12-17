@@ -1,21 +1,27 @@
 /* Shapes World Styles — Detective, Build Sticks, Tangram Puzzles, Solids Lab, Spotter, Shape City */
 
 .shape-choice {
-  width: clamp(88px, 10vw, 108px);
-  height: clamp(88px, 10vw, 108px);
-  border-radius: 28px;
+  width: clamp(90px, 10.4vw, 114px);
+  height: clamp(90px, 10.4vw, 114px);
+  border-radius: 32px;
   border: 5px solid var(--space);
-  background: var(--starlight);
+  background: linear-gradient(180deg, var(--starlight) 0%, color-mix(in srgb, var(--starlight) 84%, var(--sunny)) 100%);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 8px 0 rgba(255, 255, 255, 0.65),
+    0 8px 0 rgba(20, 27, 61, 0.42),
+    0 14px 22px rgba(0, 0, 0, 0.3);
   padding: 8px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.shape-choice svg { width: 76%; height: 76%; }
-.shape-choice.is-correct { background: var(--sunny); transform: scale(1.1); outline: 5px solid var(--starlight); }
+.shape-choice:hover { transform: translateY(-4px) scale(1.05); }
+.shape-choice:active { transform: translateY(3px) scale(0.95); }
+.shape-choice svg { width: 76%; height: 76%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2)); }
+.shape-choice.is-correct { background: linear-gradient(180deg, color-mix(in srgb, var(--sunny) 58%, var(--starlight)) 0%, var(--sunny) 100%); transform: scale(1.1); outline: 5px solid var(--starlight); box-shadow: inset 0 8px 0 rgba(255, 246, 229, 0.6), 0 0 28px rgba(255, 201, 60, 0.72), 0 8px 0 rgba(20, 27, 61, 0.42); }
 
 /* Detective & Build */
 .det-stage {
@@ -24,14 +30,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 201, 60, 0.2) 0%, rgba(35, 48, 108, 0.68) 62%);
 }
 
-.det-stage svg { width: clamp(200px, 32vh, 300px); height: auto; overflow: visible; }
+.det-stage svg { width: clamp(204px, 32vh, 304px); height: auto; overflow: visible; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.42)); }
 .det-edge { stroke: transparent; stroke-width: 38; fill: none; cursor: pointer; stroke-linecap: round; }
-.det-edge.is-lit { stroke: var(--sunny); stroke-width: 14; }
+.det-edge.is-lit { stroke: var(--sunny); stroke-width: 14; filter: drop-shadow(0 0 10px rgba(255, 201, 60, 0.85)); }
 .det-shape-main { stroke: var(--space); stroke-width: 7; stroke-linejoin: round; }
 .det-corner-hit { fill: transparent; cursor: pointer; }
-.det-corner-dot { fill: var(--sunny); stroke: var(--space); stroke-width: 5; pointer-events: none; }
+.det-corner-dot { fill: var(--sunny); stroke: var(--space); stroke-width: 5; pointer-events: none; filter: drop-shadow(0 0 8px rgba(255, 201, 60, 0.8)); }
 
 /* Sort */
 .shape-sort-layout {
@@ -49,12 +56,14 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 12px;
+  padding: 14px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
+.shape-sort-bin:hover { transform: translateY(-3px); }
 .shape-sort-bin.is-over,
-.shape-sort-bin.is-hint { outline: 6px solid var(--sunny); outline-offset: -4px; }
-.shape-sort-bin .bin-icon svg { width: 72px; height: 72px; }
+.shape-sort-bin.is-hint { outline: 6px solid var(--sunny); outline-offset: -4px; box-shadow: 0 0 28px rgba(255, 201, 60, 0.46); }
+.shape-sort-bin .bin-icon svg { width: 76px; height: 76px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
 .shape-sort-bin .bin-items { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .shape-sort-bin .bin-items svg { width: 42px; height: 42px; }
 
@@ -69,22 +78,24 @@
 }
 
 .sort-chip {
-  width: clamp(80px, 8.8vw, 96px);
-  height: clamp(80px, 8.8vw, 96px);
-  border-radius: 24px;
+  width: clamp(82px, 9vw, 98px);
+  height: clamp(82px, 9vw, 98px);
+  border-radius: 26px;
   border: var(--border-chunky);
-  background: var(--starlight);
+  background: linear-gradient(180deg, var(--starlight) 0%, color-mix(in srgb, var(--starlight) 84%, var(--sunny)) 100%);
   cursor: grab;
   touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 8px;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.6), 0 7px 0 rgba(20, 27, 61, 0.4), 0 12px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease;
 }
 
+.sort-chip:hover { transform: translateY(-3px) scale(1.05); }
 .sort-chip svg { width: 64px; height: 64px; pointer-events: none; }
-.sort-chip.is-selected { outline: 5px solid var(--sunny); transform: scale(1.08); }
+.sort-chip.is-selected { outline: 5px solid var(--sunny); transform: scale(1.08); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.65), 0 0 22px rgba(255, 201, 60, 0.6), 0 7px 0 rgba(20, 27, 61, 0.4); }
 .sort-chip.is-sorted { opacity: 0.25; pointer-events: none; transform: scale(0.8); }
 
 /* Build a Shape */
@@ -96,7 +107,7 @@
 .build-num { font-family: inherit; font-weight: 800; font-size: 20px; fill: var(--space); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 
 .build-tray { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 44px; }
-.tray-stick { width: 56px; height: 15px; border-radius: 999px; background: var(--coral); border: 4px solid var(--space); display: block; transform: rotate(-10deg); }
+.tray-stick { width: 58px; height: 16px; border-radius: 999px; background: var(--coral); border: 4px solid var(--space); display: block; transform: rotate(-10deg); box-shadow: inset 0 3px 0 rgba(255, 246, 229, 0.45), 0 4px 0 rgba(0, 0, 0, 0.24); }
 .tray-stick:nth-child(2n) { transform: rotate(8deg); background: var(--sky); }
 .tray-stick:nth-child(3n) { background: var(--mint); }
 .build-tray-label { font-weight: 800; font-size: 21px; color: var(--sunny); text-shadow: 0 2px 0 var(--space); }
@@ -108,14 +119,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 12px;
+  background: radial-gradient(circle at 50% 48%, rgba(155, 93, 229, 0.22) 0%, rgba(35, 48, 108, 0.68) 64%);
 }
 
-.puzzle-box svg { width: min(100%, 840px); height: 100%; max-height: 52dvh; touch-action: none; }
-.puzzle-slot { stroke: rgba(255, 246, 229, 0.65); stroke-width: 4; stroke-dasharray: 12 9; }
-.puzzle-slot.is-blank { stroke: rgba(255, 246, 229, 0.28); stroke-dasharray: none; }
+.puzzle-box svg { width: min(100%, 840px); height: 100%; max-height: 52dvh; touch-action: none; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.36)); }
+.puzzle-slot { stroke: rgba(255, 246, 229, 0.7); stroke-width: 4; stroke-dasharray: 12 9; }
+.puzzle-slot.is-blank { stroke: rgba(255, 246, 229, 0.3); stroke-dasharray: none; }
 .puzzle-piece { cursor: grab; touch-action: none; }
-.puzzle-piece.is-selected { filter: drop-shadow(0 0 12px var(--sunny)); }
+.puzzle-piece.is-selected { filter: drop-shadow(0 0 16px var(--sunny)); }
 .puzzle-piece.is-placed { cursor: default; }
 
 /* Solids Lab */
@@ -127,6 +139,7 @@
   justify-content: center;
   overflow: hidden;
   padding: 8px;
+  background: radial-gradient(circle at 50% 45%, rgba(78, 168, 255, 0.18) 0%, rgba(35, 48, 108, 0.68) 68%);
 }
 
 .lab-stage svg { width: min(94%, 720px); height: auto; max-height: 42dvh; overflow: visible; touch-action: none; }
@@ -142,6 +155,7 @@
   flex: 1 1 auto;
   min-height: 240px;
   overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(78, 205, 196, 0.16) 0%, rgba(25, 34, 78, 0.78) 72%);
 }
 
 .spot-scene .scene-ground {
@@ -149,9 +163,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 20%;
-  background: var(--mint);
-  opacity: 0.28;
+  height: 22%;
+  background: linear-gradient(180deg, rgba(78, 205, 196, 0.34) 0%, rgba(20, 27, 61, 0.45) 100%);
   border-top: 5px solid var(--space);
 }
 
@@ -169,7 +182,7 @@
 }
 
 .spot-scene-item img,
-.spot-scene-item svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.spot-scene-item svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.42)); }
 .spot-scene-item.is-hint { animation: hint-pulse 0.8s ease 3; }
 .spot-scene-item.is-found { outline: 5px solid var(--sunny); border-radius: 24px; animation: hint-pulse 0.8s ease 2; }
 
@@ -193,17 +206,20 @@
 .city-tray.is-over { outline: 4px solid var(--sunny); border-radius: 26px; }
 
 .tray-piece {
-  width: 84px;
-  height: 84px;
-  border-radius: 22px;
+  width: 86px;
+  height: 86px;
+  border-radius: 24px;
   border: var(--border-chunky);
-  background: var(--space-2);
+  background: linear-gradient(180deg, rgba(50, 68, 146, 0.82) 0%, rgba(24, 34, 78, 0.92) 100%);
   cursor: grab;
   touch-action: none;
   padding: 6px;
   position: relative;
+  box-shadow: inset 0 5px 0 rgba(255, 246, 229, 0.2), 0 6px 0 rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease;
 }
 
+.tray-piece:hover { transform: translateY(-3px) scale(1.04); }
 .tray-piece svg { width: 100%; height: 100%; pointer-events: none; }
 .tray-piece .left {
   position: absolute;
@@ -212,7 +228,7 @@
   min-width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--sunny);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sunny) 58%, var(--starlight)) 0%, var(--sunny) 100%);
   color: var(--space);
   border: 4px solid var(--space);
   font-weight: 800;
@@ -220,8 +236,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.26);
 }
-.tray-piece.is-active { outline: 5px solid var(--starlight); transform: scale(1.06); }
+.tray-piece.is-active { outline: 5px solid var(--starlight); transform: scale(1.08); }
 .tray-piece.is-empty { opacity: 0.4; }
 
 .city-empty {
@@ -232,11 +249,12 @@
   font-weight: 800;
   font-size: 21px;
   color: var(--space);
-  background: var(--starlight);
+  background: linear-gradient(180deg, var(--starlight) 0%, color-mix(in srgb, var(--starlight) 84%, var(--sunny)) 100%);
   border: var(--border-chunky);
   border-radius: 999px;
   padding: 8px 22px;
   pointer-events: none;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.26);
 }
 
 @media (max-width: 900px) {

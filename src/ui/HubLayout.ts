@@ -8,6 +8,7 @@ import { burstElement, popElement, prefersReducedMotion } from '../core/feedback
 import { getAsset, type AssetAccent, type AssetId } from '../data/assets';
 import type { BofurLineId } from '../data/bofurVoice';
 import { createArtSlot } from './ArtSlot';
+import { createBalloonTitle } from './BalloonTitle';
 import { createBofurBuddy } from './BofurBuddy';
 
 export interface HubDestination {
@@ -32,6 +33,14 @@ export interface WorldHubOptions {
   signal: AbortSignal;
 }
 
+const ACCENT_GLOW: Record<AssetAccent, string> = {
+  sunny: 'rgba(255, 201, 60, 0.44)',
+  mint: 'rgba(78, 205, 196, 0.44)',
+  sky: 'rgba(78, 168, 255, 0.46)',
+  coral: 'rgba(255, 107, 107, 0.46)',
+  grape: 'rgba(155, 93, 229, 0.48)',
+};
+
 export function createWorldHub(opts: WorldHubOptions): HTMLElement {
   const wrap = document.createElement('section');
   wrap.className = 'world-stage';
@@ -39,6 +48,9 @@ export function createWorldHub(opts: WorldHubOptions): HTMLElement {
 
   const head = document.createElement('div');
   head.className = 'hub-head';
+
+  const brand = document.createElement('div');
+  brand.className = 'hub-brand';
 
   const planetBtn = document.createElement('button');
   planetBtn.type = 'button';
@@ -63,9 +75,13 @@ export function createWorldHub(opts: WorldHubOptions): HTMLElement {
     { signal: opts.signal },
   );
 
-  const banner = document.createElement('h1');
-  banner.className = `toy-pill toy-pill--${opts.titleAccent} toy-pill--banner hub-banner`;
-  banner.textContent = opts.title;
+  const titleEl = createBalloonTitle(opts.title, {
+    size: 'hub',
+    accent: opts.titleAccent,
+    tag: 'h1',
+    className: 'hub-balloon-title',
+  });
+  brand.append(planetBtn, titleEl);
 
   const bofur = createBofurBuddy({
     initialText: '',
@@ -74,22 +90,31 @@ export function createWorldHub(opts: WorldHubOptions): HTMLElement {
     signal: opts.signal,
   });
 
-  head.append(planetBtn, banner, bofur);
+  head.append(brand, bofur);
 
   const grid = document.createElement('nav');
   const variant = opts.gridVariant ?? (opts.destinations.length === 4 ? '4' : opts.destinations.length === 5 ? '5' : '6');
   grid.className = `hub-grid${variant === '4' ? ' hub-grid--4' : variant === '5' ? ' hub-grid--5' : ''}`;
   grid.setAttribute('aria-label', `${opts.title} activities`);
 
-  opts.destinations.forEach((d) => {
+  opts.destinations.forEach((d, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'hub-dest';
+    btn.className = `hub-dest hub-dest--bob-${(idx % 3) + 1}`;
     btn.setAttribute('aria-label', d.label);
+
+    const bob = document.createElement('span');
+    bob.className = 'hub-dest-bob';
 
     const visual = document.createElement('span');
     visual.className = 'hub-dest-visual';
     visual.setAttribute('aria-hidden', 'true');
+
+    const destGlow = document.createElement('span');
+    destGlow.className = 'hub-dest-glow';
+    destGlow.style.background = `radial-gradient(circle, ${ACCENT_GLOW[d.accent]} 0%, transparent 72%)`;
+    visual.appendChild(destGlow);
+
     if (d.customVisual) {
       visual.appendChild(d.customVisual());
     } else if (d.assetId) {
@@ -100,7 +125,8 @@ export function createWorldHub(opts: WorldHubOptions): HTMLElement {
     label.className = `toy-pill toy-pill--${d.accent} hub-dest-banner`;
     label.textContent = d.label;
 
-    btn.append(visual, label);
+    bob.append(visual, label);
+    btn.appendChild(bob);
     btn.addEventListener(
       'click',
       () => {

@@ -34,7 +34,8 @@ export function parseHash(hash: string): Route {
   const clean = hash.replace(/^#\/?/, '').trim();
   if (!clean) return { world: 'home', view: 'hub' };
   const parts = clean.split('/').filter(Boolean);
-  const rawWorld = parts[0]?.toLowerCase() ?? 'home';
+  const rawToken = parts[0]?.toLowerCase() ?? 'home';
+  const rawWorld = rawToken === 'grown-ups' ? 'grownups' : rawToken;
   const world: WorldId = VALID_WORLDS.has(rawWorld) ? (rawWorld as WorldId) : 'home';
   const view = parts[1]?.toLowerCase() || 'hub';
   const param = parts[2] ? decodeURIComponent(parts[2]) : undefined;

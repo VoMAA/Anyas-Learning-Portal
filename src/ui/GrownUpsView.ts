@@ -10,6 +10,7 @@ import { popElement } from '../core/feedback';
 import { router } from '../core/router';
 import { ALL_SKILLS, storage, type SkillId } from '../core/storage';
 import { ALPHABET_ORDER } from '../data/phonicsData';
+import { createBalloonTitle } from './BalloonTitle';
 import { createBofurBuddy } from './BofurBuddy';
 import { createTopBar } from './TopBar';
 
@@ -28,9 +29,7 @@ export function mountGrownUps(container: HTMLElement, signal: AbortSignal): void
 
   const head = document.createElement('div');
   head.className = 'view-head';
-  const banner = document.createElement('h1');
-  banner.className = 'toy-pill toy-pill--grape toy-pill--banner view-banner';
-  banner.textContent = 'GROWN-UPS';
+  const banner = createBalloonTitle('GROWN-UPS', { size: 'activity', accent: 'grape', tag: 'h1' });
   const bofur = createBofurBuddy({
     initialText: 'Grown-ups corner! Adjust comfort settings or check progress.',
     initialPose: 'idle',

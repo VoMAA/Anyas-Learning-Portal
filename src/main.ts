@@ -59,6 +59,7 @@ function mountRoute(root: HTMLElement, route: Route): void {
   root.innerHTML = '';
   root.dataset.world = route.world;
   root.dataset.view = route.view;
+  document.body.dataset.world = route.world;
 
   switch (route.world) {
     case 'home':

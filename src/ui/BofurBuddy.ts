@@ -33,6 +33,10 @@ export function createBofurBuddy(opts: BofurBuddyOptions): HTMLElement {
   btn.className = 'bofur-avatar-btn';
   btn.setAttribute('aria-label', 'Tap Bofur to hear him again');
 
+  const halo = document.createElement('span');
+  halo.className = 'bofur-halo';
+  halo.setAttribute('aria-hidden', 'true');
+
   const img = document.createElement('img');
   img.alt = 'Bofur the astronaut corgi';
   img.draggable = false;
@@ -41,17 +45,29 @@ export function createBofurBuddy(opts: BofurBuddyOptions): HTMLElement {
   badge.className = 'bofur-pose-badge';
   badge.setAttribute('aria-hidden', 'true');
 
-  btn.append(img, badge);
+  btn.append(halo, img, badge);
 
   const bubble = document.createElement('p');
   bubble.className = 'bofur-bubble';
   bubble.setAttribute('aria-live', 'polite');
   bubble.textContent = opts.initialText;
 
+  let currentFallback = '';
+  img.addEventListener(
+    'error',
+    () => {
+      if (currentFallback && !img.src.endsWith(currentFallback)) {
+        img.src = currentFallback;
+      }
+    },
+    { signal: opts.signal },
+  );
+
   const setPose = (pose: BofurPose) => {
     btn.dataset.pose = pose;
     const asset = getAsset(POSE_ASSET_MAP[pose]);
     const fallback = asset.fallbackId ? getAsset(asset.fallbackId as import('../data/assets').AssetId) : asset;
+    currentFallback = fallback.path;
     img.src = asset.ready ? asset.path : fallback.path;
     badge.textContent = POSE_BADGE[pose];
   };

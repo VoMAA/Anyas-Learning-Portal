@@ -67,18 +67,18 @@ export function burstElement(el: Element | null, count = 12): void {
 export function populateTwinkleLayer(layer: HTMLElement): void {
   layer.innerHTML = '';
   const spots: ReadonlyArray<[number, number, number, boolean]> = [
-    [7, 14, 8, true],
+    [7, 14, 7, true],
     [19, 44, 6, false],
     [32, 11, 7, false],
-    [44, 52, 6, true],
-    [67, 12, 9, true],
-    [74, 48, 7, false],
-    [91, 41, 8, true],
-    [11, 88, 7, false],
+    [44, 52, 5, true],
+    [67, 12, 8, true],
+    [74, 48, 6, false],
+    [91, 41, 7, true],
+    [11, 88, 6, false],
     [48, 92, 6, true],
-    [88, 86, 8, false],
-    [58, 37, 6, false],
-    [26, 76, 7, true],
+    [88, 86, 7, false],
+    [58, 37, 5, false],
+    [26, 76, 6, true],
   ];
   spots.forEach(([x, y, size, sunny], idx) => {
     const dot = document.createElement('span');
@@ -90,5 +90,26 @@ export function populateTwinkleLayer(layer: HTMLElement): void {
     dot.style.animationDelay = `${(-(idx * 0.45)).toFixed(2)}s`;
     dot.style.animationDuration = `${2.8 + (idx % 3) * 0.8}s`;
     layer.appendChild(dot);
+  });
+
+  // Storybook 4-point diamond stars matching references/home-screen-target.webp
+  const diamonds: ReadonlyArray<[number, number, number, boolean]> = [
+    [5, 28, 22, false],
+    [93, 18, 24, false],
+    [15, 72, 18, true],
+    [84, 64, 22, false],
+    [62, 16, 18, true],
+    [36, 86, 20, false],
+  ];
+  diamonds.forEach(([x, y, size, cream], idx) => {
+    const star = document.createElement('span');
+    star.className = 'twinkle-star' + (cream ? ' is-cream' : '');
+    star.textContent = '✦';
+    star.style.left = `${x}%`;
+    star.style.top = `${y}%`;
+    star.style.fontSize = `${size}px`;
+    star.style.animationDelay = `${(-(idx * 0.65)).toFixed(2)}s`;
+    star.style.animationDuration = `${3.2 + (idx % 3) * 0.9}s`;
+    layer.appendChild(star);
   });
 }

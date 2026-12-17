@@ -16,6 +16,8 @@ import {
   PHONICS_WORDS,
   type CvcWord,
 } from '../../data/phonicsData';
+import type { AssetAccent } from '../../data/assets';
+import { createBalloonTitle } from '../../ui/BalloonTitle';
 import { createBofurBuddy } from '../../ui/BofurBuddy';
 import { createWorldHub } from '../../ui/HubLayout';
 import { createTopBar } from '../../ui/TopBar';
@@ -105,9 +107,11 @@ export function mountPhonics(
 function makeViewHead(title: string, color: string, initialSpeech: string, signal: AbortSignal): HTMLElement {
   const head = document.createElement('div');
   head.className = 'view-head';
-  const h = document.createElement('h2');
-  h.className = `toy-pill toy-pill--${color} toy-pill--banner view-banner`;
-  h.textContent = title;
+  const h = createBalloonTitle(title, {
+    size: 'activity',
+    accent: color as AssetAccent,
+    className: 'view-balloon-title',
+  });
   const bofur = createBofurBuddy({ initialText: initialSpeech, initialPose: 'listening', compact: true, signal });
   head.append(h, bofur);
   return head;

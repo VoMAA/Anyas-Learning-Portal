@@ -67,32 +67,24 @@ export function createArtSlot(opts: ArtSlotOptions): HTMLElement {
 function buildPlaceholderCard(
   id: string,
   label: string,
-  width: number,
-  height: number,
-  aspectRatio: string,
+  _width: number,
+  _height: number,
+  _aspectRatio: string,
   accent: string,
   symbol?: string,
 ): HTMLElement {
-  const box = document.createElement('span');
-  box.className = 'art-placeholder';
-  box.style.setProperty('--ph-accent', ACCENT_VAR[accent] ?? 'var(--sunny)');
-  box.style.aspectRatio = aspectRatio;
-  box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', label);
+  const orb = document.createElement('span');
+  orb.className = 'art-placeholder';
+  orb.dataset.placeholderId = id;
+  orb.style.setProperty('--ph-accent', ACCENT_VAR[accent] ?? 'var(--sunny)');
+  orb.setAttribute('role', 'img');
+  orb.setAttribute('aria-label', label);
 
   const sym = document.createElement('span');
   sym.className = 'art-placeholder-glyph';
   sym.setAttribute('aria-hidden', 'true');
   sym.textContent = symbol ?? '★';
 
-  const title = document.createElement('span');
-  title.className = 'art-placeholder-title';
-  title.textContent = label;
-
-  const meta = document.createElement('span');
-  meta.className = 'art-placeholder-meta';
-  meta.textContent = `FLOW · ${id} (${width}×${height})`;
-
-  box.append(sym, title, meta);
-  return box;
+  orb.appendChild(sym);
+  return orb;
 }

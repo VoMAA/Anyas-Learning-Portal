@@ -34,7 +34,15 @@
     }
   </style>
 </head>
-<body class="space-screen">
+<body class="space-screen" data-world="home">
+  <div id="cosmic-scene" class="cosmic-scene" aria-hidden="true">
+    <svg class="cosmic-trails" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path class="cosmic-trail cosmic-trail--a" d="M -40 240 C 260 440, 560 90, 960 290 C 1180 400, 1340 180, 1490 220" />
+      <path class="cosmic-trail cosmic-trail--b" d="M -30 720 C 310 560, 740 820, 1140 620 C 1300 540, 1400 580, 1490 520" />
+    </svg>
+    <div class="cosmic-nebula"></div>
+    <div class="cosmic-horizon"></div>
+  </div>
   <div id="twinkle-layer" class="twinkle-layer" aria-hidden="true"></div>
   <div id="burst-layer" class="burst-layer" aria-hidden="true"></div>
   <div id="app-root" data-world="home" data-view="hub"></div>

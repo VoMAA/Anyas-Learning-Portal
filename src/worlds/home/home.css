@@ -259,13 +259,29 @@
   display: block;
 }
 
-.intro-skip {
+@media (orientation: portrait) {
+  .intro-video {
+    object-fit: contain;
+  }
+}
+
+.intro-unmute {
   position: fixed;
-  right: max(24px, env(safe-area-inset-right));
+  left: max(20px, env(safe-area-inset-left));
   bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 112;
-  min-height: 76px;
-  min-width: 148px;
+  min-height: 68px;
+  font-size: clamp(18px, 2vw, 24px);
+  padding: 10px 22px;
+}
+
+.intro-skip {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 112;
+  min-height: 72px;
+  min-width: 138px;
 }
 
 /* ---- Portrait Tablet & Phone Viewports ---- */

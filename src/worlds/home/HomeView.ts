@@ -164,10 +164,16 @@ function maybeMountIntro(container: HTMLElement, signal: AbortSignal): void {
   const video = document.createElement('video');
   video.className = 'intro-video';
   video.autoplay = true;
-  video.muted = true;
+  video.muted = audio.isMuted();
   video.playsInline = true;
   video.preload = 'auto';
-  video.src = getAsset('intro-video').path;
+  video.src = introAsset.path;
+
+  const unmuteBtn = document.createElement('button');
+  unmuteBtn.type = 'button';
+  unmuteBtn.className = 'toy-pill toy-pill--sky intro-unmute';
+  unmuteBtn.textContent = '🔊 TAP FOR SOUND';
+  unmuteBtn.hidden = true;
 
   const skip = document.createElement('button');
   skip.type = 'button';
@@ -188,7 +194,19 @@ function maybeMountIntro(container: HTMLElement, signal: AbortSignal): void {
     window.setTimeout(() => overlay.remove(), 460);
   };
 
-  safetyTimer = window.setTimeout(close, 5200);
+  // Generous safety timeout so the full ~6.9s voice + chime clip always finishes cleanly
+  safetyTimer = window.setTimeout(close, 9500);
+  video.addEventListener(
+    'loadedmetadata',
+    () => {
+      if (Number.isFinite(video.duration) && video.duration > 1) {
+        window.clearTimeout(safetyTimer);
+        safetyTimer = window.setTimeout(close, Math.ceil(video.duration * 1000) + 1800);
+      }
+    },
+    { signal },
+  );
+
   signal.addEventListener('abort', () => {
     window.clearTimeout(safetyTimer);
     overlay.remove();
@@ -196,6 +214,20 @@ function maybeMountIntro(container: HTMLElement, signal: AbortSignal): void {
 
   video.addEventListener('ended', close, { signal });
   video.addEventListener('error', close, { signal });
+
+  unmuteBtn.addEventListener(
+    'click',
+    (ev) => {
+      ev.stopPropagation();
+      audio.ensureAudio();
+      video.muted = false;
+      unmuteBtn.hidden = true;
+      popElement(unmuteBtn);
+      void video.play().catch(() => {});
+    },
+    { signal },
+  );
+
   skip.addEventListener(
     'click',
     (ev) => {
@@ -210,13 +242,29 @@ function maybeMountIntro(container: HTMLElement, signal: AbortSignal): void {
   overlay.addEventListener(
     'click',
     () => {
-      if (video.muted) video.muted = false;
-      else close();
+      audio.ensureAudio();
+      if (video.muted && !audio.isMuted()) {
+        video.muted = false;
+        unmuteBtn.hidden = true;
+      } else {
+        close();
+      }
     },
     { signal },
   );
 
-  overlay.append(video, skip);
+  overlay.append(video, unmuteBtn, skip);
   container.appendChild(overlay);
-  video.play().catch(close);
+
+  // Try unmuted autoplay first (works on Capacitor Android & permitted browsers);
+  // gracefully fall back to muted autoplay + TAP FOR SOUND pill if blocked by browser policy
+  video.play().catch(() => {
+    if (!video.muted) {
+      video.muted = true;
+      if (!audio.isMuted()) unmuteBtn.hidden = false;
+      video.play().catch(close);
+    } else {
+      close();
+    }
+  });
 }

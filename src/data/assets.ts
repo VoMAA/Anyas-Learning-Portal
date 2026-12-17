@@ -41,7 +41,7 @@ export const ASSETS = {
     height: 720,
     aspectRatio: '16 / 9',
     transparent: false,
-    ready: false,
+    ready: true,
     label: 'Bofur Rocket Intro',
     accent: 'sunny',
   },

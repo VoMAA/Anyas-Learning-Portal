@@ -517,9 +517,9 @@ function renderPeekMode(stage: HTMLElement, signal: AbortSignal): void {
   startRound();
 }
 
-/* ================= 3. NUMBER BONDS (SHAKE & SPILL + HIDING CAVE) ================= */
+/* ================= 3. MAKE 5! (VISUAL NUMBER BONDS + MYSTERY ? BOX) ================= */
 function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSignal): void {
-  stage.appendChild(makeHead('MAKE 5!', 'grape', 'Shake and spill!', signal));
+  stage.appendChild(makeHead('MAKE 5!', 'grape', 'Let’s see two parts make five!', signal));
 
   let isCave = startCave;
   let subCtrl: AbortController | null = null;
@@ -528,17 +528,60 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
   tabs.className = 'subtabs';
   const tabSpill = document.createElement('button');
   tabSpill.type = 'button';
-  tabSpill.className = 'toy-pill toy-pill--grape subtab';
-  tabSpill.textContent = 'SHAKE & SPILL!';
+  tabSpill.className = 'toy-pill toy-pill--coral subtab';
+  tabSpill.textContent = '★ TWO BOXES!';
   const tabCave = document.createElement('button');
   tabCave.type = 'button';
-  tabCave.className = 'toy-pill toy-pill--sunny subtab';
-  tabCave.textContent = 'HIDING CAVE!';
+  tabCave.className = 'toy-pill toy-pill--grape subtab';
+  tabCave.innerHTML = '<span class="subtab-q">?</span> HIDING!';
   tabs.append(tabSpill, tabCave);
 
   const body = document.createElement('div');
-  body.style.cssText = 'flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;justify-content:center;';
+  body.className = 'bonds-body';
   stage.append(tabs, body);
+
+  const makeTotalMedallion = (total: number) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'bond-total';
+    wrap.setAttribute('aria-label', `Makes ${total}`);
+    const num = document.createElement('span');
+    num.className = 'bond-total-num';
+    num.textContent = String(total);
+    const dots = document.createElement('span');
+    dots.className = 'bond-total-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = '<i></i>'.repeat(total);
+    wrap.append(num, dots);
+    return wrap;
+  };
+
+  const makeTappableSprites = (
+    host: HTMLElement,
+    count: number,
+    type: CountableType,
+    sSig: AbortSignal,
+    startNum = 1,
+  ) => {
+    const els: HTMLButtonElement[] = [];
+    for (let i = 0; i < count; i++) {
+      const el = makeItemBtn(type);
+      el.className = 'bond-sprite';
+      const idx = i;
+      el.addEventListener(
+        'click',
+        () => {
+          audio.ensureAudio();
+          popElement(el);
+          audio.playNote(440 + idx * 38, 0.14, 0, 'triangle', 0.11);
+          audio.sayText(`${startNum + idx}!`, 'listening');
+        },
+        { signal: sSig },
+      );
+      host.appendChild(el);
+      els.push(el);
+    }
+    return els;
+  };
 
   const runSub = () => {
     subCtrl?.abort();
@@ -552,43 +595,45 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
     const total = use10 ? 10 : 5;
     const skill = use10 ? ('bonds_10' as const) : ('bonds_5' as const);
     const type = pick(COUNTABLE_TYPES);
+    const labelPlural = type.plural;
 
     if (!isCave) {
+      // TWO BOXES — colour-coded glowing spotlight equation: [Red Box] + [Blue Box] = [Total]
       const a = randInt(1, total - 1);
       const b = total - a;
       let recorded = false;
       let done = false;
 
-      const layout = document.createElement('div');
-      layout.className = 'bonds-layout';
+      const eq = document.createElement('div');
+      eq.className = 'bond-equation';
 
-      const makeZone = (label: string, color: string, count: number) => {
-        const z = document.createElement('div');
-        z.className = 'space-panel bond-zone';
-        z.innerHTML = `<span class="toy-pill toy-pill--${color} toy-pill--sm toy-pill--banner">${label}</span>`;
-        const frame = document.createElement('div');
-        frame.className = 'bond-frame';
-        for (let i = 0; i < total; i++) {
-          const cell = document.createElement('span');
-          cell.className = `frame-cell${i < count ? ' is-filled' : ''}`;
-          if (i < count) cell.innerHTML = `<img src="${countableSrc(type)}" alt="" draggable="false">`;
-          frame.appendChild(cell);
-        }
-        z.appendChild(frame);
-        return { zone: z, frame };
+      const makePod = (tone: 'coral' | 'sky', count: number) => {
+        const pod = document.createElement('div');
+        pod.className = `space-panel bond-pod bond-pod--${tone}`;
+        const items = document.createElement('div');
+        items.className = 'bond-items';
+        const sprites = makeTappableSprites(items, count, type, sSig, 1);
+        const badge = document.createElement('div');
+        badge.className = `bond-badge bond-badge--${tone}`;
+        badge.textContent = '?';
+        pod.append(items, badge);
+        return { pod, items, sprites, badge };
       };
 
-      const zA = makeZone('ON THE LOG', 'coral', a);
+      const podA = makePod('coral', a);
       const plus = document.createElement('span');
-      plus.className = 'bond-plus';
+      plus.className = 'bond-op';
       plus.textContent = '+';
-      const zB = makeZone('IN THE POND', 'sky', b);
-      layout.append(zA.zone, plus, zB.zone);
+      const podB = makePod('sky', b);
+      const equals = document.createElement('span');
+      equals.className = 'bond-op';
+      equals.textContent = '=';
+      const totalBadge = makeTotalMedallion(total);
+      const resGroup = document.createElement('div');
+      resGroup.className = 'bond-result-group';
+      resGroup.append(equals, totalBadge);
 
-      const banner = document.createElement('div');
-      banner.className = 'toy-pill toy-pill--sunny toy-pill--banner';
-      banner.style.alignSelf = 'center';
-      banner.textContent = 'HOW MANY ON THE LOG?';
+      eq.append(podA.pod, plus, podB.pod, resGroup);
 
       const choices = document.createElement('div');
       choices.className = 'action-row';
@@ -608,10 +653,27 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
       nextBtn.addEventListener('click', () => { popElement(nextBtn); runSub(); }, { signal: sSig });
       controls.append(shakeBtn, nextBtn);
 
-      body.append(layout, banner, choices, controls);
+      body.append(eq, choices, controls);
+
+      const setSpotlight = (which: 'a' | 'b' | 'both') => {
+        podA.pod.classList.toggle('is-active-box', which === 'a');
+        podA.pod.classList.toggle('is-waiting-box', which === 'b');
+        podA.badge.classList.toggle('is-asking', which === 'a');
+
+        podB.pod.classList.toggle('is-active-box', which === 'b');
+        podB.pod.classList.toggle('is-waiting-box', which === 'a');
+        podB.badge.classList.toggle('is-asking', which === 'b');
+
+        if (which === 'both') {
+          podA.pod.classList.add('is-solved');
+          podB.pod.classList.add('is-solved');
+        }
+      };
 
       const ask = (which: 'a' | 'b') => {
+        setSpotlight(which);
         const ans = which === 'a' ? a : b;
+        const activeSprites = which === 'a' ? podA.sprites : podB.sprites;
         makeNumChoices(
           choices,
           ans,
@@ -624,18 +686,24 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
               audio.happyChime();
               burstElement(btn, 10);
               if (which === 'a') {
-                banner.textContent = `${a} AND HOW MANY IN THE POND?`;
-                audio.sayText(`${a} on the log! And how many in the pond?`, 'thinking');
+                podA.badge.textContent = String(a);
+                podA.badge.classList.add('is-filled');
+                popElement(podA.badge);
+                audio.sayText(`${a} in the red box! Now how many ${labelPlural} are in the glowing blue box?`, 'thinking');
                 window.setTimeout(() => { if (!sSig.aborted) ask('b'); }, 650);
               } else {
                 done = true;
+                podB.badge.textContent = String(b);
+                podB.badge.classList.add('is-filled');
+                popElement(podB.badge);
+                setSpotlight('both');
                 if (!recorded) { storage.recordSkill(skill, true); recorded = true; }
-                banner.textContent = `${a} AND ${b} MAKE ${total}!`;
                 choices.innerHTML = '';
                 shakeBtn.hidden = true;
                 nextBtn.hidden = false;
                 audio.celebrateChime();
-                burstElement(banner, 20);
+                burstElement(totalBadge, 22);
+                popElement(totalBadge);
                 audio.sayText(`Woof-hoo! ${a} and ${b} make ${total}!`, 'happy');
               }
             } else {
@@ -643,8 +711,7 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
               if (!recorded) { storage.recordSkill(skill, false); recorded = true; }
               audio.tryChime();
               audio.sayId('counting.countTogether');
-              const filled = Array.from((which === 'a' ? zA.frame : zB.frame).querySelectorAll<HTMLElement>('.is-filled'));
-              countAloudSequence(filled, 1, sSig, () => {
+              countAloudSequence(activeSprites, 1, sSig, () => {
                 audio.sayText(`That is ${ans}. Tap ${ans}!`, 'thinking');
                 highlightNumChoice(choices, ans);
               });
@@ -654,35 +721,75 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
         );
       };
 
-      audio.sayId('counting.spill');
+      audio.sayText(`Let’s make ${total}! How many ${labelPlural} are in the glowing red box?`, 'thinking');
       ask('a');
     } else {
-      // HIDING CAVE
+      // MYSTERY ? BOX — [Visible Box (visible)] + [Glowing ? Box] = [Total]
       const hiddenN = randInt(1, total - 1);
       const visible = total - hiddenN;
       let recorded = false;
+      let wrongTries = 0;
       let done = false;
 
-      const caveBox = document.createElement('div');
-      caveBox.className = 'space-panel cave-stage';
-      const visRow = document.createElement('div');
-      visRow.className = 'cave-visible';
-      const visEls: HTMLElement[] = [];
-      for (let i = 0; i < visible; i++) {
-        const el = makeItemBtn(type);
-        el.style.width = '78px'; el.style.height = '78px';
-        visRow.appendChild(el);
-        visEls.push(el);
-      }
-      const cover = document.createElement('div');
-      cover.className = 'cave-cover';
-      cover.innerHTML = `<img src="${getAsset('home-moon').path}" alt="" draggable="false"><span>HIDING…</span>`;
-      caveBox.append(visRow, cover);
+      const eq = document.createElement('div');
+      eq.className = 'bond-equation';
 
-      const banner = document.createElement('div');
-      banner.className = 'toy-pill toy-pill--sunny toy-pill--banner';
-      banner.style.alignSelf = 'center';
-      banner.textContent = `TOTAL ${total} · HOW MANY HIDING?`;
+      // Visible pod (sky blue)
+      const visPod = document.createElement('div');
+      visPod.className = 'space-panel bond-pod bond-pod--sky';
+      const visItems = document.createElement('div');
+      visItems.className = 'bond-items';
+      const visEls = makeTappableSprites(visItems, visible, type, sSig, 1);
+      const visBadge = document.createElement('div');
+      visBadge.className = 'bond-badge bond-badge--sky is-filled';
+      visBadge.textContent = String(visible);
+      visPod.append(visItems, visBadge);
+
+      const plus = document.createElement('span');
+      plus.className = 'bond-op';
+      plus.textContent = '+';
+
+      // Mystery ? pod (grape purple with giant bouncy sunny '?' lid)
+      const mysteryPod = document.createElement('div');
+      mysteryPod.className = 'space-panel bond-pod bond-pod--mystery is-active-box';
+      const mysteryStage = document.createElement('div');
+      mysteryStage.className = 'mystery-stage';
+
+      const hidItems = document.createElement('div');
+      hidItems.className = 'bond-items mystery-hidden-items';
+
+      const lid = document.createElement('button');
+      lid.type = 'button';
+      lid.className = 'mystery-lid';
+      lid.setAttribute('aria-label', 'Mystery box — how many are hiding?');
+      lid.innerHTML = `<span class="mystery-spark mystery-spark--a" aria-hidden="true">✦</span><span class="mystery-q">?</span><span class="mystery-spark mystery-spark--b" aria-hidden="true">✦</span>`;
+      lid.addEventListener(
+        'click',
+        () => {
+          if (done) return;
+          wobbleElement(lid);
+          audio.playNote(520, 0.14, 0, 'sine', 0.11);
+          audio.sayText(`There are ${total} ${labelPlural} altogether! We see ${visible}. How many are hiding behind the question mark?`, 'thinking');
+        },
+        { signal: sSig },
+      );
+
+      mysteryStage.append(hidItems, lid);
+      const mysteryBadge = document.createElement('div');
+      mysteryBadge.className = 'bond-badge bond-badge--grape bond-badge--slot';
+      mysteryBadge.setAttribute('aria-label', 'Hidden count');
+      mysteryBadge.textContent = '';
+      mysteryPod.append(mysteryStage, mysteryBadge);
+
+      const equals = document.createElement('span');
+      equals.className = 'bond-op';
+      equals.textContent = '=';
+      const totalBadge = makeTotalMedallion(total);
+      const resGroup = document.createElement('div');
+      resGroup.className = 'bond-result-group';
+      resGroup.append(equals, totalBadge);
+
+      eq.append(visPod, plus, mysteryPod, resGroup);
 
       const choices = document.createElement('div');
       choices.className = 'action-row';
@@ -695,9 +802,10 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
       nextBtn.hidden = true;
       nextBtn.addEventListener('click', () => { popElement(nextBtn); runSub(); }, { signal: sSig });
       nextRow.appendChild(nextBtn);
-      body.append(caveBox, banner, choices, nextRow);
 
-      audio.sayText(`There are ${total} altogether. We see ${visible}. How many are hiding in the moon cave?`, 'thinking');
+      body.append(eq, choices, nextRow);
+
+      audio.sayText(`There are ${total} ${labelPlural} altogether! We see ${visible}. How many are hiding behind the question mark?`, 'thinking');
       makeNumChoices(
         choices,
         hiddenN,
@@ -709,32 +817,32 @@ function renderBondsMode(stage: HTMLElement, startCave: boolean, signal: AbortSi
             done = true;
             btn.classList.add('is-correct');
             if (!recorded) { storage.recordSkill(skill, true); recorded = true; }
-            cover.classList.add('is-open');
-            const hidHost = document.createElement('div');
-            hidHost.className = 'cave-hidden-items';
-            const hidEls: HTMLElement[] = [];
-            for (let i = 0; i < hiddenN; i++) {
-              const el = makeItemBtn(type);
-              el.style.width = '72px'; el.style.height = '72px';
-              hidHost.appendChild(el);
-              hidEls.push(el);
-            }
-            caveBox.appendChild(hidHost);
-            banner.textContent = `${hiddenN} WERE HIDING!`;
+            const hidEls = makeTappableSprites(hidItems, hiddenN, type, sSig, visible + 1);
+            lid.classList.add('is-open');
+            mysteryPod.classList.remove('is-active-box');
+            mysteryPod.classList.add('is-solved');
+            mysteryBadge.classList.remove('bond-badge--slot');
+            mysteryBadge.classList.add('is-filled');
+            mysteryBadge.textContent = String(hiddenN);
+            popElement(mysteryBadge);
             choices.innerHTML = '';
             nextBtn.hidden = false;
             audio.celebrateChime();
-            burstElement(banner, 18);
+            burstElement(mysteryPod, 20);
+            popElement(totalBadge);
             countAloudSequence(hidEls, visible + 1, sSig, () => {
-              audio.sayText(`${visible} and ${hiddenN} make ${total}!`, 'happy');
+              audio.sayText(`Woof-hoo! ${visible} and ${hiddenN} make ${total}!`, 'happy');
             });
           } else {
+            wrongTries++;
             wobbleElement(btn);
+            wobbleElement(lid);
             if (!recorded) { storage.recordSkill(skill, false); recorded = true; }
             audio.tryChime();
             audio.sayId('counting.caveTogether');
             countAloudSequence(visEls, 1, sSig, () => {
-              audio.sayText(`We see ${visible} out of ${total}. How many are hiding?`, 'thinking');
+              audio.sayText(`We see ${visible}, and altogether there are ${total}. How many are hiding?`, 'thinking');
+              if (wrongTries >= 2) highlightNumChoice(choices, hiddenN);
             });
           }
         },

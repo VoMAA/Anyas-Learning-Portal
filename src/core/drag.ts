@@ -138,12 +138,24 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
   };
 
   opts.handle.addEventListener(
+    'dragstart',
+    (ev: Event) => {
+      ev.preventDefault();
+    },
+    { signal },
+  );
+
+  opts.handle.addEventListener(
     'pointerdown',
     (ev: Event) => {
       const pe = ev as PointerEvent;
       if (pe.button !== 0 && pe.pointerType === 'mouse') return;
       if (activePointerId !== null) return;
       if (opts.canDrag && !opts.canDrag()) return;
+
+      // Prevent desktop browsers (notably Firefox) from placing a text caret or starting
+      // native drag/selection while keeping click events intact for tap-to-place fallbacks.
+      if (pe.pointerType === 'mouse') pe.preventDefault();
 
       activePointerId = pe.pointerId;
       activePointerType = pe.pointerType;
@@ -165,6 +177,7 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
       if (pe.pointerId !== activePointerId) return;
       const dist = Math.hypot(pe.clientX - startX, pe.clientY - startY);
       if (!ghost && dist > threshold) {
+        window.getSelection?.()?.removeAllRanges();
         ghost = opts.createGhost();
         ghost.classList.add('drag-ghost');
         document.body.appendChild(ghost);
@@ -202,6 +215,7 @@ export function attachGhostDrag(opts: GhostDragOptions): () => void {
     cleanup();
 
     if (wasDragging) {
+      window.getSelection?.()?.removeAllRanges();
       suppressClicksFor(280);
       if (cancelled) {
         opts.onCancel?.();

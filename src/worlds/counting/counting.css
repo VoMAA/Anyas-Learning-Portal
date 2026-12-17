@@ -138,23 +138,35 @@
 }
 
 .basket-items {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
   align-content: flex-start;
-  padding-top: 8px;
-  overflow-y: auto;
+  padding: 12px 6px 8px;
+  overflow: hidden;
+  user-select: none;
+  caret-color: transparent;
 }
 
 .basket-item {
-  width: 78px;
-  height: 78px;
+  width: clamp(58px, 6.2vw, 76px);
+  height: clamp(58px, 6.2vw, 76px);
   border: none;
   background: transparent;
   cursor: grab;
   padding: 2px;
   touch-action: none;
+  outline: none;
+}
+
+.basket-item:focus-visible {
+  outline: 4px solid var(--sunny);
+  outline-offset: 2px;
+  border-radius: 18px;
 }
 
 .basket-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4)); }

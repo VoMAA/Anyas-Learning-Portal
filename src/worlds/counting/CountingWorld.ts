@@ -26,8 +26,8 @@ interface CountableType {
 const COUNTABLE_TYPES: readonly CountableType[] = [
   { id: 'moons', assetId: 'home-moon', singular: 'moon', plural: 'moons' },
   { id: 'rockets', assetId: 'home-rocket', singular: 'rocket', plural: 'rockets' },
-  { id: 'stars', assetId: 'counting-star-buddy', singular: 'shooting star', plural: 'shooting stars' },
-  { id: 'ufos', assetId: 'counting-ufo-buddy', singular: 'satellite', plural: 'satellites' },
+  { id: 'stars', assetId: 'counting-star-buddy', singular: 'star', plural: 'stars' },
+  { id: 'ufos', assetId: 'counting-ufo-buddy', singular: 'spaceship', plural: 'spaceships' },
 ];
 
 const STONE_COLOURS = ['#FF6B6B', '#FFC93C', '#4ECDC4', '#9B5DE5', '#4EA8FF'];
@@ -348,7 +348,7 @@ function renderCountMode(stage: HTMLElement, startGive: boolean, signal: AbortSi
           createGhost: () => {
             const g = document.createElement('div');
             g.style.width = '88px'; g.style.height = '88px';
-            g.innerHTML = `<img src="${countableSrc(type)}" alt="">`;
+            g.innerHTML = `<img src="${countableSrc(type)}" alt="" draggable="false">`;
             return g;
           },
           getDropTargets: () => [{ el: tray, pad: 18 }],
@@ -372,7 +372,7 @@ function renderCountMode(stage: HTMLElement, startGive: boolean, signal: AbortSi
           createGhost: () => {
             const g = document.createElement('div');
             g.style.width = '98px'; g.style.height = '98px';
-            g.innerHTML = `<img src="${countableSrc(type)}" alt="">`;
+            g.innerHTML = `<img src="${countableSrc(type)}" alt="" draggable="false">`;
             return g;
           },
           getDropTargets: () => [{ el: basket, pad: 24 }],

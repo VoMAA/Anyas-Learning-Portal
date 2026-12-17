@@ -38,6 +38,22 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+  caret-color: transparent;
+}
+
+input[type="text"],
+textarea {
+  caret-color: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
 }
 
 [hidden] {
@@ -58,6 +74,7 @@ html, body {
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
+  -moz-user-select: none;
   overscroll-behavior: none;
   touch-action: manipulation;
 }

@@ -264,3 +264,21 @@ Bofurs-Learniverse/
 ├── tsconfig.json
 └── package.json
 ```
+
+---
+
+## 8. Locked Product & Play Store Decisions (`/grill-me` Interview)
+
+All remaining product, ergonomic, and Google Play Store decisions confirmed by the user on 2026-12-16:
+
+1. **Android Screen Orientation:** Allow **both portrait and landscape** on phones and tablets (adaptive layout, Play large-screen compliant).
+2. **Privacy Policy Hosting:** Ship a clean `PRIVACY_POLICY.md` + `public/privacy.html` in this repo for **free GitHub Pages HTTPS hosting** (zero-data pledge, zero third-party services) plus an offline Privacy Pledge summary inside `GROWN-UPS`.
+3. **Permanent Android Application ID:** Lock **`com.bofurslearniverse.app`** in `capacitor.config.ts`.
+4. **First-Open Intro Video:** Remove the legacy `"Anya's Learning Portal"` MP4 file from `public/assets/video/` immediately, while keeping the `intro-video` player hook and Phase 2 Flow (Veo) prompt ready — the user plans to generate a brand-new **Bofur's Learniverse** intro video in Flow before launch.
+5. **Voice & Sound Controls:** Keep the child UI strictly to one chunky **`SOUND ON/OFF`** pill; add a **Slow / Normal voice speed toggle** inside `GROWN-UPS` (default Slow-Friendly `0.92x`).
+6. **Phonics Tracing Forgiveness (`Tracer.ts`):** Generous finger-friendly touch corridor scaling cleanly on smaller phone screens + smooth stroke snapping, with **85% stroke coverage required** (`ratio = 0.85`, no huge skipped gap) so children genuinely complete each letter shape.
+7. **Draw & Colour Saving (`ColoursWorld.ts`):** Save drawings to an **offline in-app "My Art Shelf"** (up to 6 saved masterpieces stored locally via `localStorage`, zero Android storage permissions needed; desktop browsers keep PNG export).
+8. **Home Screen Purity:** Keep Home **100% pure and uncluttered** matching `references/home-screen-target.webp` (zero star counters or badges on Home planets; progress lives inside worlds & `GROWN-UPS`).
+9. **Parental Gate Strength (`TopBar.ts`):** Upgrade the `GROWN-UPS` gate to **adult-level multiplication** (e.g., `What is 7 × 6?` with 4 choices) for airtight Google Play Families compliance.
+10. **Android Testing Hardware (Phase 4):** User has a **physical Android phone/tablet + USB cable** to test real finger tracing and drag-and-drop directly from their Linux laptop via ADB/Android Studio.
+

@@ -400,8 +400,8 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 |---|---:|---|---:|---:|
 | Home, Planets, Space World & Core UI | 27 | `public/assets/` | 27 | 0 |
 | Batch 1 — Bofur 6 Expressive Poses | 6 | `public/assets/bofur/` | 6 | 0 |
-| Batch 2 — World Hub Icons | 25 | `public/assets/hubs/` | 5 | 20 |
+| Batch 2 — World Hub Icons | 25 | `public/assets/hubs/` | 15 | 10 |
 | Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 0 | 7 |
 | Optional Intro Video | 1 | `public/assets/video/` | 1 | 0 |
 | Part B — Play Store & Android Launch Art | 5 | `store-assets/` | 0 | 5 |
-| **Total Remaining Art** | **32** | — | **39 live** | **27 core + 5 Play Store** |
+| **Total Remaining Art** | **22** | — | **49 live** | **17 core + 5 Play Store** |

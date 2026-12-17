@@ -268,15 +268,15 @@ export const ASSETS = {
   'hub-phonics-blend': { id: 'hub-phonics-blend', path: 'assets/hubs/phonics-blend.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Blend It Icon', accent: 'mint' },
   'hub-phonics-spell': { id: 'hub-phonics-spell', path: 'assets/hubs/phonics-spell.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Spell It Icon', accent: 'sky' },
   'hub-phonics-trace': { id: 'hub-phonics-trace', path: 'assets/hubs/phonics-trace.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Tracing Icon', accent: 'coral' },
-  'hub-phonics-games': { id: 'hub-phonics-games', path: 'assets/hubs/phonics-games.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Phonics Games Icon', accent: 'grape' },
+  'hub-phonics-games': { id: 'hub-phonics-games', path: 'assets/hubs/phonics-games.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Phonics Games Icon', accent: 'grape' },
 
   // ---- Phase 2 Flow Placeholders: Counting Hub (6) + Countable Sprites (2) ----
   'hub-counting-count': { id: 'hub-counting-count', path: 'assets/hubs/counting-count.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Count Them Icon', accent: 'mint' },
-  'hub-counting-peek': { id: 'hub-counting-peek', path: 'assets/hubs/counting-peek.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Quick Peek Icon', accent: 'sunny' },
-  'hub-counting-bonds': { id: 'hub-counting-bonds', path: 'assets/hubs/counting-bonds.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Make 5 Icon', accent: 'grape' },
-  'hub-counting-hop': { id: 'hub-counting-hop', path: 'assets/hubs/counting-hop.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Number Hop Icon', accent: 'sky' },
-  'hub-counting-silly': { id: 'hub-counting-silly', path: 'assets/hubs/counting-silly.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Catch Bofur Icon', accent: 'coral' },
-  'hub-counting-up': { id: 'hub-counting-up', path: 'assets/hubs/counting-up.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Count Up Icon', accent: 'sunny' },
+  'hub-counting-peek': { id: 'hub-counting-peek', path: 'assets/hubs/counting-peek.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Quick Peek Icon', accent: 'sunny' },
+  'hub-counting-bonds': { id: 'hub-counting-bonds', path: 'assets/hubs/counting-bonds.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Make 5 Icon', accent: 'grape' },
+  'hub-counting-hop': { id: 'hub-counting-hop', path: 'assets/hubs/counting-hop.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Number Hop Icon', accent: 'sky' },
+  'hub-counting-silly': { id: 'hub-counting-silly', path: 'assets/hubs/counting-silly.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Catch Bofur Icon', accent: 'coral' },
+  'hub-counting-up': { id: 'hub-counting-up', path: 'assets/hubs/counting-up.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Count Up Icon', accent: 'sunny' },
   'counting-star-buddy': { id: 'counting-star-buddy', path: 'assets/counting/star-buddy.webp', width: 320, height: 320, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Star Buddy', accent: 'sunny', fallbackId: 'space-shooting-star' },
   'counting-ufo-buddy': { id: 'counting-ufo-buddy', path: 'assets/counting/ufo-buddy.webp', width: 320, height: 320, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Friendly UFO', accent: 'mint', fallbackId: 'space-satellite' },
 
@@ -287,10 +287,10 @@ export const ASSETS = {
   'space-moon-crescent': { id: 'space-moon-crescent', path: 'assets/space/moon-phase-crescent.webp', width: 420, height: 420, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Banana Moon Phase', accent: 'sunny', fallbackId: 'home-moon' },
 
   // ---- Phase 2 Flow Placeholders: Colours Hub (4) ----
-  'hub-colours-mix': { id: 'hub-colours-mix', path: 'assets/hubs/colours-mix.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Mix Paints Icon', accent: 'coral' },
-  'hub-colours-rainbow': { id: 'hub-colours-rainbow', path: 'assets/hubs/colours-rainbow.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Rainbow Icon', accent: 'sunny' },
-  'hub-colours-draw': { id: 'hub-colours-draw', path: 'assets/hubs/colours-draw.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Draw & Colour Icon', accent: 'mint' },
-  'hub-colours-rgb': { id: 'hub-colours-rgb', path: 'assets/hubs/colours-rgb.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'RGB Light Lab Icon', accent: 'sky' },
+  'hub-colours-mix': { id: 'hub-colours-mix', path: 'assets/hubs/colours-mix.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Mix Paints Icon', accent: 'coral' },
+  'hub-colours-rainbow': { id: 'hub-colours-rainbow', path: 'assets/hubs/colours-rainbow.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Rainbow Icon', accent: 'sunny' },
+  'hub-colours-draw': { id: 'hub-colours-draw', path: 'assets/hubs/colours-draw.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Draw & Colour Icon', accent: 'mint' },
+  'hub-colours-rgb': { id: 'hub-colours-rgb', path: 'assets/hubs/colours-rgb.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'RGB Light Lab Icon', accent: 'sky' },
 
   // ---- Phase 2 Flow Placeholders: Shapes Hub (6) ----
   'hub-shapes-detective': { id: 'hub-shapes-detective', path: 'assets/hubs/shapes-detective.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: false, label: 'Sides & Corners Icon', accent: 'sunny' },

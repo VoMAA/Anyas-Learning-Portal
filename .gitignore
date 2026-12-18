@@ -1,8 +1,10 @@
-.env
-.env.*
-*.key
-*_key.txt
-*apikey*
+node_modules/
+dist/
 .DS_Store
-Thumbs.db
-__pycache__/
+*.log
+android/app/build/
+android/.gradle/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore

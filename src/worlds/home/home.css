@@ -1,0 +1,350 @@
+/* Home Screen Stage — Golden Reference Layout + Soft Pill Banners (Option A) */
+
+.home-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100dvh;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  overflow: hidden;
+}
+
+.home-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 6px;
+  min-height: clamp(162px, 23vh, 214px);
+}
+
+.hero-cluster {
+  position: absolute;
+  left: clamp(4px, 1.4vw, 24px);
+  top: clamp(2px, 0.8vh, 10px);
+  display: flex;
+  align-items: center;
+  z-index: 6;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: -16% -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 201, 60, 0.24) 0%, rgba(78, 168, 255, 0.14) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scene-toy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  min-width: 88px;
+  min-height: 88px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.scene-toy-btn:focus-visible {
+  outline: 4px solid var(--sunny);
+  outline-offset: 6px;
+}
+
+.scene-toy-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.rocket-btn {
+  width: clamp(104px, 11vw, 168px);
+  height: clamp(104px, 11vw, 168px);
+  margin-right: clamp(-24px, -1.8vw, -10px);
+  margin-top: clamp(14px, 2.2vh, 32px);
+  animation: float-rocket 5.4s ease-in-out infinite;
+}
+
+.rocket-btn img {
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+
+.bofur-btn {
+  width: clamp(122px, 12.6vw, 188px);
+  height: clamp(138px, 14.2vw, 208px);
+  animation: float-hero 4.8s ease-in-out infinite;
+}
+
+.bofur-btn img {
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.48));
+}
+
+.moon-btn {
+  position: absolute;
+  right: clamp(16px, 2.4vw, 40px);
+  top: clamp(82px, 10.6vh, 96px);
+  width: clamp(92px, 9.6vw, 144px);
+  height: clamp(92px, 9.6vw, 144px);
+  animation: float-moon 7.4s ease-in-out infinite;
+  z-index: 6;
+}
+
+.moon-btn::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 201, 60, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.moon-btn img {
+  filter: drop-shadow(0 10px 22px rgba(255, 201, 60, 0.35));
+}
+
+/* ---- Six-Planet Two-Row Galaxy Layout ---- */
+.planets-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(14px, 2.2vh, 28px) clamp(20px, 3vw, 44px);
+  width: 100%;
+  height: 100%;
+  padding: 10px clamp(12px, 3vw, 52px) 10px;
+}
+
+.planet-dest {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  min-width: 120px;
+  min-height: 120px;
+  padding: 4px;
+  border-radius: 40px;
+  transition: transform 0.12s ease;
+}
+
+.planet-dest:focus-visible {
+  outline: 4px solid var(--sunny);
+  outline-offset: 8px;
+}
+
+.planet-dest--phonics { transform: translateY(-6px) rotate(-1.5deg); }
+.planet-dest--counting { transform: translateY(8px) rotate(1deg); }
+.planet-dest--space { transform: translateY(-4px) rotate(1.5deg); }
+.planet-dest--colours { transform: translateY(4px) rotate(-1deg); }
+.planet-dest--shapes { transform: translateY(-6px) rotate(1.5deg); }
+.planet-dest--memory { transform: translateY(6px) rotate(-1.5deg); }
+
+.planet-bob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.planet-dest--phonics .planet-bob { animation: float-planet-a 5.6s ease-in-out infinite; }
+.planet-dest--counting .planet-bob { animation: float-planet-b 6.8s ease-in-out infinite; }
+.planet-dest--space .planet-bob { animation: float-planet-a 6.3s ease-in-out -1.4s infinite; }
+.planet-dest--colours .planet-bob { animation: float-planet-b 5.8s ease-in-out -2.2s infinite; }
+.planet-dest--shapes .planet-bob { animation: float-planet-c 6.6s ease-in-out -0.9s infinite; }
+.planet-dest--memory .planet-bob { animation: float-planet-a 6.0s ease-in-out -3.1s infinite; }
+
+.planet-art-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(170px, 16.5vw, 240px);
+  height: clamp(144px, 20vh, 202px);
+}
+
+.planet-dest--counting .planet-art-wrap,
+.planet-dest--space .planet-art-wrap,
+.planet-dest--colours .planet-art-wrap,
+.planet-dest--memory .planet-art-wrap {
+  width: clamp(192px, 19vw, 272px);
+  height: clamp(144px, 20vh, 202px);
+}
+
+.planet-glow {
+  position: absolute;
+  inset: 4% 8%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.2s ease;
+}
+
+.planet-dest--phonics .planet-glow { background: radial-gradient(circle, rgba(255, 201, 60, 0.44) 0%, transparent 72%); }
+.planet-dest--counting .planet-glow { background: radial-gradient(circle, rgba(78, 205, 196, 0.44) 0%, transparent 72%); }
+.planet-dest--space .planet-glow { background: radial-gradient(circle, rgba(78, 168, 255, 0.46) 0%, transparent 72%); }
+.planet-dest--colours .planet-glow { background: radial-gradient(circle, rgba(255, 107, 107, 0.46) 0%, transparent 72%); }
+.planet-dest--shapes .planet-glow { background: radial-gradient(circle, rgba(255, 201, 60, 0.44) 0%, transparent 72%); }
+.planet-dest--memory .planet-glow { background: radial-gradient(circle, rgba(155, 93, 229, 0.46) 0%, transparent 72%); }
+
+.planet-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.46));
+}
+
+.planet-banner {
+  position: relative;
+  z-index: 2;
+  margin-top: -24px;
+  min-height: 70px;
+  min-width: 196px;
+  padding: 12px 32px;
+  font-size: clamp(24px, 2vw, 31px);
+  font-weight: 800;
+}
+
+.planet-dest:hover .planet-glow { transform: scale(1.12); }
+.planet-dest:hover .planet-banner { transform: translateY(-3px) scale(1.04); box-shadow: var(--shadow-toy-hover); }
+.planet-dest:active .planet-banner,
+.planet-dest.is-popped .planet-banner { transform: translateY(4px) scale(0.97); box-shadow: var(--shadow-toy-press); }
+
+.planet-dest.is-popped .planet-bob {
+  animation: squash-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ---- First-open Intro Video Overlay ---- */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: var(--space);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.intro-overlay.is-hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (orientation: portrait) {
+  .intro-video {
+    object-fit: contain;
+  }
+}
+
+.intro-unmute {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 112;
+  min-height: 68px;
+  font-size: clamp(18px, 2vw, 24px);
+  padding: 10px 22px;
+}
+
+.intro-skip {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 112;
+  min-height: 72px;
+  min-width: 138px;
+}
+
+/* ---- Portrait Tablet & Phone Viewports ---- */
+@media (max-width: 920px) and (orientation: portrait), (max-width: 780px) {
+  .home-stage {
+    padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .home-top {
+    min-height: auto;
+    padding-top: 156px;
+    padding-bottom: 4px;
+  }
+
+  .hero-cluster {
+    left: 6px;
+    top: 62px;
+  }
+
+  .rocket-btn { width: 72px; height: 72px; margin-top: 10px; margin-right: -12px; min-width: 64px; min-height: 64px; }
+  .bofur-btn { width: 84px; height: 96px; min-width: 76px; min-height: 76px; }
+  .moon-btn { width: 72px; height: 72px; right: 10px; top: 68px; min-width: 64px; min-height: 64px; }
+  .learniverse-title { font-size: clamp(36px, 9vw, 58px); }
+
+  .planets-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 4px 4px 10px;
+  }
+
+  .planet-dest { transform: none !important; min-width: 88px; min-height: 88px; }
+  .planet-art-wrap,
+  .planet-dest--counting .planet-art-wrap,
+  .planet-dest--space .planet-art-wrap,
+  .planet-dest--colours .planet-art-wrap,
+  .planet-dest--memory .planet-art-wrap {
+    width: clamp(124px, 34vw, 198px);
+    height: clamp(98px, 13.5vh, 156px);
+  }
+
+  .planet-banner {
+    min-width: 136px;
+    min-height: 50px;
+    margin-top: -14px;
+    font-size: 20px;
+    padding: 6px 18px;
+  }
+}
+
+@media (max-height: 540px) {
+  .home-top { min-height: 112px; }
+  .learniverse-title { font-size: clamp(36px, 6vw, 58px); }
+  .rocket-btn { width: 86px; height: 86px; }
+  .bofur-btn { width: 102px; height: 116px; }
+  .moon-btn { width: 82px; height: 82px; top: 54px; }
+  .planet-art-wrap,
+  .planet-dest--counting .planet-art-wrap,
+  .planet-dest--space .planet-art-wrap,
+  .planet-dest--colours .planet-art-wrap,
+  .planet-dest--memory .planet-art-wrap {
+    width: clamp(118px, 16vw, 172px);
+    height: clamp(86px, 18vh, 128px);
+  }
+  .planet-banner { min-height: 48px; min-width: 140px; font-size: 20px; padding: 6px 18px; margin-top: -14px; }
+}

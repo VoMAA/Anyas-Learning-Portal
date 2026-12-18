@@ -2,7 +2,7 @@
 
 **Branch:** `rebuild/unified-learniverse`  
 **Platform Target:** Free, 100% ad-free, offline-friendly Android App (Google Play Store · Designed for Families, Ages 5 & under) + Linux desktop testing  
-**Baseline Verification:** `npm run typecheck` (0 errors), `npm test` (`17/17` passed), `npm run build` (clean in 1.43s)
+**Baseline Verification:** `npm run typecheck` (0 errors), `npm test` (`22/22` passed), `npm run android:sync` (clean in 1.63s + 0.23s Capacitor sync, `5.4 MB` total bundle)
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Pass | Scope | Status | Summary |
 | :--- | :--- | :--- | :--- |
-| **Pass 1** | Tracing & Drag-and-Drop Perfection | **PASS** | 13 touch, pointer-capture, hit-testing, finger-occlusion, magnetic-snap, and mobile drag-scroll defects fixed and verified via unit tests + live desktop (`1280×800`) and mobile (`390×844`) browser gestures. |
-| **Pass 2** | Bofur's Voice & Clarity | **PASS** | 10 voice, TTS pronunciation (`Z/z → zee`, `+N → plus N`), pluralization, article grammar, double-name stutter, and phonics decoding pedagogy fixes applied and verified across all 6 worlds + Grown-Ups. |
-| **Pass 3** | Assets & References Integrity | **PENDING** | Runs after Phase 2 Waves 3–5 finish generating the remaining 22 images (Wave 3 opens at `17:20 UTC` / `11:20 AM` Central) and purging unused legacy raw art. |
-| **Pass 4** | Unified Design Consistency | **PASS (Glow-Up Verified; Final Re-check After Wave 5)** | Completed the **Full Storybook Glow-Up** across all 6 World Hubs, all activity stages, and Grown-Ups: reusable 3D candy foil-balloon headers, world-tinted luminous nebula scenes with curved dotted starlight trails & 4-point storybook stars, radial halos on floating toys & Bofur, translucent velvet cosmic glass stages, circular telescope Space Orrery, floating planet toys with candy pill nameplates, 26 glossy 3D letter planets, unified 1–10 stepping planets, 5×2 Mix palette, stitched constellation Memory cards, and crisp portrait mobile layouts (`390×844` + `1280×800`, 0 console/network errors). Final check runs after Wave 5 art finishes. |
-| **Pass 5** | Final Excellence & Play Store Readiness | **IN PROGRESS (Android Hardened & Synced)** | Scaffolded & hardened `android/` (`com.bofurslearniverse.app`, `AD_ID` stripped, Android 11+ `TTS_SERVICE` query added, `allowBackup="false"`, `usesCleartextTraffic="false"`, deep-space navy `#141B3D` launch theme, safe optional `keystore.properties` signing) + synced Storybook Glow-Up build + created `docs/PLAY_STORE_LISTING.md` and `docs/privacy.html`. Final end-to-end check runs after Wave 5. |
+| **Pass 1** | Tracing & Drag-and-Drop Perfection | **PASS** | 13 touch, pointer-capture, hit-testing, finger-occlusion, magnetic-snap, and mobile drag-scroll defects fixed + post-critique Capital `T` stroke order fix, Bofur's Basket caret/selection lock (`caret-color: transparent`), and zero-reading `MAKE 5!` redesign verified on tablet (`1280×800`) and mobile (`390×844`). |
+| **Pass 2** | Bofur's Voice & Clarity | **PASS** | 10 voice, TTS pronunciation (`Z/z → zee`, `+N → plus N`), pluralization, article grammar, double-name stutter, and phonics decoding pedagogy fixes applied + verified across all 6 worlds + Grown-Ups (including OKLab perceptual colour naming with `0/729` neutral/green misfires and zero legacy pond/log copy in Make 5). |
+| **Pass 3** | Assets & References Integrity | **PASS** | All **84 / 84** assets (`79` in-app WebP/MP4 + `5` Play Store/Android PNGs) generated, chroma-key cut out cleanly, visually inspected on dark space navy, and wired with **0 pending placeholders** and **0 broken images**. Automated test verifies every asset on disk; `flipReadyInSource` cross-entry regex bug fixed; ~101 MB of unused legacy Muse folders purged. |
+| **Pass 4** | Unified Design Consistency | **PASS** | Full Storybook Glow-Up + Waves 1–5 art verified across Home, all 6 World Hubs (100% custom storybook art on every tile), Memory full-bleed star card back, Colours cauldron/clouds/4 custom Draw tools, OKLab expanded palettes & glowing RGB sliders, and zero-reading Make 5 on both `1280×800` tablet and `390×844` mobile portrait with 0 overflow. |
+| **Pass 5** | Final Excellence & Play Store Readiness | **PASS** | Full multi-world smoke playthrough passed with **0 console errors**, **0 broken images**, and **0 overflow**. Android Capacitor project (`com.bofurslearniverse.app`, `targetSdkVersion 35`) hardened for Designed for Families (`AD_ID` removed, zero sensitive permissions, zero outbound network/ad/analytics SDKs, `5.4 MB` offline bundle), with real adaptive launcher icons, legacy/round fallbacks, Android 12+ splash icon, and portrait/landscape splash drawables wired into `android/app/src/main/res/`. |
 
 ---
 
@@ -71,27 +71,46 @@
 
 ---
 
-## Pass 3 — Assets & References Integrity (`PENDING`)
-- Waiting on Phase 2 **Waves 3–5** (22 remaining images; Wave 3 quota window opens at `17:20 UTC` / `11:20 AM` Central Time) and removal of legacy unused raw art folders.
+## Pass 3 — Assets & References Integrity (`PASS`)
 
-## Pass 4 — Unified Design Consistency (`PASS — Full Storybook Glow-Up Verified`)
+### Scope Verified
+- **100% Asset Completion (`84 / 84` live, `0` remaining):**
+  - All `79` in-app assets (`public/assets/**`, WebP `9–44 KB` each + edited `intro-bofur-rocket.mp4`) are marked `ready: true` in `src/data/assets.ts` and verified on disk by `tests/core.test.ts` (`getPendingFlowAssets()` = `[]`).
+  - All `5` Google Play Store & Android launch PNGs (`store-assets/play-store-icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `play-store-feature-graphic.png`, `android-splash.png`) generated, visually verified on contact sheets with real Android circular/squircle masks and `9:20` + `16:9` splash crop guides, and verified on disk by `tests/core.test.ts`.
+  - All `16` Android mipmap & splash targets wired directly into `android/app/src/main/res/` via `npm run android:icons` (`scripts/build-android-icons.mjs`), plus matching `192×192` & `512×512` PWA/favicon PNGs in `public/icons/`.
+- **Defects Caught & Fixed in Pass 3:**
+  - Added `--strip-white` BFS pass + dark-navy edge de-fringe to `scripts/chroma-cutout.mjs` and banned `"sticker"` + glow wording from prompts, producing spotless transparent cutouts across all 5 waves.
+  - Fixed a cross-entry regex bug in `scripts/ingest-flow-assets.mjs` (`flipReadyInSource` switched from `[\s\S]*?` to `[^}]*?`) so re-ingesting an already-ready asset can never flip a downstream pending entry.
+  - Tuned `android-icon-foreground` `safeZoneRatio` to `0.56` and centered `android-splash.png` at `80%` on a seamless starry deep-navy sky so neither circular launcher masks nor `9:20` portrait phone splashes clip Bofur or his rocket.
+  - Purged ~101 MB of unreferenced legacy raw Muse folders (`counting/`, `phonics/`, `shapes/`, `space/`, `generated_images/`, legacy root `assets/`, and obsolete `scripts/optimize-assets.mjs`).
+
+## Pass 4 — Unified Design Consistency (`PASS`)
 
 ### Scope Upgraded & Audited
 - **3D Candy Foil-Balloon Titles Everywhere:** Built reusable [`createBalloonTitle`](file:///home/antigravity/VoMAA/Bofurs-Learniverse/src/ui/BalloonTitle.ts) + [`balloon-title.css`](file:///home/antigravity/VoMAA/Bofurs-Learniverse/src/ui/styles/balloon-title.css) and wired it into all 6 World Hubs, all 6 World Activity Headers, and Grown-Ups (`PHONICS`, `LETTER SOUNDS`, `BUILD IT!`, `NUMBER HOP!`, `MIX COLOURS!`, `SPACE FRIENDS`, `GROWN-UPS`, etc.).
 - **Luminous World-Tinted Cosmic Scenes:** Added persistent curved dashed rocket/comet trails, horizon planet arc, world-tinted radial nebula glows (`data-world`), and 4-point storybook diamond stars across every screen (`index.html`, `tokens.css`, `feedback.ts`, `main.ts`).
-- **Floating Toys & Velvet Cosmic Glass:** Upgraded opaque flat `.space-panel` boxes to translucent velvet cosmic glass with specular top rims; added radial halos behind World Hub destinations and Bofur; replaced developer-style placeholder rectangles with glossy candy planet-medallion orbs (`ArtSlot.ts`); rebuilt Space Build into a circular glowing telescope orrery with floating planet toys & candy cream pill nameplates; turned Phonics Letter Sounds into 26 glossy 3D candy mini-planets; unified Counting Number Hop into a crisp 1–10 stepping-planet line; balanced Colours Mix into a 5×2 paint palette + glowing magic cauldron; and upgraded Memory cards with stitched purple constellation backs & warm cream victory faces.
+- **Floating Toys & Velvet Cosmic Glass:** Upgraded opaque flat `.space-panel` boxes to translucent velvet cosmic glass with specular top rims; added radial halos behind World Hub destinations and Bofur; unified all 6 World Hubs with 100% custom storybook artwork; rebuilt Space Build into a circular glowing telescope orrery with floating planet toys & candy cream pill nameplates; turned Phonics Letter Sounds into 26 glossy 3D candy mini-planets; unified Counting Number Hop into a crisp 1–10 stepping-planet line; upgraded Colours Mix to a `4×4` 16-pigment tray + glowing mixed orb rising cleanly out of the smiling purple magic cauldron; added high-contrast glowing RGB sliders + OKLab 68-anchor colour naming; wired all 4 custom storybook Draw tools; upgraded Memory cards to full-bleed stitched star card backs with clean backface flip; and rebuilt `MAKE 5!` into a zero-reading visual space equation (`★ TWO BOXES!` + `? HIDING!` sunny mystery box).
 
-### Two-Pass Screenshot Critique & Fixes Applied
-| # | Screen / Area | First-Render Critique Found | Fix Applied & Re-Verified (`1280×800` + `390×844`) |
+### Screenshot Critique & Fixes Applied (`1280×800` + `390×844`)
+| # | Screen / Area | Issue Found | Fix Applied & Verified |
 | :-: | :--- | :--- | :--- |
-| 1 | Global 3D Balloon Headings | `.ltr::before` dark stroke painted above `background-clip: text` inside transformed stacking context, turning letter tops dark navy. | Removed `::before` and matched Home Page `.learniverse-title` gradient + multi-layer drop-shadow (`PASS`). |
+| 1 | Global 3D Balloon Headings | `.ltr::before` dark stroke painted above `background-clip: text` inside transformed stacking context. | Removed `::before` and matched Home Page `.learniverse-title` gradient + multi-layer drop-shadow (`PASS`). |
 | 2 | `#counting/hop` (`1280×800`) | Planet `10` wrapped alone onto row 2. | Tuned `.stone` sizing (`clamp(68px, 7.6vw, 96px)`) so `1–10` align cleanly in one balanced row (`PASS`). |
-| 3 | `#colours/mix`, `#colours/draw`, `#colours/rgb` | Mix 4×3 grid left 2 awkward empty slots; Draw 3rd brush dot looked slightly oval; RGB mobile card had excess top space. | Switched Mix to symmetrical 5×2 grid, locked `.width-btn span` to `aspect-ratio: 1; flex: none;`, tightened mobile `.rgb-sliders` vertical rhythm (`PASS`). |
-| 4 | `#shapes` & `#memory` Hubs | Temporary Wave 3 placeholder orbs displayed flat OS emojis (`🧊`, `🏙️`, `🪐`). | Replaced with crisp geometric glyphs (`◆ ◇`, `● ◫`, `◎`, `▲ ■`, `✦`) until Wave 3 custom 3D icons land (`PASS`). |
-| 5 | `#grown-ups` & Parental Gate | `#grown-ups` hash alias redirected to Home; 4 gate choices wrapped `3 + 1`. | Added `#grown-ups` alias in `router.ts`, widened gate dialog to a neat 4-across grid, added defensive avatar fallback in `BofurBuddy.ts`, verified `pose-idle.webp` loads with 0 console/network errors (`PASS`). |
+| 3 | `#colours/mix`, `#colours/rgb`, `#colours/draw` | Cauldron overlay initially hid mixed orb; RGB sliders blended into navy background; mobile row 1 touched top tray border; Draw 3rd dot looked oval. | Stacked `.mix-bowl-stage.has-cauldron` with `column-reverse` + `-54px` cauldron overlap, added luminous slider tracks & glowing white-ringed thumbs, tightened mobile Mix spacing, locked `.width-btn span` to `1:1` (`PASS`). |
+| 4 | `#memory/*` | Star on card back bled through flipped cards; CSS dashed frame overlapped full-bleed `card-back.webp`. | Fixed 3D `backface-visibility` + `.mem-back:has(img)` zero-padding override (`PASS`). |
+| 5 | `#counting/count/give` & `#counting/bonds` | Blinking text caret appeared after last dragged basket item; Make 5 had legacy pond/log reading copy and giant Moon covering moons. | Locked global `caret-color: transparent` (preserving Grown-Ups inputs) & drag selection clearing; redesigned Make 5 into zero-reading visual boxes + bouncy sunny `?` mystery box (`PASS`). |
+| 6 | `#grown-ups` & Parental Gate | `#grown-ups` hash alias redirected to Home; 4 gate choices wrapped `3 + 1`. | Added `#grown-ups` alias in `router.ts`, widened gate dialog to a neat 4-across grid, verified `pose-idle.webp` loads with 0 errors (`PASS`). |
 
-- **Final Pass 4 Re-Check:** Scheduled after Wave 5 completes all remaining 22 assets.
+## Pass 5 — Final Pass for Excellence & Play Store Readiness (`PASS`)
 
-## Pass 5 — Final Pass for Excellence & Play Store Readiness (`IN PROGRESS`)
-- Android Capacitor project scaffolded, hardened for Designed for Families, and synced with the Full Storybook Glow-Up bundle (`android/app/src/main/assets/public`).
-- Final end-to-end playthrough, offline reliability check, and release `.aab` verification run immediately after Wave 5 + Pass 3.
+### End-to-End Verification Results
+- **Typecheck & Unit Tests:** `npm run typecheck` (`0` errors) · `npm test` (`22 / 22` passed across Phonics/Tracing, OKLab 729-point RGB cube sweep, Router/Parental Gate/Storage, Asset Disk Completeness & Play Store Graphics, Touch Hit-Testing, and Bofur Voice Clarity).
+- **Live Browser End-to-End Smoke Check (`1280×800` tablet & `390×844` mobile portrait):**
+  - Verified `#home`, all 6 World Hubs (`#phonics`, `#counting`, `#space`, `#colours`, `#shapes`, `#memory`), `#colours/draw` (all 4 custom tool icons + interactive fill & brush stroke), `#colours/mix`, `#colours/rainbow`, `#memory/space`, and `#counting/bonds/cave`.
+  - **0 console/JS errors**, **0 broken images**, **0 pending placeholders**, **0 viewport overflow**.
+- **Google Play Store & Designed for Families Compliance Audit:**
+  - **App ID & SDK Targets:** `com.bofurslearniverse.app`, `versionCode 1`, `versionName "1.0.0"`, `minSdkVersion 23`, `compileSdkVersion 35`, `targetSdkVersion 35`.
+  - **Zero Ads / Zero Tracking / Zero Outbound Network Calls:** Verified via source scan (`0` `fetch()`, `0` `XMLHttpRequest`, `0` ad/analytics SDKs). `com.google.android.gms.permission.AD_ID` explicitly stripped via `tools:node="remove"` in `AndroidManifest.xml`.
+  - **Minimal Permissions & Offline First:** Only 3 offline Capacitor plugins (`@capacitor-community/text-to-speech`, `@capacitor/app`, `@capacitor/status-bar`), `allowBackup="false"`, `usesCleartextTraffic="false"`, Android 11+ `TTS_SERVICE` query. Total synced Android web bundle (`android/app/src/main/assets/public/`) is just **`5.4 MB`**.
+  - **Store Assets & Legal Ready:** Privacy policy live at `https://vomaa.github.io/Bofurs-Learniverse/privacy.html`; store listing copy ready in [`docs/PLAY_STORE_LISTING.md`](file:///home/antigravity/VoMAA/Bofurs-Learniverse/docs/PLAY_STORE_LISTING.md); all 5 Play Store & Android graphics ready in `store-assets/` and wired into `android/app/src/main/res/`.
+

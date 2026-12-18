@@ -29,7 +29,7 @@ const ALLOW_OPAQUE = args.has('--allow-opaque');
 
 const STORE_SPECS = [
   { id: 'play-store-icon', outFile: 'play-store-icon.png', width: 512, height: 512, transparent: false, format: 'png' },
-  { id: 'android-icon-foreground', outFile: 'android-icon-foreground.png', width: 1024, height: 1024, transparent: true, format: 'png', safeZoneRatio: 0.66 },
+  { id: 'android-icon-foreground', outFile: 'android-icon-foreground.png', width: 1024, height: 1024, transparent: true, format: 'png', safeZoneRatio: 0.56 },
   { id: 'android-icon-background', outFile: 'android-icon-background.png', width: 1024, height: 1024, transparent: false, format: 'png' },
   { id: 'play-store-feature', outFile: 'play-store-feature-graphic.png', width: 1024, height: 500, transparent: false, format: 'png' },
   { id: 'android-splash', outFile: 'android-splash.png', width: 2732, height: 2732, transparent: false, format: 'png' },

@@ -398,9 +398,10 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 
 > Added after live review so **Space Hub** has its own dedicated 6 storybook illustrations (matching Phonics, Counting, Colours, Shapes, and Memory 1-to-1) and **Colours** gets custom smiling storybook props inside Mix Paints, Rainbow, and Draw & Colour.
 > - **Quota Maximization Rule (Mandatory):** During every art wave, never stop at a guessed batch cap (e.g. 10). Keep generating queued assets until `generate_image` actually returns `Quota exceeded`, then immediately cut out, ingest, inspect, sync Android, commit, push, and deploy everything produced in that window!
-> - **Remaining Queue (8 assets total — Final Wave 5 scheduled for `9:22 PM Central` / `2026-12-18T03:22:00Z`):**
->   1. Colours Draw tool icons (3): `colours-tool-brush`, `colours-tool-crayon`, `colours-tool-eraser`
->   2. Google Play Store & Android launch PNGs (5): `play-store-icon`, `android-icon-foreground`, `android-icon-background`, `play-store-feature`, `android-splash`
+> - **Final Wave 5 Complete (`100%` — `84 / 84` assets live, `0` remaining):**
+>   - All 79 in-app assets live under `public/assets/` (`ready: true` in `src/data/assets.ts`, verified on disk by `tests/core.test.ts`).
+>   - All 5 Google Play Store & Android launch PNGs live under `store-assets/` and wired into `android/app/src/main/res/` via `npm run android:icons`.
+>   - Unused legacy raw folders (`counting/`, `phonics/`, `shapes/`, `space/`, `generated_images/`, legacy root `assets/`) removed (~101 MB bloat eliminated).
 
 | Asset ID | Final Path | Size | Appears In | Description |
 |---|---|---|---|---|
@@ -428,6 +429,6 @@ Whenever you later want to replace TTS with custom recorded voice lines (for exa
 | Batch 2 — World Hub Icons (Phonics, Counting, Colours, Shapes, Memory) | 25 | `public/assets/hubs/` | 25 | 0 |
 | Batch 3 — Activity Sprites & Card Back | 7 | `public/assets/{counting,space,memory}/` | 7 | 0 |
 | Optional Intro Video | 1 | `public/assets/video/` | 1 | 0 |
-| Part B — Play Store & Android Launch Art | 5 | `store-assets/` | 0 | 5 |
-| Part D — Bonus Polish Wave (6 Space Hub + 6 Colours Props) | 12 | `public/assets/{hubs,colours}/` | 9 | 3 |
-| **Total Remaining Art (Final Wave 5)** | **8** | — | **76 live** | **3 core + 5 Play Store** |
+| Part B — Play Store & Android Launch Art | 5 | `store-assets/` + `android/.../res/` | 5 | 0 |
+| Part D — Bonus Polish Wave (6 Space Hub + 6 Colours Props) | 12 | `public/assets/{hubs,colours}/` | 12 | 0 |
+| **Grand Total — 100% Complete!** | **84** | — | **84 live** | **0 remaining** |

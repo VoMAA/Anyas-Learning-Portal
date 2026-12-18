@@ -317,9 +317,9 @@ export const ASSETS = {
   'colours-mix-cauldron': { id: 'colours-mix-cauldron', path: 'assets/colours/mix-cauldron.webp', width: 512, height: 420, aspectRatio: '6 / 5', transparent: true, ready: true, label: 'Magic Paint Cauldron', accent: 'grape' },
   'colours-rainbow-cloud': { id: 'colours-rainbow-cloud', path: 'assets/colours/rainbow-cloud.webp', width: 512, height: 360, aspectRatio: '4 / 3', transparent: true, ready: true, label: 'Smiling Rainbow Cloud', accent: 'sky' },
   'colours-tool-fill': { id: 'colours-tool-fill', path: 'assets/colours/tool-fill.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Fill Paint Bucket Icon', accent: 'coral' },
-  'colours-tool-brush': { id: 'colours-tool-brush', path: 'assets/colours/tool-brush.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Paintbrush Tool Icon', accent: 'mint' },
-  'colours-tool-crayon': { id: 'colours-tool-crayon', path: 'assets/colours/tool-crayon.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Crayon Tool Icon', accent: 'sunny' },
-  'colours-tool-eraser': { id: 'colours-tool-eraser', path: 'assets/colours/tool-eraser.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: false, label: 'Eraser Tool Icon', accent: 'sky' },
+  'colours-tool-brush': { id: 'colours-tool-brush', path: 'assets/colours/tool-brush.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Paintbrush Tool Icon', accent: 'mint' },
+  'colours-tool-crayon': { id: 'colours-tool-crayon', path: 'assets/colours/tool-crayon.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Crayon Tool Icon', accent: 'sunny' },
+  'colours-tool-eraser': { id: 'colours-tool-eraser', path: 'assets/colours/tool-eraser.webp', width: 256, height: 256, aspectRatio: '1 / 1', transparent: true, ready: true, label: 'Eraser Tool Icon', accent: 'sky' },
 } as const satisfies Record<string, AssetSpec>;
 
 export type AssetId = keyof typeof ASSETS;

@@ -302,8 +302,18 @@ describe('Asset Registry & Bofur Voice Catalog', () => {
         expect(existsSync(diskPath), `ready asset ${key} missing on disk at ${diskPath}`).toBe(true);
       }
     }
-    const pending = getPendingFlowAssets();
-    expect(pending.every((a) => !a.ready)).toBe(true);
+    expect(getPendingFlowAssets()).toHaveLength(0);
+
+    const storeGraphics = [
+      'play-store-icon.png',
+      'android-icon-foreground.png',
+      'android-icon-background.png',
+      'play-store-feature-graphic.png',
+      'android-splash.png',
+    ];
+    for (const file of storeGraphics) {
+      expect(existsSync(join(process.cwd(), 'store-assets', file)), `missing store-assets/${file}`).toBe(true);
+    }
   });
 
   it('maps every Bofur pose and voice line cleanly', () => {

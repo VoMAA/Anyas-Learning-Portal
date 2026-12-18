@@ -44,11 +44,11 @@ Everything in this guide is written in plain, step-by-step English so you can pu
 
 When setting up the app in **Google Play Console → App content**, use these exact answers:
 
-### A. Privacy Policy URL (Free 3-Click GitHub Pages Setup)
-Google Play requires a public `https://` Privacy Policy link even when an app collects zero data. Your policy is already written in `PRIVACY_POLICY.md` and `public/privacy.html`.
-1. Open your GitHub repository (`https://github.com/VoMAA/Bofurs-Learniverse`) after merging `rebuild/unified-learniverse` into `main`.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch** → choose `main` and `/docs` (or deploy `public/privacy.html` via GitHub Pages). Once published, paste your live `https://vomaa.github.io/...` privacy page link into Play Console! *(Before final submission, we can place a copy of `privacy.html` in `docs/` so GitHub Pages serves it automatically at `https://vomaa.github.io/Bofurs-Learniverse/privacy.html` with zero extra setup!)*
+### A. Privacy Policy URL (Already Live!)
+Google Play requires a public `https://` Privacy Policy link even when an app collects zero data. Your policy (`PRIVACY_POLICY.md` / `docs/privacy.html`) is **already deployed live on GitHub Pages** — paste this exact URL directly into Play Console:
+```text
+https://vomaa.github.io/Bofurs-Learniverse/privacy.html
+```
 
 ### B. App Access
 - **Are parts of your app restricted?** → **All functionality in my app is available without any access restrictions** *(no sign-in needed; the Grown-Ups math check is a standard parental gate, not a user login)*.
@@ -83,7 +83,7 @@ Google Play requires a public `https://` Privacy Policy link even when an app co
 
 ## 3. Store Graphics Checklist (`store-assets/`)
 
-Once Waves 4 & 5 complete, all required Play Store & Android launcher graphics will sit ready in `store-assets/`:
+All 5 required Google Play Store & Android launcher/splash PNGs are **100% complete** in `store-assets/` and already wired into `android/app/src/main/res/` via `npm run android:icons`:
 
 | Play Console Field | Required Size | File in Repo |
 | :--- | :--- | :--- |
